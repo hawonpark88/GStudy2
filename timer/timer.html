@@ -4,20 +4,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GStudy 공부시간</title>
-    <link rel="stylesheet" href="./timer.css">
+    <title>GStudy 공부 기록</title>
+    <link rel="stylesheet" href="timer.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-    <h1>⏱️ GStudy 공부시간</h1>
+    <header class="topbar">
+        <a href="../index.html">← 메인으로</a>
+        <span>GStudy</span>
+    </header>
 
-    <div id="timer">00:00:00</div>
+    <main class="container">
+        <h1>⏱️ 공부시간 타이머</h1>
+        <p class="subtitle">오늘도 꾸준히 공부해 봐요!</p>
 
-    <button id="start">시작</button>
-    <button id="pause">일시정지</button>
-    <button id="reset">초기화</button>
+        <section class="panel timer-panel">
+            <label for="subject">공부할 과목</label>
+            <input id="subject" type="text" placeholder="예: 수학, 영어, 과학" maxlength="40">
 
-    <p><a href="../index.html">메인으로 돌아가기</a></p>
+            <div class="quick-subjects">
+                <button class="subject-chip" data-subject="국어">국어</button>
+                <button class="subject-chip" data-subject="영어">영어</button>
+                <button class="subject-chip" data-subject="수학">수학</button>
+                <button class="subject-chip" data-subject="과학">과학</button>
+                <button class="subject-chip" data-subject="사회">사회</button>
+            </div>
 
-    <script src="./timer.js"></script>
+            <div id="timer">00:00:00.0</div>
+            <p id="timerStatus">과목을 입력하고 시작해 보세요.</p>
+
+            <div class="timer-buttons">
+                <button id="start" class="primary">시작</button>
+                <button id="pause" disabled>일시정지</button>
+                <button id="reset" class="danger" disabled>초기화</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>📚 과목별 누적 공부 시간</h2>
+            <div id="subjectStats">기록을 불러오는 중...</div>
+            <h3>전체 누적 공부 시간</h3>
+            <p id="totalTime" class="total-time">00:00:00.0</p>
+        </section>
+
+        <section class="panel">
+            <div class="calendar-heading">
+                <h2>📅 공부 기록 캘린더</h2>
+                <div>
+                    <button id="prevMonth" aria-label="이전 달">❮</button>
+                    <button id="nextMonth" aria-label="다음 달">❯</button>
+                </div>
+            </div>
+
+            <h3 id="monthTitle"></h3>
+            <div class="calendar" id="calendar"></div>
+            <div id="dayDetails" class="day-details">
+                날짜를 선택하면 공부 기록을 볼 수 있어요.
+            </div>
+        </section>
+
+        <p id="message" class="message" role="status"></p>
+    </main>
+
+    <script src="timer.js"></script>
 </body>
 </html>
