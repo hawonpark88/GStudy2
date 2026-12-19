@@ -2,267 +2,340 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GStudy | 나의 공부 공간</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GStudy | 공부가 실력이 되는 순간</title>
 
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-    body {
-      font-family: Arial, "Noto Sans KR", sans-serif;
-      background: #f5f7fb;
-      color: #252b3a;
-      min-height: 100vh;
-    }
+html {
+  scroll-behavior: smooth;
+}
 
-    header {
-      height: 76px;
-      background: white;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 8%;
-      border-bottom: 1px solid #edf0f5;
-    }
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6fa;
+  color: #15233b;
+}
 
-    .logo {
-      font-size: 25px;
-      font-weight: 800;
-      color: #5968e8;
-      letter-spacing: -1px;
-    }
+/* HEADER */
+header {
+  background: #15233b;
+  color: white;
+  padding: 22px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-    .header-label {
-      color: #858b9c;
-      font-size: 14px;
-    }
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+}
 
-    main {
-      max-width: 1100px;
-      margin: 55px auto;
-      padding: 0 24px;
-    }
+.logo span {
+  color: #60b7ff;
+}
 
-    .welcome {
-      margin-bottom: 35px;
-    }
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 20px;
+  font-size: 14px;
+}
 
-    .welcome h1 {
-      font-size: 32px;
-      margin-bottom: 12px;
-      letter-spacing: -1px;
-    }
+nav a:hover {
+  color: #60b7ff;
+}
 
-    .welcome p {
-      color: #858b9c;
-      font-size: 15px;
-      line-height: 1.6;
-    }
+/* HERO */
+.hero {
+  background: linear-gradient(135deg,#15233b,#294d76);
+  color: white;
+  padding: 100px 8%;
+  text-align: center;
+}
 
-    .section-title {
-      font-size: 19px;
-      font-weight: 750;
-      margin-bottom: 17px;
-    }
+.hero h1 {
+  font-size: clamp(36px,6vw,58px);
+  margin-bottom: 25px;
+  line-height: 1.3;
+}
 
-    .study-card {
-      background: white;
-      border-radius: 20px;
-      padding: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 25px;
-      box-shadow: 0 5px 25px rgba(40, 50, 90, 0.05);
-      border: 1px solid #edf0f5;
-      margin-bottom: 25px;
-    }
+.hero p {
+  color: #cbd7e8;
+  line-height: 1.8;
+  margin-bottom: 35px;
+}
 
-    .card-left {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
+.btn {
+  display: inline-block;
+  background: white;
+  color: #15233b;
+  padding: 16px 30px;
+  border-radius: 9px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: .2s;
+}
 
-    .card-icon {
-      width: 65px;
-      height: 65px;
-      border-radius: 18px;
-      background: #eef0ff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-    }
+.btn:hover {
+  background: #60b7ff;
+  transform: translateY(-2px);
+}
 
-    .card-text h2 {
-      font-size: 21px;
-      margin-bottom: 9px;
-    }
+/* MAIN */
+.container {
+  max-width: 1050px;
+  margin: 45px auto;
+  padding: 0 20px;
+}
 
-    .card-text p {
-      color: #858b9c;
-      font-size: 14px;
-      line-height: 1.6;
-    }
+/* STATS */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 20px;
+}
 
-    .start-button {
-      text-decoration: none;
-      background: #5968e8;
-      color: white;
-      padding: 15px 25px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 14px;
-      white-space: nowrap;
-      transition: 0.2s;
-    }
+.stat {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px #15233b10;
+}
 
-    .start-button:hover {
-      background: #4554d2;
-      transform: translateY(-2px);
-    }
+.stat p {
+  color: #8793a4;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
 
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-      margin-top: 25px;
-    }
+.stat h2 {
+  font-size: 32px;
+}
 
-    .info-card {
-      background: white;
-      border: 1px solid #edf0f5;
-      border-radius: 18px;
-      padding: 25px;
-      box-shadow: 0 5px 25px rgba(40, 50, 90, 0.04);
-    }
+.gold {
+  color: #d49a25;
+}
 
-    .info-card .emoji {
-      font-size: 25px;
-      margin-bottom: 15px;
-    }
+/* FEATURES */
+.section-title {
+  margin-bottom: 25px;
+}
 
-    .info-card h3 {
-      font-size: 17px;
-      margin-bottom: 9px;
-    }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 16px;
+}
 
-    .info-card p {
-      color: #858b9c;
-      font-size: 13px;
-      line-height: 1.7;
-    }
+.card {
+  background: white;
+  padding: 25px 18px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #15233b;
+  border: 1px solid #e8edf4;
+  transition: .2s;
+  display: block;
+}
 
-    footer {
-      text-align: center;
-      color: #a1a6b3;
-      font-size: 12px;
-      padding: 45px 20px 25px;
-    }
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 22px #15233b15;
+}
 
-    @media (max-width: 650px) {
-      header {
-        padding: 0 22px;
-      }
+.card .emoji {
+  font-size: 30px;
+  margin-bottom: 15px;
+}
 
-      main {
-        margin-top: 35px;
-      }
+.card h3 {
+  margin-bottom: 10px;
+}
 
-      .welcome h1 {
-        font-size: 26px;
-      }
+.card p {
+  font-size: 13px;
+  color: #8793a4;
+  line-height: 1.6;
+}
 
-      .study-card {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 23px;
-      }
+/* TIMER CARD */
+.timer-card {
+  border: 1px solid #b9dafa;
+  position: relative;
+  overflow: hidden;
+}
 
-      .start-button {
-        width: 100%;
-        text-align: center;
-      }
+.timer-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: #60b7ff;
+}
 
-      .info-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+.timer-card .emoji {
+  color: #294d76;
+}
+
+/* BANNER */
+.banner {
+  background: #15233b;
+  color: white;
+  text-align: center;
+  padding: 45px 20px;
+  border-radius: 15px;
+  margin-top: 60px;
+}
+
+.banner p {
+  color: #cbd7e8;
+  margin: 15px 0 25px;
+}
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 35px;
+  color: #8994a4;
+  font-size: 13px;
+}
+
+/* MOBILE */
+@media(max-width:700px) {
+  header {
+    padding: 18px 20px;
+  }
+
+  nav a {
+    margin-left: 8px;
+    font-size: 12px;
+  }
+
+  .hero {
+    padding: 75px 20px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .stats {
+    gap: 12px;
+  }
+
+  .stat {
+    padding: 20px 14px;
+  }
+
+  .stat h2 {
+    font-size: 25px;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <header>
-    <div class="logo">GStudy.</div>
-    <div class="header-label">MY STUDY SPACE</div>
-  </header>
+<header>
+  <div class="logo">G<span>Study</span></div>
 
-  <main>
+  <nav>
+    <a href="#features">서비스 소개</a>
+    <a href="#ranking">랭킹</a>
+  </nav>
+</header>
 
-    <section class="welcome">
-      <h1>나만의 공부 공간 📚</h1>
-      <p>
-        오늘도 한 걸음씩 성장해 봐요.<br>
-        GStudy와 함께 집중하는 시간을 만들어 보세요.
-      </p>
-    </section>
+<section class="hero">
+  <h1>공부가 실력이 되는 순간.<br>GStudy</h1>
 
-    <section>
-      <div class="section-title">Study</div>
+  <p>
+    나의 노력이 점수가 되고,<br>
+    전국의 학생들과 함께 성장하는 곳.
+  </p>
 
-      <div class="study-card">
-        <div class="card-left">
-          <div class="card-icon">⏱️</div>
+  <a href="#features" class="btn">GStudy 시작하기 →</a>
+</section>
 
-          <div class="card-text">
-            <h2>공부 타이머</h2>
-            <p>
-              과목별 공부 시간을 기록하고<br>
-              나의 공부 습관을 확인해 보세요.
-            </p>
-          </div>
-        </div>
+<main class="container">
 
-        <a href="timer/timer.html" class="start-button">
-          시작하기 →
-        </a>
-      </div>
-    </section>
+  <section class="stats">
 
-    <section class="info-grid">
+    <div class="stat">
+      <p>학습 점수 예시</p>
+      <h2>1,250 P</h2>
+    </div>
 
-      <div class="info-card">
-        <div class="emoji">🎯</div>
-        <h3>집중하기</h3>
-        <p>
-          타이머를 이용해 공부에 집중하고<br>
-          나만의 공부 기록을 만들어 보세요.
-        </p>
-      </div>
+    <div class="stat">
+      <p>현재 등급 예시</p>
+      <h2 class="gold">GOLD</h2>
+    </div>
 
-      <div class="info-card">
+  </section>
+
+  <section id="features" style="margin-top:65px">
+
+    <h2 class="section-title">GStudy 서비스</h2>
+
+    <div class="grid">
+
+      <!-- 실제 공부 타이머로 이동 -->
+      <a href="timer/timer.html" class="card timer-card">
+        <div class="emoji">⏱️</div>
+        <h3>공부 시간</h3>
+        <p>나의 학습 시간을 기록하고 관리해요.</p>
+      </a>
+
+      <a href="#features" class="card">
         <div class="emoji">📅</div>
-        <h3>공부 기록</h3>
-        <p>
-          날짜별 공부 기록을 확인하고<br>
-          꾸준한 공부 습관을 만들어 보세요.
-        </p>
-      </div>
+        <h3>출석 관리</h3>
+        <p>매일 꾸준히 출석하고 점수를 쌓아요.</p>
+      </a>
 
-    </section>
+      <a href="#features" class="card">
+        <div class="emoji">🏆</div>
+        <h3>업적 시스템</h3>
+        <p>목표를 달성하고 업적을 획득해요.</p>
+      </a>
 
-  </main>
+      <a href="#ranking" class="card">
+        <div class="emoji">📊</div>
+        <h3>전국 랭킹</h3>
+        <p>전국 학생들과 순위를 비교해요.</p>
+      </a>
 
-  <footer>
-    GStudy © 2026 · Make Every Moment Count
-  </footer>
+    </div>
+
+  </section>
+
+  <section class="banner" id="ranking">
+
+    <h2>오늘의 공부가 내일의 실력이 됩니다.</h2>
+
+    <p>지금부터 GStudy와 함께 성장해 보세요.</p>
+
+    <a href="timer/timer.html" class="btn">
+      공부 시작하기 →
+    </a>
+
+  </section>
+
+</main>
+
+<footer>
+  <strong>GStudy</strong><br><br>
+  Study Hard. Grow Together.<br>
+  © 2026 GStudy
+</footer>
 
 </body>
 </html>
