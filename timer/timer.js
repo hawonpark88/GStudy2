@@ -1,648 +1,855 @@
 
-const SUPABASE_URL = "https://qhlrfjngxxqkiaywdyco.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
+(() => {
+  // ==========================================
+  // 1. Supabase 설정
+  // ==========================================
 
-const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-);
+  const SUPABASE_URL = "https://qhlrfjngxxqkiaywdyco.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
 
-const $ = (id) => document.getElementById(id);
+  let db = null;
+  let currentUser = null;
 
-let user = null;
-let activeSession = null;
-let ticker = null;
-let records = [];
-let selectedDate = dateKey(new Date());
-let calendarMonth = new Date();
-let busy = false;
+  // ==========================================
+  // 2. 화면 요소
+  // ==========================================
 
-// 날짜를 YYYY-MM-DD 형식으로 변환
-function dateKey(date) {
+  const $ = (id) => document.getElementById(id);
+
+  const subjectInput = $("subject");
+  const timerDisplay = $("timer");
+  const timerStatus = $("timerStatus");
+
+  const startButton = $("start");
+  const pauseButton = $("pause");
+  const resetButton = $("reset");
+
+  const subjectStats = $("subjectStats");
+  const totalTime = $("totalTime");
+
+  const prevMonthButton = $("prevMonth");
+  const nextMonthButton = $("nextMonth");
+  const monthTitle = $("monthTitle");
+  const calendar = $("calendar");
+  const dayDetails = $("dayDetails");
+
+  const message = $("message");
+
+  // ==========================================
+  // 3. 데이터
+  // ==========================================
+
+  let records = [];
+  let activeSession = null;
+
+  // 과목별 타이머 초기화 시각
+  let resetTimes = {};
+
+  let ticker = null;
+  let selectedDate = new Date();
+
+  let displayedMonth = new Date();
+  displayedMonth.setDate(1);
+
+  let busy = false;
+
+  // ==========================================
+  // 4. 공통 함수
+  // ==========================================
+
+  function showMessage(text, isError = false) {
+    if (!message) return;
+
+    message.textContent = text;
+    message.style.color = isError ? "#dc2626" : "";
+  }
+
+  function getSubject() {
+    return subjectInput?.value.trim() || "";
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function formatTime(seconds, tenths = false) {
+    seconds = Math.max(0, seconds);
+
+    const wholeSeconds = Math.floor(seconds);
+    const hours = Math.floor(wholeSeconds / 3600);
+    const minutes = Math.floor((wholeSeconds % 3600) / 60);
+    const secs = wholeSeconds % 60;
+
+    const base = [
+      String(hours).padStart(2, "0"),
+      String(minutes).padStart(2, "0"),
+      String(secs).padStart(2, "0")
+    ].join(":");
+
+    if (!tenths) return base;
+
+    const tenth = Math.floor((seconds % 1) * 10);
+    return `${base}.${tenth}`;
+  }
+
+  function formatDate(date) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, "0");
     const d = String(date.getDate()).padStart(2, "0");
 
     return `${y}-${m}-${d}`;
-}
+  }
 
-// 초를 시:분:초.소수점 형식으로 표시
-function formatTime(seconds) {
-    const tenths = Math.floor(Math.max(0, seconds) * 10);
+  function getLocalMidnight(date) {
+    return new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate()
+    );
+  }
 
-    const hours = Math.floor(tenths / 36000);
-    const minutes = Math.floor((tenths % 36000) / 600);
-    const secs = Math.floor((tenths % 600) / 10);
-    const decimal = tenths % 10;
+  function getRecordStart(record) {
+    return new Date(record.started_at).getTime();
+  }
 
-    return [
-        String(hours).padStart(2, "0"),
-        String(minutes).padStart(2, "0"),
-        String(secs).padStart(2, "0")
-    ].join(":") + "." + decimal;
-}
+  function getRecordEnd(record) {
+    return record.ended_at
+      ? new Date(record.ended_at).getTime()
+      : Date.now();
+  }
 
-// 시작 시각과 종료 시각으로 실제 경과 시간 계산
-function elapsedSeconds(session) {
-    if (!session) return 0;
-
-    const start = new Date(session.started_at).getTime();
-
-    const end = session.ended_at
-        ? new Date(session.ended_at).getTime()
-        : Date.now();
+  function getRecordDuration(record) {
+    const start = getRecordStart(record);
+    const end = getRecordEnd(record);
 
     return Math.max(0, (end - start) / 1000);
-}
+  }
 
-function showMessage(message) {
-    $("message").textContent = message;
-}
+  function setBusy(value) {
+    busy = value;
+    updateButtons();
+  }
 
-function setButtons(running) {
-    $("start").disabled = running || busy;
-    $("pause").disabled = !running || busy;
-    $("reset").disabled = !running || busy;
-    $("subject").disabled = running || busy;
-}
+  function updateButtons() {
+    const hasSubject = !!getSubject();
 
-// 타이머 화면 갱신
-function updateTimer() {
-    if (activeSession) {
-        $("timer").textContent =
-            formatTime(elapsedSeconds(activeSession));
-
-        $("timerStatus").textContent =
-            `${activeSession.subject} 공부 중`;
-    } else {
-        $("timer").textContent = "00:00:00.0";
-        $("timerStatus").textContent =
-            "과목을 입력하고 시작해 보세요.";
-    }
-}
-
-// 0.1초마다 화면 갱신
-function startTicker() {
-    clearInterval(ticker);
-
-    ticker = setInterval(() => {
-        updateTimer();
-        renderStats();
-        renderCalendar();
-    }, 100);
-}
-
-// 데이터베이스 기록 불러오기
-async function loadRecords() {
-    const { data, error } = await db
-        .from("study_sessions")
-        .select("id, subject, started_at, ended_at, duration_seconds")
-        .eq("user_id", user.id)
-        .order("started_at", { ascending: false });
-
-    if (error) throw error;
-
-    records = data || [];
-}
-
-// 진행 중인 타이머 불러오기
-async function loadActiveSession() {
-    const { data, error } = await db
-        .from("study_sessions")
-        .select("*")
-        .eq("user_id", user.id)
-        .is("ended_at", null)
-        .maybeSingle();
-
-    if (error) throw error;
-
-    activeSession = data;
-
-    setButtons(Boolean(activeSession));
-    updateTimer();
-
-    if (activeSession) {
-        startTicker();
-    }
-}
-
-// 기록 새로고침
-async function refreshData() {
-    await loadRecords();
-
-    renderStats();
-    renderCalendar();
-}
-
-// 타이머 시작
-async function startTimer() {
-    if (busy || activeSession) return;
-
-    if (!user) {
-        showMessage("먼저 메인 페이지에서 로그인해 주세요.");
-        return;
+    if (startButton) {
+      startButton.disabled =
+        busy || !hasSubject || !!activeSession;
     }
 
-    const subject = $("subject").value.trim();
+    if (pauseButton) {
+      pauseButton.disabled =
+        busy || !activeSession;
+    }
+
+    if (resetButton) {
+      resetButton.disabled =
+        busy || !hasSubject;
+    }
+
+    if (subjectInput) {
+      subjectInput.disabled = !!activeSession || busy;
+    }
+
+    document.querySelectorAll(".subject-chip").forEach((chip) => {
+      chip.disabled = !!activeSession || busy;
+    });
+  }
+
+  // ==========================================
+  // 5. 과목별 타이머 계산
+  // ==========================================
+
+  function getSubjectTimerSeconds(subject) {
+    const resetAt = resetTimes[subject]
+      ? new Date(resetTimes[subject]).getTime()
+      : -Infinity;
+
+    let total = 0;
+
+    for (const record of records) {
+      if (record.subject !== subject) continue;
+
+      const start = Math.max(
+        getRecordStart(record),
+        resetAt
+      );
+
+      const end = getRecordEnd(record);
+
+      if (end > start) {
+        total += (end - start) / 1000;
+      }
+    }
+
+    return total;
+  }
+
+  function updateTimer() {
+    const subject = getSubject();
 
     if (!subject) {
-        showMessage("먼저 공부할 과목을 입력해 주세요.");
-        $("subject").focus();
-        return;
+      timerDisplay.textContent = "00:00:00.0";
+
+      if (timerStatus) {
+        timerStatus.textContent = "과목을 선택해 주세요.";
+      }
+
+      return;
     }
 
-    busy = true;
-    setButtons(false);
+    const seconds = getSubjectTimerSeconds(subject);
 
-    showMessage("타이머를 시작하는 중...");
+    timerDisplay.textContent = formatTime(seconds, true);
 
-    const start = new Date();
+    if (timerStatus) {
+      if (activeSession && activeSession.subject === subject) {
+        timerStatus.textContent = "공부 중";
+      } else {
+        timerStatus.textContent = "일시정지";
+      }
+    }
+  }
 
-    const { data, error } = await db
+  // ==========================================
+  // 6. 공부 통계
+  // ==========================================
+
+  function renderStats() {
+    const totals = {};
+    let overallTotal = 0;
+
+    for (const record of records) {
+      const duration = getRecordDuration(record);
+
+      totals[record.subject] =
+        (totals[record.subject] || 0) + duration;
+
+      overallTotal += duration;
+    }
+
+    if (subjectStats) {
+      const subjects = Object.keys(totals);
+
+      if (subjects.length === 0) {
+        subjectStats.textContent = "아직 공부 기록이 없습니다.";
+      } else {
+        subjectStats.innerHTML = subjects
+          .sort((a, b) => totals[b] - totals[a])
+          .map((subject) => `
+            <div class="subject-stat">
+              <span>${escapeHTML(subject)}</span>
+              <strong>${formatTime(totals[subject])}</strong>
+            </div>
+          `)
+          .join("");
+      }
+    }
+
+    if (totalTime) {
+      totalTime.textContent = formatTime(overallTotal);
+    }
+  }
+
+  // ==========================================
+  // 7. 달력 계산
+  // ==========================================
+
+  function getDailyTotals() {
+    const daily = {};
+
+    for (const record of records) {
+      let cursor = getRecordStart(record);
+      const end = getRecordEnd(record);
+
+      if (end <= cursor) continue;
+
+      while (cursor < end) {
+        const currentDate = new Date(cursor);
+
+        const nextMidnight = new Date(
+          currentDate.getFullYear(),
+          currentDate.getMonth(),
+          currentDate.getDate() + 1
+        ).getTime();
+
+        const segmentEnd = Math.min(end, nextMidnight);
+        const dateKey = formatDate(currentDate);
+
+        if (!daily[dateKey]) {
+          daily[dateKey] = {
+            total: 0,
+            subjects: {}
+          };
+        }
+
+        const duration = (segmentEnd - cursor) / 1000;
+
+        daily[dateKey].total += duration;
+
+        daily[dateKey].subjects[record.subject] =
+          (daily[dateKey].subjects[record.subject] || 0) +
+          duration;
+
+        cursor = segmentEnd;
+      }
+    }
+
+    return daily;
+  }
+
+  function renderCalendar() {
+    if (!calendar) return;
+
+    const daily = getDailyTotals();
+
+    const year = displayedMonth.getFullYear();
+    const month = displayedMonth.getMonth();
+
+    if (monthTitle) {
+      monthTitle.textContent =
+        `${year}년 ${month + 1}월`;
+    }
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const lastDate = new Date(year, month + 1, 0).getDate();
+
+    let html = `
+      <div class="calendar-grid">
+        <div>일</div>
+        <div>월</div>
+        <div>화</div>
+        <div>수</div>
+        <div>목</div>
+        <div>금</div>
+        <div>토</div>
+    `;
+
+    for (let i = 0; i < firstDay; i++) {
+      html += `<div class="calendar-empty"></div>`;
+    }
+
+    for (let day = 1; day <= lastDate; day++) {
+      const date = new Date(year, month, day);
+      const key = formatDate(date);
+
+      const info = daily[key];
+      const seconds = info?.total || 0;
+
+      const isSelected =
+        formatDate(selectedDate) === key;
+
+      const today = formatDate(new Date()) === key;
+
+      html += `
+        <button
+          type="button"
+          class="calendar-day ${isSelected ? "selected" : ""} ${today ? "today" : ""}"
+          data-date="${key}"
+        >
+          <span>${day}</span>
+          ${seconds > 0
+            ? `<small>${formatTime(seconds)}</small>`
+            : ""}
+        </button>
+      `;
+    }
+
+    html += `</div>`;
+
+    calendar.innerHTML = html;
+
+    renderDayDetails();
+  }
+
+  function renderDayDetails() {
+    if (!dayDetails) return;
+
+    const daily = getDailyTotals();
+    const key = formatDate(selectedDate);
+    const info = daily[key];
+
+    if (!info || info.total <= 0) {
+      dayDetails.textContent =
+        `${key}에는 공부 기록이 없습니다.`;
+      return;
+    }
+
+    const subjects = Object.entries(info.subjects)
+      .sort((a, b) => b[1] - a[1]);
+
+    dayDetails.innerHTML = `
+      <h3>${key} 공부 기록</h3>
+      <p>총 공부 시간: <strong>${formatTime(info.total)}</strong></p>
+      ${subjects.map(([subject, seconds]) => `
+        <div class="day-subject">
+          <span>${escapeHTML(subject)}</span>
+          <strong>${formatTime(seconds)}</strong>
+        </div>
+      `).join("")}
+    `;
+  }
+
+  // ==========================================
+  // 8. 화면 전체 갱신
+  // ==========================================
+
+  function renderAll() {
+    updateTimer();
+    renderStats();
+    renderCalendar();
+    updateButtons();
+  }
+
+  // ==========================================
+  // 9. 타이머 업데이트
+  // ==========================================
+
+  function startTicker() {
+    stopTicker();
+
+    ticker = setInterval(() => {
+      updateTimer();
+      renderStats();
+      renderCalendar();
+    }, 100);
+  }
+
+  function stopTicker() {
+    if (ticker) {
+      clearInterval(ticker);
+      ticker = null;
+    }
+  }
+
+  // ==========================================
+  // 10. 공부 시작
+  // ==========================================
+
+  async function startTimer() {
+    const subject = getSubject();
+
+    if (!subject) {
+      showMessage("과목을 먼저 선택해 주세요.", true);
+      return;
+    }
+
+    if (activeSession || busy) return;
+
+    setBusy(true);
+    showMessage("공부 기록을 저장하고 있습니다.");
+
+    try {
+      const startedAt = new Date();
+
+      const { data, error } = await db
         .from("study_sessions")
         .insert({
-            user_id: user.id,
-            subject: subject,
-            started_at: start.toISOString(),
-            duration_seconds: 0
+          user_id: currentUser.id,
+          subject,
+          started_at: startedAt.toISOString(),
+          ended_at: null,
+          duration_seconds: 0
         })
         .select()
         .single();
 
-    busy = false;
+      if (error) throw error;
 
-    if (error) {
-        setButtons(false);
-        showMessage("시작 실패: " + error.message);
-        return;
-    }
+      activeSession = data;
+      records.push(data);
 
-    activeSession = data;
+      startTicker();
+      renderAll();
 
-    setButtons(true);
-    startTicker();
-    updateTimer();
-
-    showMessage(`${subject} 공부를 시작했어요!`);
-
-    try {
-        await refreshData();
+      showMessage(`${subject} 공부를 시작했습니다.`);
     } catch (error) {
-        showMessage("타이머는 시작됐지만 기록 새로고침에 실패했어요.");
+      console.error(error);
+      showMessage(
+        "공부 시작에 실패했습니다: " + error.message,
+        true
+      );
+    } finally {
+      setBusy(false);
+      renderAll();
     }
-}
+  }
 
-// 타이머 일시정지
-async function pauseTimer() {
+  // ==========================================
+  // 11. 공부 일시정지
+  // ==========================================
+
+  async function pauseTimer() {
     if (!activeSession || busy) return;
 
-    // 버튼을 누른 바로 그 순간의 시각을 기록
     const session = activeSession;
-    const end = new Date();
+    const endedAt = new Date();
 
-    const start = new Date(session.started_at);
-
-    const duration = Math.max(
-        0,
-        (end.getTime() - start.getTime()) / 1000
+    const durationSeconds = Math.max(
+      0,
+      (endedAt.getTime() -
+        new Date(session.started_at).getTime()) / 1000
     );
 
-    const pausedRecord = {
-        ...session,
-        ended_at: end.toISOString(),
-        duration_seconds: Math.round(duration * 10) / 10
-    };
+    setBusy(true);
 
-    // 화면부터 즉시 정지
-    clearInterval(ticker);
-    ticker = null;
-
+    // 화면에서는 먼저 멈춘 것처럼 처리
+    stopTicker();
     activeSession = null;
 
-    // 화면의 누적 기록도 즉시 갱신
-    const existingIndex = records.findIndex(
-        record => record.id === session.id
+    const localRecord = records.find(
+      (record) => record.id === session.id
     );
 
-    if (existingIndex >= 0) {
-        records[existingIndex] = pausedRecord;
-    } else {
-        records.push(pausedRecord);
+    if (localRecord) {
+      localRecord.ended_at = endedAt.toISOString();
+      localRecord.duration_seconds =
+        Math.round(durationSeconds * 10) / 10;
     }
 
-    busy = true;
+    renderAll();
 
-    setButtons(false);
-    updateTimer();
-    renderStats();
-    renderCalendar();
-
-    showMessage("일시정지 완료! 공부 기록을 저장하고 있어요.");
-
-    // 서버에 기록 저장
-    const { error } = await db
+    try {
+      const { error } = await db
         .from("study_sessions")
         .update({
-            ended_at: pausedRecord.ended_at,
-            duration_seconds: pausedRecord.duration_seconds
+          ended_at: endedAt.toISOString(),
+          duration_seconds:
+            Math.round(durationSeconds * 10) / 10
         })
         .eq("id", session.id)
-        .eq("user_id", user.id);
+        .eq("user_id", currentUser.id);
 
-    busy = false;
+      if (error) throw error;
 
-    setButtons(false);
+      showMessage("공부가 일시정지되었습니다.");
+    } catch (error) {
+      console.error(error);
 
-    if (error) {
-        // 저장 실패 시 진행 중이던 타이머 복구
-        records = records.filter(
-            record => record.id !== session.id
-        );
+      // 저장 실패 시 다시 공부 중 상태로 복구
+      activeSession = session;
 
-        activeSession = session;
+      if (localRecord) {
+        localRecord.ended_at = null;
+        localRecord.duration_seconds = 0;
+      }
 
-        startTicker();
-        updateTimer();
-        renderStats();
-        renderCalendar();
+      startTicker();
 
-        setButtons(true);
-
-        showMessage("저장 실패: " + error.message);
-        return;
+      showMessage(
+        "일시정지 저장에 실패했습니다: " + error.message,
+        true
+      );
+    } finally {
+      setBusy(false);
+      renderAll();
     }
+  }
 
-    showMessage("공부 시간이 정확하게 저장됐어요!");
+  // ==========================================
+  // 12. 선택 과목 타이머 초기화
+  // ==========================================
+
+  async function resetTimer() {
+    const subject = getSubject();
+
+    if (!subject || busy) return;
+
+    const confirmed = window.confirm(
+      `${subject} 타이머를 초기화할까요?\n\n` +
+      "타이머 표시만 0초로 돌아갑니다.\n" +
+      "기존 공부 기록과 달력 기록은 삭제되지 않습니다."
+    );
+
+    if (!confirmed) return;
+
+    setBusy(true);
 
     try {
-        await refreshData();
-    } catch (error) {
-        showMessage(
-            "저장은 완료됐지만 새로고침에 실패했어요: " +
-            error.message
-        );
-    }
-}
-
-// 타이머 초기화 및 진행 중 기록 삭제
-async function resetTimer() {
-    if (!activeSession || busy) return;
-
-    if (!confirm("현재 진행 중인 타이머 기록을 삭제할까요?")) {
-        return;
-    }
-
-    busy = true;
-    setButtons(true);
-
-    const { error } = await db
-        .from("study_sessions")
-        .delete()
-        .eq("id", activeSession.id)
-        .eq("user_id", user.id);
-
-    busy = false;
-
-    if (error) {
-        setButtons(true);
-        showMessage("삭제 실패: " + error.message);
-        return;
-    }
-
-    clearInterval(ticker);
-    ticker = null;
-
-    activeSession = null;
-
-    setButtons(false);
-    updateTimer();
-
-    showMessage("진행 중인 기록을 삭제했어요.");
-
-    await refreshData();
-}
-
-// 날짜별 공부 시간 계산
-// 자정을 넘어가는 기록은 날짜별로 분리
-function getDailyTotals() {
-    const totals = {};
-
-    const allRecords = [...records];
-
-    // 진행 중인 세션도 캘린더에 반영
-    if (
+      // 현재 선택 과목을 공부 중이라면 먼저 일시정지
+      if (
         activeSession &&
-        !allRecords.some(record => record.id === activeSession.id)
-    ) {
-        allRecords.push(activeSession);
+        activeSession.subject === subject
+      ) {
+        const session = activeSession;
+        const endedAt = new Date();
+
+        const durationSeconds = Math.max(
+          0,
+          (endedAt.getTime() -
+            new Date(session.started_at).getTime()) / 1000
+        );
+
+        const { error } = await db
+          .from("study_sessions")
+          .update({
+            ended_at: endedAt.toISOString(),
+            duration_seconds:
+              Math.round(durationSeconds * 10) / 10
+          })
+          .eq("id", session.id)
+          .eq("user_id", currentUser.id);
+
+        if (error) throw error;
+
+        const localRecord = records.find(
+          (record) => record.id === session.id
+        );
+
+        if (localRecord) {
+          localRecord.ended_at = endedAt.toISOString();
+          localRecord.duration_seconds =
+            Math.round(durationSeconds * 10) / 10;
+        }
+
+        activeSession = null;
+        stopTicker();
+      }
+
+      // 초기화 시각만 저장
+      const resetAt = new Date().toISOString();
+
+      const { error: resetError } = await db
+        .from("study_timer_resets")
+        .upsert(
+          {
+            user_id: currentUser.id,
+            subject,
+            reset_at: resetAt
+          },
+          {
+            onConflict: "user_id,subject"
+          }
+        );
+
+      if (resetError) throw resetError;
+
+      resetTimes[subject] = resetAt;
+
+      showMessage(
+        `${subject} 타이머가 초기화되었습니다. 기존 공부 기록은 보존됩니다.`
+      );
+
+    } catch (error) {
+      console.error(error);
+
+      showMessage(
+        "초기화에 실패했습니다: " + error.message,
+        true
+      );
+    } finally {
+      setBusy(false);
+      renderAll();
     }
+  }
 
-    for (const record of allRecords) {
-        const start = new Date(record.started_at);
+  // ==========================================
+  // 13. Supabase 데이터 불러오기
+  // ==========================================
 
-        const end = record.ended_at
-            ? new Date(record.ended_at)
-            : new Date();
+  async function loadRecords() {
+    const { data, error } = await db
+      .from("study_sessions")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("started_at", { ascending: true });
 
+    if (error) throw error;
+
+    records = data || [];
+  }
+
+  async function loadActiveSession() {
+    const { data, error } = await db
+      .from("study_sessions")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .is("ended_at", null)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    activeSession = data || null;
+  }
+
+  async function loadResetTimes() {
+    const { data, error } = await db
+      .from("study_timer_resets")
+      .select("subject, reset_at")
+      .eq("user_id", currentUser.id);
+
+    if (error) throw error;
+
+    resetTimes = {};
+
+    for (const row of data || []) {
+      resetTimes[row.subject] = row.reset_at;
+    }
+  }
+
+  // ==========================================
+  // 14. 이벤트 연결
+  // ==========================================
+
+  function setupEvents() {
+    startButton?.addEventListener("click", startTimer);
+    pauseButton?.addEventListener("click", pauseTimer);
+    resetButton?.addEventListener("click", resetTimer);
+
+    subjectInput?.addEventListener("input", () => {
+      updateTimer();
+      updateButtons();
+    });
+
+    document.querySelectorAll(".subject-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        if (activeSession || busy) return;
+
+        const subject = chip.dataset.subject;
+
+        if (!subject) return;
+
+        subjectInput.value = subject;
+
+        renderAll();
+      });
+    });
+
+    prevMonthButton?.addEventListener("click", () => {
+      displayedMonth.setMonth(
+        displayedMonth.getMonth() - 1
+      );
+
+      renderCalendar();
+    });
+
+    nextMonthButton?.addEventListener("click", () => {
+      displayedMonth.setMonth(
+        displayedMonth.getMonth() + 1
+      );
+
+      renderCalendar();
+    });
+
+    calendar?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-date]");
+
+      if (!button) return;
+
+      const parts = button.dataset.date.split("-").map(Number);
+
+      selectedDate = new Date(
+        parts[0],
+        parts[1] - 1,
+        parts[2]
+      );
+
+      renderCalendar();
+    });
+  }
+
+  // ==========================================
+  // 15. Supabase 라이브러리 불러오기
+  // ==========================================
+
+  function loadSupabaseLibrary() {
+    return new Promise((resolve, reject) => {
+      if (window.supabase?.createClient) {
+        resolve();
+        return;
+      }
+
+      const script = document.createElement("script");
+
+      script.src =
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+
+      script.onload = resolve;
+
+      script.onerror = () => {
+        reject(
+          new Error("Supabase 라이브러리를 불러오지 못했습니다.")
+        );
+      };
+
+      document.head.appendChild(script);
+    });
+  }
+
+  // ==========================================
+  // 16. 앱 시작
+  // ==========================================
+
+  async function init() {
+    try {
+      showMessage("데이터를 불러오는 중입니다.");
+
+      await loadSupabaseLibrary();
+
+      db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+      );
+
+      const { data, error } = await db.auth.getUser();
+
+      if (error) throw error;
+
+      currentUser = data.user;
+
+      if (!currentUser) {
+        showMessage(
+          "로그인이 필요합니다. 먼저 로그인해 주세요.",
+          true
+        );
+
+        updateButtons();
+        return;
+      }
+
+      await Promise.all([
+        loadRecords(),
+        loadActiveSession(),
+        loadResetTimes()
+      ]);
+
+      setupEvents();
+
+      if (activeSession) {
         if (
-            Number.isNaN(start.getTime()) ||
-            Number.isNaN(end.getTime()) ||
-            end <= start
+          !records.some(
+            (record) => record.id === activeSession.id
+          )
         ) {
-            continue;
+          records.push(activeSession);
         }
 
-        let cursor = new Date(start);
+        subjectInput.value = activeSession.subject;
+        startTicker();
 
-        while (cursor < end) {
-            const nextDay = new Date(cursor);
+        showMessage("진행 중인 공부 기록을 불러왔습니다.");
+      } else {
+        showMessage("공부할 과목을 선택해 주세요.");
+      }
 
-            // 다음 현지 날짜의 자정
-            nextDay.setHours(24, 0, 0, 0);
+      renderAll();
 
-            const segmentEnd =
-                nextDay < end ? nextDay : end;
-
-            const key = dateKey(cursor);
-
-            const seconds =
-                (segmentEnd.getTime() - cursor.getTime()) / 1000;
-
-            if (!totals[key]) {
-                totals[key] = {};
-            }
-
-            totals[key][record.subject] =
-                (totals[key][record.subject] || 0) + seconds;
-
-            cursor = segmentEnd;
-        }
-    }
-
-    return totals;
-}
-
-// 과목별 및 전체 누적 시간 표시
-function renderStats() {
-    const subjectTotals = {};
-
-    for (const record of records) {
-        const seconds = elapsedSeconds(record);
-
-        subjectTotals[record.subject] =
-            (subjectTotals[record.subject] || 0) + seconds;
-    }
-
-    if (
-        activeSession &&
-        !records.some(record => record.id === activeSession.id)
-    ) {
-        subjectTotals[activeSession.subject] =
-            (subjectTotals[activeSession.subject] || 0) +
-            elapsedSeconds(activeSession);
-    }
-
-    const entries = Object.entries(subjectTotals)
-        .sort((a, b) => b[1] - a[1]);
-
-    $("subjectStats").innerHTML = "";
-
-    if (entries.length === 0) {
-        $("subjectStats").textContent =
-            "아직 공부 기록이 없어요.";
-    } else {
-        for (const [subject, seconds] of entries) {
-            const row = document.createElement("div");
-
-            row.className = "subject-stat";
-
-            const name = document.createElement("span");
-            name.textContent = subject;
-
-            const time = document.createElement("strong");
-            time.textContent = formatTime(seconds);
-
-            row.append(name, time);
-
-            $("subjectStats").appendChild(row);
-        }
-    }
-
-    const total = entries.reduce(
-        (sum, item) => sum + item[1],
-        0
-    );
-
-    $("totalTime").textContent = formatTime(total);
-}
-
-// 캘린더 표시
-function renderCalendar() {
-    const year = calendarMonth.getFullYear();
-    const month = calendarMonth.getMonth();
-
-    $("monthTitle").textContent =
-        `${year}년 ${month + 1}월`;
-
-    const calendar = $("calendar");
-
-    calendar.innerHTML = "";
-
-    const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
-
-    for (const day of weekdays) {
-        const cell = document.createElement("div");
-
-        cell.className = "calendar-cell weekday";
-        cell.textContent = day;
-
-        calendar.appendChild(cell);
-    }
-
-    const firstDay = new Date(year, month, 1).getDay();
-
-    const lastDate = new Date(
-        year,
-        month + 1,
-        0
-    ).getDate();
-
-    const dailyTotals = getDailyTotals();
-
-    for (let i = 0; i < firstDay; i++) {
-        calendar.appendChild(
-            document.createElement("div")
-        );
-    }
-
-    for (let day = 1; day <= lastDate; day++) {
-        const key = dateKey(
-            new Date(year, month, day)
-        );
-
-        const daySubjects = dailyTotals[key] || {};
-
-        const total = Object.values(daySubjects)
-            .reduce((sum, value) => sum + value, 0);
-
-        const cell = document.createElement("button");
-
-        cell.className = "calendar-cell";
-
-        if (total > 0) {
-            cell.classList.add("has-record");
-        }
-
-        if (key === selectedDate) {
-            cell.classList.add("selected");
-        }
-
-        const number = document.createElement("span");
-
-        number.textContent = day;
-
-        cell.appendChild(number);
-
-        if (total > 0) {
-            const small = document.createElement("small");
-
-            small.textContent = formatTime(total);
-
-            cell.appendChild(small);
-        }
-
-        cell.addEventListener("click", () => {
-            selectedDate = key;
-
-            renderCalendar();
-            renderDayDetails();
-        });
-
-        calendar.appendChild(cell);
-    }
-
-    renderDayDetails();
-}
-
-// 선택한 날짜의 과목별 공부 시간 표시
-function renderDayDetails() {
-    const dailyTotals = getDailyTotals();
-
-    const daySubjects = dailyTotals[selectedDate] || {};
-
-    const details = $("dayDetails");
-
-    details.innerHTML = "";
-
-    const heading = document.createElement("strong");
-
-    heading.textContent = `${selectedDate} 공부 기록`;
-
-    details.appendChild(heading);
-
-    const entries = Object.entries(daySubjects);
-
-    if (entries.length === 0) {
-        const empty = document.createElement("p");
-
-        empty.textContent =
-            "이 날짜에는 공부 기록이 없어요.";
-
-        details.appendChild(empty);
-
-        return;
-    }
-
-    for (const [subject, seconds] of entries) {
-        const line = document.createElement("p");
-
-        line.textContent =
-            `${subject}: ${formatTime(seconds)}`;
-
-        details.appendChild(line);
-    }
-
-    const total = entries.reduce(
-        (sum, item) => sum + item[1],
-        0
-    );
-
-    const totalLine = document.createElement("strong");
-
-    totalLine.textContent =
-        `총 공부 시간: ${formatTime(total)}`;
-
-    details.appendChild(totalLine);
-}
-
-// 페이지 초기화
-async function initialize() {
-    $("start").addEventListener("click", startTimer);
-    $("pause").addEventListener("click", pauseTimer);
-    $("reset").addEventListener("click", resetTimer);
-
-    // 과목 빠른 선택
-    document.querySelectorAll(".subject-chip").forEach(button => {
-        button.addEventListener("click", () => {
-            if (!activeSession && !busy) {
-                $("subject").value = button.dataset.subject;
-            }
-        });
-    });
-
-    // 이전 달
-    $("prevMonth").addEventListener("click", () => {
-        calendarMonth.setMonth(
-            calendarMonth.getMonth() - 1
-        );
-
-        renderCalendar();
-    });
-
-    // 다음 달
-    $("nextMonth").addEventListener("click", () => {
-        calendarMonth.setMonth(
-            calendarMonth.getMonth() + 1
-        );
-
-        renderCalendar();
-    });
-
-    // 로그인 확인
-    const { data, error } = await db.auth.getSession();
-
-    if (error) {
-        showMessage("로그인 확인 실패: " + error.message);
-        return;
-    }
-
-    if (!data.session) {
-        showMessage(
-            "공부 기록을 사용하려면 먼저 메인 페이지에서 로그인해 주세요."
-        );
-
-        $("start").disabled = true;
-        $("pause").disabled = true;
-        $("reset").disabled = true;
-
-        return;
-    }
-
-    user = data.session.user;
-
-    try {
-        await loadRecords();
-        await loadActiveSession();
-
-        renderStats();
-        renderCalendar();
-
-        showMessage("공부 기록을 불러왔어요!");
     } catch (error) {
-        showMessage(
-            "기록 불러오기 실패: " + error.message
-        );
-    }
-}
+      console.error(error);
 
-initialize();
+      showMessage(
+        "초기화 중 오류가 발생했습니다: " + error.message,
+        true
+      );
+    }
+  }
+
+  init();
+})();
