@@ -81,6 +81,10 @@
       margin: 7px 0 15px;
     }
     textarea { min-height: 90px; resize: vertical; }
+    input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
     button, .button {
       display: inline-block;
       border: 0;
@@ -108,9 +112,27 @@
     .subject-row:last-child, .attendance-row:last-child {
       border-bottom: 0;
     }
-    .message { margin-top: 14px; color: #267dcc; font-size: 14px; }
+    .message {
+      margin-top: 14px;
+      color: #267dcc;
+      font-size: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
     .hidden { display: none !important; }
-    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 15px;
+    }
+    .school-setting {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 5px 0 15px;
+      font-size: 14px;
+    }
     @media(max-width: 560px) {
       header { padding: 16px 5%; }
       nav { gap: 10px; }
@@ -142,6 +164,7 @@
         <h2 id="nickname">불러오는 중...</h2>
         <div id="status" class="status"></div>
         <p id="bio" class="muted"></p>
+        <p id="schoolDisplay" class="muted"></p>
         <p id="profileMessage" class="message" role="status"></p>
       </div>
     </div>
@@ -165,6 +188,22 @@
 
     <label for="bioInput">자기소개</label>
     <textarea id="bioInput" maxlength="300" placeholder="나를 소개해 보세요."></textarea>
+
+    <hr>
+
+    <h3>학교 정보</h3>
+    <label for="schoolName">학교 이름</label>
+    <input id="schoolName" maxlength="100" placeholder="학교 이름을 입력해 주세요.">
+
+    <label class="school-setting">
+      <input id="showSchool" type="checkbox">
+      내 프로필에 학교 공개하기
+    </label>
+
+    <p class="muted">
+      학교 공개를 선택하지 않으면 학교 정보는 본인에게만 표시됩니다.
+      공개를 원하지 않으면 체크를 해제해 주세요.
+    </p>
 
     <button id="saveBtn" type="button">프로필 저장</button>
     <p id="editMessage" class="message" role="status"></p>
@@ -254,6 +293,158 @@ function renderProfile(data) {
   }
 }
 
+/* 학교 정보 불러오기 */
+async function loadSchool(profileUserId, isOwner) {
+  if (isOwner) {
+    const { data, error } = await db
+      .from("profile_school_private")
+      .select("school_name, show_school")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("PRIVATE SCHOOL LOAD ERROR:", error);
+      showMessage("editMessage", "학교 정보를 불러오지 못했습니다: " + error.message);
+      return;
+    }
+
+    if (data) {
+      $("schoolName").value = data.school_name || "";
+      $("showSchool").checked = !!data.show_school;
+    }
+
+    if (data && data.show_school && data.school_name && data.school_name !== "none") {
+      $("schoolDisplay").textContent = "학교: " + data.school_name;
+    } else {
+      $("schoolDisplay").textContent = "학교: 비공개";
+    }
+
+  } else {
+    const { data, error } = await db
+      .from("public_profile_schools")
+      .select("school_name")
+      .eq("user_id", profileUserId)
+      .maybeSingle();
+
+    if (error) {
+      console.error("PUBLIC SCHOOL LOAD ERROR:", error);
+      $("schoolDisplay").textContent = "";
+      return;
+    }
+
+    $("schoolDisplay").textContent =
+      data && data.school_name
+        ? "학교: " + data.school_name
+        : "";
+  }
+}
+
+/* 학교 정보 저장 */
+async function saveSchool() {
+  const schoolName = $("schoolName").value.trim();
+  const showSchool = $("showSchool").checked;
+
+  if (!currentUser) {
+    showMessage("editMessage", "로그인 정보를 확인할 수 없습니다.");
+    return false;
+  }
+
+  if (!schoolName) {
+    showMessage("editMessage", "학교 이름을 입력해 주세요.");
+    return false;
+  }
+
+  try {
+    // 1. 비공개 학교 정보 저장
+    const { error: privateError } = await db
+      .from("profile_school_private")
+      .upsert({
+        user_id: currentUser.id,
+        school_name: schoolName,
+        show_school: showSchool
+      });
+
+    if (privateError) {
+      console.error("PRIVATE SCHOOL SAVE ERROR:", privateError);
+
+      showMessage(
+        "editMessage",
+        "Private school save failed:\n" +
+        privateError.message +
+        (privateError.details ? "\nDetails: " + privateError.details : "") +
+        (privateError.hint ? "\nHint: " + privateError.hint : "") +
+        (privateError.code ? "\nError code: " + privateError.code : "")
+      );
+
+      return false;
+    }
+
+    // 2. 공개 설정에 따라 공개 정보 저장 또는 삭제
+    if (showSchool && schoolName !== "none") {
+      const { error: publicError } = await db
+        .from("public_profile_schools")
+        .upsert({
+          user_id: currentUser.id,
+          school_name: schoolName
+        });
+
+      if (publicError) {
+        console.error("PUBLIC SCHOOL SAVE ERROR:", publicError);
+
+        showMessage(
+          "editMessage",
+          "Public school save failed:\n" +
+          publicError.message +
+          (publicError.details ? "\nDetails: " + publicError.details : "") +
+          (publicError.hint ? "\nHint: " + publicError.hint : "") +
+          (publicError.code ? "\nError code: " + publicError.code : "")
+        );
+
+        return false;
+      }
+
+    } else {
+      const { error: deleteError } = await db
+        .from("public_profile_schools")
+        .delete()
+        .eq("user_id", currentUser.id);
+
+      if (deleteError) {
+        console.error("PUBLIC SCHOOL DELETE ERROR:", deleteError);
+
+        showMessage(
+          "editMessage",
+          "Public school visibility update failed:\n" +
+          deleteError.message +
+          (deleteError.details ? "\nDetails: " + deleteError.details : "") +
+          (deleteError.hint ? "\nHint: " + deleteError.hint : "") +
+          (deleteError.code ? "\nError code: " + deleteError.code : "")
+        );
+
+        return false;
+      }
+    }
+
+    $("schoolDisplay").textContent =
+      showSchool && schoolName !== "none"
+        ? "학교: " + schoolName
+        : "학교: 비공개";
+
+    return true;
+
+  } catch (error) {
+    console.error("SCHOOL SAVE EXCEPTION:", error);
+
+    showMessage(
+      "editMessage",
+      "Unexpected school save error: " +
+      (error.message || String(error))
+    );
+
+    return false;
+  }
+}
+
 async function loadStudyStats() {
   const { data, error } = await db
     .from("study_sessions")
@@ -275,7 +466,9 @@ async function loadStudyStats() {
     if (!Number.isFinite(start) || end <= start) continue;
 
     const seconds = (end - start) / 1000;
-    totals[record.subject] = (totals[record.subject] || 0) + seconds;
+    const subject = record.subject || "기타";
+
+    totals[subject] = (totals[subject] || 0) + seconds;
     totalSeconds += seconds;
   }
 
@@ -407,7 +600,15 @@ async function saveProfile() {
     selectedPhoto = null;
     $("photoInput").value = "";
 
-    showMessage("editMessage", "프로필을 저장했습니다!");
+    // 프로필 저장 후 학교 정보 저장
+    const schoolSaved = await saveSchool();
+
+    if (!schoolSaved) {
+      return;
+    }
+
+    showMessage("editMessage", "프로필과 학교 정보를 저장했습니다!");
+
   } catch (error) {
     console.error(error);
     showMessage("editMessage", "저장 실패: " + error.message);
@@ -478,7 +679,12 @@ async function initialize() {
       $("subjectsCard").classList.add("hidden");
       $("attendanceCard").classList.add("hidden");
       $("logoutBtn").classList.add("hidden");
+
+      await loadSchool(targetId, false);
+
     } else {
+      await loadSchool(currentUser.id, true);
+
       await Promise.all([
         loadStudyStats(),
         loadAttendance()
