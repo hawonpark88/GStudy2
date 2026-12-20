@@ -1,1 +1,529 @@
 
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GStudy | 로그인 및 회원가입</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:Arial,"Noto Sans KR",sans-serif;
+  background:#f4f6fa;
+  color:#15233b;
+  min-height:100vh;
+}
+header{
+  background:#15233b;
+  color:white;
+  padding:22px 8%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo{font-size:27px;font-weight:900}
+.logo span{color:#60b7ff}
+header a{
+  color:white;
+  text-decoration:none;
+  font-size:14px;
+}
+.container{
+  width:min(500px,92%);
+  margin:65px auto;
+}
+.auth-box{
+  background:white;
+  padding:32px;
+  border-radius:16px;
+  box-shadow:0 5px 20px #15233b10;
+}
+.auth-box h1{font-size:26px;margin-bottom:10px}
+.auth-description{
+  color:#8793a4;
+  font-size:14px;
+  margin-bottom:25px;
+  line-height:1.6;
+}
+.tabs{
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+}
+.tabs button{
+  flex:1;
+  padding:12px;
+  border:0;
+  border-radius:8px;
+  background:#edf1f7;
+  cursor:pointer;
+  font-weight:bold;
+}
+.tabs button.active{
+  background:#15233b;
+  color:white;
+}
+.auth-box input{
+  width:100%;
+  padding:14px;
+  margin-bottom:12px;
+  border:1px solid #dce3ed;
+  border-radius:8px;
+  font-size:15px;
+  outline:none;
+}
+.auth-box input:focus{border-color:#60b7ff}
+.password-wrapper{position:relative;width:100%}
+.password-wrapper input{padding-right:48px}
+.password-toggle{
+  position:absolute;
+  right:12px;
+  top:0;
+  height:46px;
+  width:30px;
+  border:0;
+  background:transparent;
+  color:#8793a4;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+}
+.password-toggle svg{
+  width:21px;
+  height:21px;
+  stroke:currentColor;
+  stroke-width:1.8;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.auth-submit{
+  width:100%;
+  background:#15233b;
+  color:white;
+  padding:14px;
+  border:0;
+  border-radius:8px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.auth-submit:disabled{opacity:.6;cursor:wait}
+.message{
+  margin-top:15px;
+  font-size:14px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+.user-info{
+  display:none;
+  background:#edf5ff;
+  padding:20px;
+  border-radius:10px;
+}
+.user-info p{
+  margin-top:10px;
+  font-size:14px;
+  color:#52647b;
+}
+.action-button{
+  display:inline-block;
+  margin-top:15px;
+  margin-right:7px;
+  padding:11px 16px;
+  border:0;
+  border-radius:8px;
+  background:#15233b;
+  color:white;
+  text-decoration:none;
+  cursor:pointer;
+  font-weight:bold;
+}
+.logout{
+  background:#e9edf3;
+  color:#15233b;
+}
+@media(max-width:500px){
+  .container{margin:35px auto}
+  .auth-box{padding:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">G<span>Study</span></div>
+  <a href="index.html">← 메인 페이지</a>
+</header>
+
+<main class="container">
+  <section class="auth-box">
+
+    <h1>GStudy 계정</h1>
+    <p class="auth-description">
+      로그인하거나 새 계정을 만들어<br>
+      나만의 학습 기록을 시작해 보세요.
+    </p>
+
+    <div id="loggedIn" class="user-info">
+      <strong id="welcomeText">로그인되었습니다.</strong>
+      <p>GStudy에 오신 것을 환영합니다!</p>
+
+      <a href="index.html" class="action-button">
+        메인 페이지로 이동
+      </a>
+
+      <button class="action-button logout" id="logoutBtn" type="button">
+        로그아웃
+      </button>
+    </div>
+
+    <div id="authForms">
+      <div class="tabs">
+        <button id="loginTab" class="active" type="button">로그인</button>
+        <button id="signupTab" type="button">회원가입</button>
+      </div>
+
+      <form id="loginForm">
+        <input
+          type="email"
+          id="loginEmail"
+          placeholder="이메일"
+          autocomplete="email"
+          required
+        >
+
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="비밀번호"
+            autocomplete="current-password"
+            required
+          >
+
+          <button
+            type="button"
+            class="password-toggle"
+            data-password="loginPassword"
+            aria-label="비밀번호 표시"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <button class="auth-submit" type="submit">로그인</button>
+      </form>
+
+      <form id="signupForm" style="display:none">
+        <input
+          type="text"
+          id="signupNickname"
+          placeholder="사용할 닉네임"
+          maxlength="20"
+          required
+        >
+
+        <input
+          type="email"
+          id="signupEmail"
+          placeholder="이메일"
+          autocomplete="email"
+          required
+        >
+
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="signupPassword"
+            placeholder="비밀번호 (8자 이상)"
+            minlength="8"
+            autocomplete="new-password"
+            required
+          >
+
+          <button
+            type="button"
+            class="password-toggle"
+            data-password="signupPassword"
+            aria-label="비밀번호 표시"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <button class="auth-submit" type="submit">회원가입</button>
+      </form>
+    </div>
+
+    <p id="authMessage" class="message" aria-live="polite"></p>
+
+  </section>
+</main>
+
+<script>
+const SUPABASE_URL =
+  "https://qhlrfjngxxqkiaywdyco.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const loginTab = document.getElementById("loginTab");
+const signupTab = document.getElementById("signupTab");
+const loginForm = document.getElementById("loginForm");
+const signupForm = document.getElementById("signupForm");
+const authMessage = document.getElementById("authMessage");
+const authForms = document.getElementById("authForms");
+const loggedIn = document.getElementById("loggedIn");
+const welcomeText = document.getElementById("welcomeText");
+
+function showMessage(message, success = false) {
+  authMessage.textContent = message;
+  authMessage.style.color = success ? "#16834a" : "#d33";
+}
+
+const eyeIcon = `
+<svg viewBox="0 0 24 24">
+<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+<circle cx="12" cy="12" r="3"/>
+</svg>`;
+
+const eyeOffIcon = `
+<svg viewBox="0 0 24 24">
+<path d="M3 3l18 18"/>
+<path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+<path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7s-1.2 2.3-3.2 4"/>
+<path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.5-.8"/>
+</svg>`;
+
+document.querySelectorAll(".password-toggle").forEach(button => {
+  button.addEventListener("click", () => {
+    const input = document.getElementById(button.dataset.password);
+    const hidden = input.type === "password";
+
+    input.type = hidden ? "text" : "password";
+    button.innerHTML = hidden ? eyeOffIcon : eyeIcon;
+
+    button.setAttribute(
+      "aria-label",
+      hidden ? "비밀번호 숨기기" : "비밀번호 표시"
+    );
+
+    button.setAttribute("aria-pressed", String(hidden));
+  });
+});
+
+loginTab.addEventListener("click", () => {
+  loginTab.classList.add("active");
+  signupTab.classList.remove("active");
+
+  loginForm.style.display = "block";
+  signupForm.style.display = "none";
+
+  showMessage("");
+});
+
+signupTab.addEventListener("click", () => {
+  signupTab.classList.add("active");
+  loginTab.classList.remove("active");
+
+  signupForm.style.display = "block";
+  loginForm.style.display = "none";
+
+  showMessage("");
+});
+
+async function ensureProfile(user, nickname) {
+  const { data: existing, error: selectError } =
+    await supabaseClient
+      .from("profiles")
+      .select("id")
+      .eq("id", user.id)
+      .maybeSingle();
+
+  if (selectError) throw selectError;
+  if (existing) return;
+
+  const { error: insertError } = await supabaseClient
+    .from("profiles")
+    .insert({
+      id: user.id,
+      nickname: nickname
+    });
+
+  if (insertError) throw insertError;
+}
+
+function renderAuth(session) {
+  if (session) {
+    const nickname =
+      session.user.user_metadata?.nickname || "GStudy 학생";
+
+    welcomeText.textContent = nickname + "님, 환영합니다!";
+
+    authForms.style.display = "none";
+    loggedIn.style.display = "block";
+  } else {
+    authForms.style.display = "block";
+    loggedIn.style.display = "none";
+  }
+}
+
+async function updateAuthUI() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    showMessage("로그인 상태 확인에 실패했습니다.");
+    return;
+  }
+
+  renderAuth(data.session);
+}
+
+// 회원가입
+signupForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = signupForm.querySelector(".auth-submit");
+
+  const nickname =
+    document.getElementById("signupNickname").value.trim();
+
+  const email =
+    document.getElementById("signupEmail").value.trim();
+
+  const password =
+    document.getElementById("signupPassword").value;
+
+  if (nickname.length < 2 || nickname.length > 20) {
+    showMessage("닉네임은 2~20자로 입력해 주세요.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "가입 처리 중...";
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { nickname },
+        emailRedirectTo: window.location.origin
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      await ensureProfile(data.user, nickname);
+
+      showMessage("회원가입이 완료되었습니다!", true);
+      window.location.replace("index.html");
+    } else {
+      showMessage(
+        "가입 신청이 완료되었습니다. 이메일 인증을 마친 후 로그인해 주세요.",
+        true
+      );
+
+      signupForm.reset();
+    }
+
+  } catch (error) {
+    showMessage("회원가입 오류: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "회원가입";
+  }
+});
+
+// 로그인
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = loginForm.querySelector(".auth-submit");
+
+  const email =
+    document.getElementById("loginEmail").value.trim();
+
+  const password =
+    document.getElementById("loginPassword").value;
+
+  button.disabled = true;
+  button.textContent = "로그인 중...";
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    const nickname =
+      data.user.user_metadata?.nickname || "GStudy 학생";
+
+    await ensureProfile(data.user, nickname);
+
+    showMessage("로그인 성공!", true);
+    loginForm.reset();
+
+    window.location.replace("index.html");
+
+  } catch (error) {
+    showMessage("로그인 오류: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "로그인";
+  }
+});
+
+// 로그아웃
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  const button = document.getElementById("logoutBtn");
+
+  button.disabled = true;
+
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) throw error;
+
+    renderAuth(null);
+    showMessage("로그아웃되었습니다.", true);
+
+  } catch (error) {
+    showMessage("로그아웃 오류: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  renderAuth(session);
+});
+
+updateAuthUI();
+</script>
+
+</body>
+</html>
