@@ -178,7 +178,7 @@ async function loadActiveSession() {
 
 async function loadResetTimes() {
   const { data, error } = await db
-    .from("study_timer_resets")
+    .from("study_timer_reset")
     .select("subject, reset_at")
     .eq("user_id", user.id);
 
@@ -381,7 +381,7 @@ async function resetTimer() {
     const resetAt = new Date().toISOString();
 
     const { error: resetError } = await db
-      .from("study_timer_resets")
+      .from("study_timer_reset")
       .upsert(
         {
           user_id: user.id,
