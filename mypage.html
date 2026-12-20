@@ -1,91 +1,519 @@
 
-async function saveSchool() {
-  const schoolName = $("schoolName").value;
-  const showSchool = $("showSchool").checked;
-
-  if (!schoolName) {
-    showMessage("학교를 선택해 주세요.");
-    return false;
-  }
-
-  try {
-    // 1. 비공개 학교 정보 저장
-    const { error: privateError } = await supabaseClient
-      .from("profile_school_private")
-      .upsert({
-        user_id: currentUser.id,
-        school_name: schoolName,
-        show_school: showSchool
-      });
-
-    if (privateError) {
-      console.error("비공개 학교 정보 저장 실패:", privateError);
-
-      showMessage(
-        "학교 정보 저장 실패: " +
-        privateError.message +
-        (privateError.details ? "\n상세 내용: " + privateError.details : "") +
-        (privateError.hint ? "\n해결 힌트: " + privateError.hint : "") +
-        (privateError.code ? "\n오류 코드: " + privateError.code : "")
-      );
-
-      return false;
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>마이페이지 | GStudy</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6fa;
+      color: #15233b;
     }
-
-    // 2. 학교 공개 여부에 따라 공개 정보 저장 또는 삭제
-    if (showSchool && schoolName !== "none") {
-      const { error: publicError } = await supabaseClient
-        .from("public_profile_schools")
-        .upsert({
-          user_id: currentUser.id,
-          school_name: schoolName
-        });
-
-      if (publicError) {
-        console.error("공개 학교 정보 저장 실패:", publicError);
-
-        showMessage(
-          "학교 공개 정보 저장 실패: " +
-          publicError.message +
-          (publicError.details ? "\n상세 내용: " + publicError.details : "") +
-          (publicError.hint ? "\n해결 힌트: " + publicError.hint : "") +
-          (publicError.code ? "\n오류 코드: " + publicError.code : "")
-        );
-
-        return false;
-      }
-
-    } else {
-      const { error: deleteError } = await supabaseClient
-        .from("public_profile_schools")
-        .delete()
-        .eq("user_id", currentUser.id);
-
-      if (deleteError) {
-        console.error("공개 학교 정보 삭제 실패:", deleteError);
-
-        showMessage(
-          "학교 공개 설정 변경 실패: " +
-          deleteError.message +
-          (deleteError.details ? "\n상세 내용: " + deleteError.details : "") +
-          (deleteError.hint ? "\n해결 힌트: " + deleteError.hint : "") +
-          (deleteError.code ? "\n오류 코드: " + deleteError.code : "")
-        );
-
-        return false;
-      }
+    header {
+      background: #15233b;
+      color: white;
+      padding: 18px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
+    header a { color: white; text-decoration: none; }
+    .logo { font-size: 23px; font-weight: bold; }
+    nav { display: flex; gap: 16px; align-items: center; }
+    nav a { font-size: 14px; }
+    main {
+      width: min(900px, 92%);
+      margin: 35px auto;
+    }
+    h1 { margin-bottom: 8px; }
+    .muted { color: #718096; font-size: 14px; }
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 24px;
+      margin-top: 20px;
+      box-shadow: 0 5px 20px #15233b0b;
+    }
+    .profile-top {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .avatar {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e8edf5;
+      border: 3px solid #e4eaf3;
+    }
+    .profile-info { flex: 1; min-width: 180px; }
+    .profile-info h2 { margin: 0 0 8px; }
+    .status { color: #477cae; margin-top: 8px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .stat {
+      background: #f5f8fc;
+      padding: 20px;
+      border-radius: 14px;
+    }
+    .stat strong {
+      display: block;
+      font-size: 25px;
+      margin-top: 8px;
+      overflow-wrap: anywhere;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dce3ed;
+      border-radius: 10px;
+      font: inherit;
+      margin: 7px 0 15px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    button, .button {
+      display: inline-block;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      background: #267dcc;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    button.secondary, .button.secondary {
+      background: #e9eff7;
+      color: #24415f;
+    }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .subject-row, .attendance-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid #edf0f5;
+    }
+    .subject-row:last-child, .attendance-row:last-child {
+      border-bottom: 0;
+    }
+    .message { margin-top: 14px; color: #267dcc; font-size: 14px; }
+    .hidden { display: none !important; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+    @media(max-width: 560px) {
+      header { padding: 16px 5%; }
+      nav { gap: 10px; }
+      nav a { font-size: 12px; }
+      .card { padding: 18px; }
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
 
-    return true;
+<header>
+  <a class="logo" href="index.html">GStudy</a>
+  <nav>
+    <a href="index.html">메인</a>
+    <a href="timer/timer.html">공부 타이머</a>
+    <a href="attendance.html">출석</a>
+  </nav>
+</header>
 
-  } catch (error) {
-    console.error("학교 정보 저장 중 예외 발생:", error);
+<main>
+  <h1 id="pageTitle">마이페이지</h1>
+  <p class="muted" id="pageDescription">나의 프로필과 공부 기록을 확인해 보세요.</p>
 
-    showMessage(
-      "학교 정보 저장 중 오류 발생: " +
-      (error.message || String(error))
-    );
+  <section class="card">
+    <div class="profile-top">
+      <img id="avatar" class="avatar" alt="프로필 사진">
+      <div class="profile-info">
+        <h2 id="nickname">불러오는 중...</h2>
+        <div id="status" class="status"></div>
+        <p id="bio" class="muted"></p>
+        <p id="profileMessage" class="message" role="status"></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="shareBtn" class="secondary" type="button">프로필 주소 복사</button>
+      <button id="logoutBtn" class="secondary" type="button">로그아웃</button>
+    </div>
+  </section>
 
-    return false;
+  <section id="editCard" class="card">
+    <h2>프로필 편집</h2>
+
+    <label for="photoInput">프로필 사진 업로드</label>
+    <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp">
+
+    <label for="nicknameInput">닉네임</label>
+    <input id="nicknameInput" maxlength="30" placeholder="닉네임">
+
+    <label for="statusInput">상태 메시지</label>
+    <input id="statusInput" maxlength="80" placeholder="오늘도 열심히 공부 중!">
+
+    <label for="bioInput">자기소개</label>
+    <textarea id="bioInput" maxlength="300" placeholder="나를 소개해 보세요."></textarea>
+
+    <button id="saveBtn" type="button">프로필 저장</button>
+    <p id="editMessage" class="message" role="status"></p>
+    <p class="muted">프로필은 전체 공개됩니다. 이메일 등 개인정보는 자기소개에 적지 않는 것을 권장해요.</p>
+  </section>
+
+  <section id="statsCard" class="card">
+    <h2>나의 공부 통계</h2>
+    <div class="stats">
+      <div class="stat">
+        <span class="muted">총 공부 시간</span>
+        <strong id="totalTime">계산 중...</strong>
+      </div>
+      <div class="stat">
+        <span class="muted">출석 일수</span>
+        <strong id="attendanceCount">계산 중...</strong>
+      </div>
+    </div>
+  </section>
+
+  <section id="subjectsCard" class="card">
+    <h2>과목별 공부 시간</h2>
+    <div id="subjectStats" class="muted">불러오는 중...</div>
+  </section>
+
+  <section id="attendanceCard" class="card">
+    <h2>최근 출석 기록</h2>
+    <div id="attendanceList" class="muted">불러오는 중...</div>
+  </section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://qhlrfjngxxqkiaywdyco.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let profile = null;
+let selectedPhoto = null;
+
+function formatDuration(seconds) {
+  seconds = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+
+  return `${hours}시간 ${minutes}분`;
+}
+
+function showAvatar(url) {
+  $("avatar").src = url ||
+    "https://placehold.co/200x200/e8edf5/52657d?text=GStudy";
+}
+
+function showMessage(id, message) {
+  $(id).textContent = message;
+}
+
+async function loadProfile(userId) {
+  const { data, error } = await db
+    .from("profiles")
+    .select("id, nickname, avatar_url, bio, status_message")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+function renderProfile(data) {
+  profile = data;
+
+  $("nickname").textContent = data.nickname || "이름 없는 사용자";
+  $("status").textContent = data.status_message || "";
+  $("bio").textContent = data.bio || "아직 자기소개가 없습니다.";
+  showAvatar(data.avatar_url);
+
+  if (currentUser && currentUser.id === data.id) {
+    $("nicknameInput").value = data.nickname || "";
+    $("statusInput").value = data.status_message || "";
+    $("bioInput").value = data.bio || "";
   }
 }
+
+async function loadStudyStats() {
+  const { data, error } = await db
+    .from("study_sessions")
+    .select("subject, started_at, ended_at")
+    .eq("user_id", currentUser.id)
+    .order("started_at", { ascending: true });
+
+  if (error) throw error;
+
+  const totals = {};
+  let totalSeconds = 0;
+
+  for (const record of data || []) {
+    const start = new Date(record.started_at).getTime();
+    const end = record.ended_at
+      ? new Date(record.ended_at).getTime()
+      : Date.now();
+
+    if (!Number.isFinite(start) || end <= start) continue;
+
+    const seconds = (end - start) / 1000;
+    totals[record.subject] = (totals[record.subject] || 0) + seconds;
+    totalSeconds += seconds;
+  }
+
+  $("totalTime").textContent = formatDuration(totalSeconds);
+
+  const entries = Object.entries(totals)
+    .sort((a, b) => b[1] - a[1]);
+
+  $("subjectStats").innerHTML = "";
+
+  if (!entries.length) {
+    $("subjectStats").textContent = "아직 공부 기록이 없습니다.";
+  } else {
+    for (const [subject, seconds] of entries) {
+      const row = document.createElement("div");
+      row.className = "subject-row";
+
+      const name = document.createElement("span");
+      name.textContent = subject;
+
+      const time = document.createElement("strong");
+      time.textContent = formatDuration(seconds);
+
+      row.append(name, time);
+      $("subjectStats").append(row);
+    }
+  }
+}
+
+async function loadAttendance() {
+  const { data, error } = await db
+    .from("attendance")
+    .select("attendance_date")
+    .eq("user_id", currentUser.id)
+    .order("attendance_date", { ascending: false });
+
+  if (error) throw error;
+
+  const rows = data || [];
+  $("attendanceCount").textContent = `${rows.length}일`;
+  $("attendanceList").innerHTML = "";
+
+  if (!rows.length) {
+    $("attendanceList").textContent = "아직 출석 기록이 없습니다.";
+    return;
+  }
+
+  for (const item of rows.slice(0, 10)) {
+    const row = document.createElement("div");
+    row.className = "attendance-row";
+
+    const date = document.createElement("span");
+    date.textContent = item.attendance_date;
+
+    const status = document.createElement("strong");
+    status.textContent = "출석 완료";
+
+    row.append(date, status);
+    $("attendanceList").append(row);
+  }
+}
+
+async function uploadPhoto() {
+  if (!selectedPhoto) return profile.avatar_url || null;
+
+  if (!selectedPhoto.type.startsWith("image/")) {
+    throw new Error("이미지 파일만 업로드할 수 있습니다.");
+  }
+
+  if (selectedPhoto.size > 3 * 1024 * 1024) {
+    throw new Error("사진은 3MB 이하로 선택해 주세요.");
+  }
+
+  const extension = selectedPhoto.name.split(".").pop().toLowerCase();
+  const safeExtension = ["jpg", "jpeg", "png", "webp"].includes(extension)
+    ? extension
+    : "jpg";
+
+  const path = `${currentUser.id}/${Date.now()}.${safeExtension}`;
+
+  const { error: uploadError } = await db.storage
+    .from("profile-photos")
+    .upload(path, selectedPhoto, {
+      upsert: true,
+      contentType: selectedPhoto.type
+    });
+
+  if (uploadError) throw uploadError;
+
+  const { data } = db.storage
+    .from("profile-photos")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+async function saveProfile() {
+  const nickname = $("nicknameInput").value.trim();
+  const statusMessage = $("statusInput").value.trim();
+  const bio = $("bioInput").value.trim();
+
+  if (!nickname) {
+    showMessage("editMessage", "닉네임을 입력해 주세요.");
+    return;
+  }
+
+  $("saveBtn").disabled = true;
+  showMessage("editMessage", "저장 중입니다...");
+
+  try {
+    const avatarUrl = await uploadPhoto();
+
+    const updates = {
+      id: currentUser.id,
+      nickname,
+      status_message: statusMessage,
+      bio,
+      avatar_url: avatarUrl
+    };
+
+    const { error } = await db
+      .from("profiles")
+      .upsert(updates, { onConflict: "id" });
+
+    if (error) throw error;
+
+    profile = updates;
+    renderProfile(profile);
+    selectedPhoto = null;
+    $("photoInput").value = "";
+
+    showMessage("editMessage", "프로필을 저장했습니다!");
+  } catch (error) {
+    console.error(error);
+    showMessage("editMessage", "저장 실패: " + error.message);
+  } finally {
+    $("saveBtn").disabled = false;
+  }
+}
+
+async function copyProfileLink() {
+  const url = `${location.origin}${location.pathname}?id=${profile.id}`;
+
+  try {
+    await navigator.clipboard.writeText(url);
+    showMessage("profileMessage", "프로필 주소를 복사했습니다!");
+  } catch {
+    showMessage("profileMessage", url);
+  }
+}
+
+async function initialize() {
+  try {
+    const { data, error } = await db.auth.getSession();
+    if (error) throw error;
+
+    if (!data.session) {
+      location.replace("login.html");
+      return;
+    }
+
+    currentUser = data.session.user;
+
+    const params = new URLSearchParams(location.search);
+    const targetId = params.get("id") || currentUser.id;
+    const isOwner = targetId === currentUser.id;
+
+    const dataProfile = await loadProfile(targetId);
+
+    if (!dataProfile) {
+      if (!isOwner) throw new Error("프로필을 찾을 수 없습니다.");
+
+      const initialNickname =
+        currentUser.user_metadata?.nickname || "GStudy 사용자";
+
+      const { error: insertError } = await db
+        .from("profiles")
+        .insert({
+          id: currentUser.id,
+          nickname: initialNickname,
+          bio: "",
+          status_message: "",
+          avatar_url: null
+        });
+
+      if (insertError) throw insertError;
+
+      profile = await loadProfile(currentUser.id);
+    } else {
+      profile = dataProfile;
+    }
+
+    renderProfile(profile);
+
+    if (!isOwner) {
+      $("pageTitle").textContent = "사용자 프로필";
+      $("pageDescription").textContent = "GStudy 공개 프로필입니다.";
+      $("editCard").classList.add("hidden");
+      $("statsCard").classList.add("hidden");
+      $("subjectsCard").classList.add("hidden");
+      $("attendanceCard").classList.add("hidden");
+      $("logoutBtn").classList.add("hidden");
+    } else {
+      await Promise.all([
+        loadStudyStats(),
+        loadAttendance()
+      ]);
+    }
+
+  } catch (error) {
+    console.error(error);
+    showMessage("profileMessage", "오류: " + error.message);
+  }
+}
+
+$("photoInput").addEventListener("change", event => {
+  selectedPhoto = event.target.files[0] || null;
+
+  if (selectedPhoto) {
+    showAvatar(URL.createObjectURL(selectedPhoto));
+  }
+});
+
+$("saveBtn").addEventListener("click", saveProfile);
+$("shareBtn").addEventListener("click", copyProfileLink);
+
+$("logoutBtn").addEventListener("click", async () => {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    showMessage("profileMessage", error.message);
+    return;
+  }
+
+  location.replace("index.html");
+});
+
+initialize();
+</script>
+</body>
+</html>
