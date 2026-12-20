@@ -72,16 +72,19 @@
       margin-top: 8px;
       overflow-wrap: anywhere;
     }
-    input, textarea {
+    input, textarea, select {
       width: 100%;
       padding: 12px;
       border: 1px solid #dce3ed;
       border-radius: 10px;
       font: inherit;
       margin: 7px 0 15px;
+      background: white;
+      color: #15233b;
     }
     textarea { min-height: 90px; resize: vertical; }
-    input[type="checkbox"] {
+    input[type="checkbox"],
+    input[type="radio"] {
       width: auto;
       margin: 0;
     }
@@ -132,6 +135,31 @@
       gap: 9px;
       margin: 5px 0 15px;
       font-size: 14px;
+    }
+    .school-choice {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin: 10px 0 18px;
+    }
+    .school-choice label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .school-choice input {
+      width: auto;
+      margin: 0;
+    }
+    .school-help {
+      background: #f5f8fc;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 8px 0 16px;
+      color: #718096;
+      font-size: 13px;
+      line-height: 1.6;
     }
     @media(max-width: 560px) {
       header { padding: 16px 5%; }
@@ -192,8 +220,49 @@
     <hr>
 
     <h3>학교 정보</h3>
-    <label for="schoolName">학교 이름</label>
-    <input id="schoolName" maxlength="100" placeholder="학교 이름을 입력해 주세요.">
+
+    <label>학교 지역을 선택해 주세요.</label>
+    <div class="school-choice">
+      <label>
+        <input type="radio" name="schoolRegion" id="regionInside" value="과천내">
+        과천 지역
+      </label>
+
+      <label>
+        <input type="radio" name="schoolRegion" id="regionOutside" value="과천외">
+        과천 외 지역
+      </label>
+    </div>
+
+    <!-- 과천 지역 학교 선택 -->
+    <div id="insideSchoolBox" class="hidden">
+      <label for="schoolLevel">학교급 선택</label>
+      <select id="schoolLevel">
+        <option value="">중학교 / 고등학교 선택</option>
+        <option value="중학교">중학교</option>
+        <option value="고등학교">고등학교</option>
+      </select>
+
+      <label for="schoolSelect">학교 선택</label>
+      <select id="schoolSelect" disabled>
+        <option value="">먼저 학교급을 선택해 주세요.</option>
+      </select>
+    </div>
+
+    <!-- 과천 외 지역 학교 직접 입력 -->
+    <div id="outsideSchoolBox" class="hidden">
+      <label for="schoolName">학교 이름 직접 입력</label>
+      <input
+        id="schoolName"
+        maxlength="100"
+        placeholder="학교 이름을 입력해 주세요."
+      >
+    </div>
+
+    <div class="school-help">
+      과천 지역을 선택하면 과천시 소재 중학교와 고등학교 목록이 표시됩니다.
+      과천 외 지역을 선택하면 학교 이름을 직접 입력할 수 있습니다.
+    </div>
 
     <label class="school-setting">
       <input id="showSchool" type="checkbox">
@@ -250,6 +319,21 @@ let currentUser = null;
 let profile = null;
 let selectedPhoto = null;
 
+/* 과천시 중학교 및 고등학교 목록 */
+const GWACHEON_SCHOOLS = {
+  "중학교": [
+    "과천중학교",
+    "과천문원중학교",
+    "과천율목중학교"
+  ],
+  "고등학교": [
+    "과천고등학교",
+    "과천여자고등학교",
+    "과천외국어고등학교",
+    "과천중앙고등학교"
+  ]
+};
+
 function formatDuration(seconds) {
   seconds = Math.max(0, Math.floor(seconds));
   const hours = Math.floor(seconds / 3600);
@@ -265,6 +349,119 @@ function showAvatar(url) {
 
 function showMessage(id, message) {
   $(id).textContent = message;
+}
+
+/* 선택된 지역 가져오기 */
+function getSelectedRegion() {
+  const selected = document.querySelector(
+    'input[name="schoolRegion"]:checked'
+  );
+
+  return selected ? selected.value : "";
+}
+
+/* 학교급에 맞는 드롭다운 목록 만들기 */
+function updateSchoolOptions(selectedSchool = "") {
+  const level = $("schoolLevel").value;
+  const select = $("schoolSelect");
+
+  select.innerHTML = "";
+
+  if (!level || !GWACHEON_SCHOOLS[level]) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "먼저 학교급을 선택해 주세요.";
+    select.append(option);
+    select.disabled = true;
+    return;
+  }
+
+  const firstOption = document.createElement("option");
+  firstOption.value = "";
+  firstOption.textContent = "학교를 선택해 주세요.";
+  select.append(firstOption);
+
+  for (const school of GWACHEON_SCHOOLS[level]) {
+    const option = document.createElement("option");
+    option.value = school;
+    option.textContent = school;
+    select.append(option);
+  }
+
+  select.disabled = false;
+
+  if (selectedSchool && GWACHEON_SCHOOLS[level].includes(selectedSchool)) {
+    select.value = selectedSchool;
+  }
+}
+
+/* 지역에 따라 입력 화면 변경 */
+function updateSchoolInput() {
+  const region = getSelectedRegion();
+
+  $("insideSchoolBox").classList.toggle(
+    "hidden",
+    region !== "과천내"
+  );
+
+  $("outsideSchoolBox").classList.toggle(
+    "hidden",
+    region !== "과천외"
+  );
+}
+
+/* 저장된 학교 이름으로 학교급 알아내기 */
+function findSchoolLevel(schoolName) {
+  for (const [level, schools] of Object.entries(GWACHEON_SCHOOLS)) {
+    if (schools.includes(schoolName)) {
+      return level;
+    }
+  }
+
+  return "";
+}
+
+/* 기존 데이터에 지역값이 없을 때 호환 처리 */
+function inferLegacyRegion(schoolName) {
+  if (!schoolName) return "";
+
+  return findSchoolLevel(schoolName)
+    ? "과천내"
+    : "과천외";
+}
+
+/* 현재 선택된 학교 이름 가져오기 */
+function getSelectedSchoolName() {
+  const region = getSelectedRegion();
+
+  if (region === "과천내") {
+    return $("schoolSelect").value.trim();
+  }
+
+  if (region === "과천외") {
+    return $("schoolName").value.trim();
+  }
+
+  return "";
+}
+
+/* 저장된 학교 정보를 화면에 반영 */
+function setSchoolForm(region, schoolName) {
+  const finalRegion = region || inferLegacyRegion(schoolName);
+
+  $("regionInside").checked = finalRegion === "과천내";
+  $("regionOutside").checked = finalRegion === "과천외";
+
+  updateSchoolInput();
+
+  if (finalRegion === "과천내") {
+    const level = findSchoolLevel(schoolName);
+
+    $("schoolLevel").value = level;
+    updateSchoolOptions(schoolName);
+  } else if (finalRegion === "과천외") {
+    $("schoolName").value = schoolName || "";
+  }
 }
 
 async function loadProfile(userId) {
@@ -298,23 +495,39 @@ async function loadSchool(profileUserId, isOwner) {
   if (isOwner) {
     const { data, error } = await db
       .from("profile_school_private")
-      .select("school_name, show_school")
+      .select("school_name, show_school, school_region")
       .eq("user_id", currentUser.id)
       .maybeSingle();
 
     if (error) {
       console.error("PRIVATE SCHOOL LOAD ERROR:", error);
-      showMessage("editMessage", "학교 정보를 불러오지 못했습니다: " + error.message);
+      showMessage(
+        "editMessage",
+        "학교 정보를 불러오지 못했습니다: " + error.message
+      );
       return;
     }
 
     if (data) {
-      $("schoolName").value = data.school_name || "";
+      setSchoolForm(
+        data.school_region,
+        data.school_name || ""
+      );
+
       $("showSchool").checked = !!data.show_school;
     }
 
-    if (data && data.show_school && data.school_name && data.school_name !== "none") {
-      $("schoolDisplay").textContent = "학교: " + data.school_name;
+    if (
+      data &&
+      data.show_school &&
+      data.school_name &&
+      data.school_name !== "none"
+    ) {
+      const region = data.school_region ||
+        inferLegacyRegion(data.school_name);
+
+      $("schoolDisplay").textContent =
+        "학교: " + region + " · " + data.school_name;
     } else {
       $("schoolDisplay").textContent = "학교: 비공개";
     }
@@ -322,7 +535,7 @@ async function loadSchool(profileUserId, isOwner) {
   } else {
     const { data, error } = await db
       .from("public_profile_schools")
-      .select("school_name")
+      .select("school_name, school_region")
       .eq("user_id", profileUserId)
       .maybeSingle();
 
@@ -332,16 +545,22 @@ async function loadSchool(profileUserId, isOwner) {
       return;
     }
 
-    $("schoolDisplay").textContent =
-      data && data.school_name
-        ? "학교: " + data.school_name
-        : "";
+    if (data && data.school_name) {
+      const region = data.school_region ||
+        inferLegacyRegion(data.school_name);
+
+      $("schoolDisplay").textContent =
+        "학교: " + region + " · " + data.school_name;
+    } else {
+      $("schoolDisplay").textContent = "";
+    }
   }
 }
 
 /* 학교 정보 저장 */
 async function saveSchool() {
-  const schoolName = $("schoolName").value.trim();
+  const region = getSelectedRegion();
+  const schoolName = getSelectedSchoolName();
   const showSchool = $("showSchool").checked;
 
   if (!currentUser) {
@@ -349,18 +568,38 @@ async function saveSchool() {
     return false;
   }
 
-  if (!schoolName) {
-    showMessage("editMessage", "학교 이름을 입력해 주세요.");
+  if (!region) {
+    showMessage("editMessage", "학교 지역을 선택해 주세요.");
     return false;
   }
 
+  if (!schoolName) {
+    showMessage("editMessage", "학교를 선택하거나 입력해 주세요.");
+    return false;
+  }
+
+  if (region === "과천내") {
+    const level = $("schoolLevel").value;
+
+    if (!level || !GWACHEON_SCHOOLS[level]) {
+      showMessage("editMessage", "학교급을 선택해 주세요.");
+      return false;
+    }
+
+    if (!GWACHEON_SCHOOLS[level].includes(schoolName)) {
+      showMessage("editMessage", "목록에서 학교를 선택해 주세요.");
+      return false;
+    }
+  }
+
   try {
-    // 1. 비공개 학교 정보 저장
+    /* 1. 비공개 학교 정보 저장 */
     const { error: privateError } = await db
       .from("profile_school_private")
       .upsert({
         user_id: currentUser.id,
         school_name: schoolName,
+        school_region: region,
         show_school: showSchool
       });
 
@@ -369,23 +608,24 @@ async function saveSchool() {
 
       showMessage(
         "editMessage",
-        "Private school save failed:\n" +
+        "비공개 학교 정보 저장 실패:\n" +
         privateError.message +
-        (privateError.details ? "\nDetails: " + privateError.details : "") +
-        (privateError.hint ? "\nHint: " + privateError.hint : "") +
-        (privateError.code ? "\nError code: " + privateError.code : "")
+        (privateError.details ? "\n" + privateError.details : "") +
+        (privateError.hint ? "\n" + privateError.hint : "") +
+        (privateError.code ? "\n오류 코드: " + privateError.code : "")
       );
 
       return false;
     }
 
-    // 2. 공개 설정에 따라 공개 정보 저장 또는 삭제
-    if (showSchool && schoolName !== "none") {
+    /* 2. 공개 설정에 따라 공개 정보 저장 또는 삭제 */
+    if (showSchool) {
       const { error: publicError } = await db
         .from("public_profile_schools")
         .upsert({
           user_id: currentUser.id,
-          school_name: schoolName
+          school_name: schoolName,
+          school_region: region
         });
 
       if (publicError) {
@@ -393,11 +633,11 @@ async function saveSchool() {
 
         showMessage(
           "editMessage",
-          "Public school save failed:\n" +
+          "공개 학교 정보 저장 실패:\n" +
           publicError.message +
-          (publicError.details ? "\nDetails: " + publicError.details : "") +
-          (publicError.hint ? "\nHint: " + publicError.hint : "") +
-          (publicError.code ? "\nError code: " + publicError.code : "")
+          (publicError.details ? "\n" + publicError.details : "") +
+          (publicError.hint ? "\n" + publicError.hint : "") +
+          (publicError.code ? "\n오류 코드: " + publicError.code : "")
         );
 
         return false;
@@ -414,21 +654,20 @@ async function saveSchool() {
 
         showMessage(
           "editMessage",
-          "Public school visibility update failed:\n" +
+          "공개 학교 정보 삭제 실패:\n" +
           deleteError.message +
-          (deleteError.details ? "\nDetails: " + deleteError.details : "") +
-          (deleteError.hint ? "\nHint: " + deleteError.hint : "") +
-          (deleteError.code ? "\nError code: " + deleteError.code : "")
+          (deleteError.details ? "\n" + deleteError.details : "") +
+          (deleteError.hint ? "\n" + deleteError.hint : "") +
+          (deleteError.code ? "\n오류 코드: " + deleteError.code : "")
         );
 
         return false;
       }
     }
 
-    $("schoolDisplay").textContent =
-      showSchool && schoolName !== "none"
-        ? "학교: " + schoolName
-        : "학교: 비공개";
+    $("schoolDisplay").textContent = showSchool
+      ? "학교: " + region + " · " + schoolName
+      : "학교: 비공개";
 
     return true;
 
@@ -437,7 +676,7 @@ async function saveSchool() {
 
     showMessage(
       "editMessage",
-      "Unexpected school save error: " +
+      "학교 정보 저장 중 오류가 발생했습니다: " +
       (error.message || String(error))
     );
 
@@ -600,7 +839,7 @@ async function saveProfile() {
     selectedPhoto = null;
     $("photoInput").value = "";
 
-    // 프로필 저장 후 학교 정보 저장
+    /* 프로필 저장 후 학교 정보 저장 */
     const schoolSaved = await saveSchool();
 
     if (!schoolSaved) {
@@ -647,7 +886,9 @@ async function initialize() {
     const dataProfile = await loadProfile(targetId);
 
     if (!dataProfile) {
-      if (!isOwner) throw new Error("프로필을 찾을 수 없습니다.");
+      if (!isOwner) {
+        throw new Error("프로필을 찾을 수 없습니다.");
+      }
 
       const initialNickname =
         currentUser.user_metadata?.nickname || "GStudy 사용자";
@@ -696,6 +937,20 @@ async function initialize() {
     showMessage("profileMessage", "오류: " + error.message);
   }
 }
+
+/* 학교 지역 선택 이벤트 */
+$("regionInside").addEventListener("change", () => {
+  updateSchoolInput();
+});
+
+$("regionOutside").addEventListener("change", () => {
+  updateSchoolInput();
+});
+
+/* 학교급 변경 이벤트 */
+$("schoolLevel").addEventListener("change", () => {
+  updateSchoolOptions();
+});
 
 $("photoInput").addEventListener("change", event => {
   selectedPhoto = event.target.files[0] || null;
