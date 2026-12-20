@@ -4,128 +4,251 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GStudy 마이페이지</title>
+  <title>GStudy | 마이페이지</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      padding: 30px 16px;
-      font-family: Arial, sans-serif;
       background: #f4f6fb;
-      color: #222;
+      color: #202536;
+      font-family: Arial, sans-serif;
     }
 
-    .container {
-      max-width: 600px;
-      margin: auto;
+    header {
+      background: white;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e8eaf0;
+    }
+
+    header a {
+      color: #315bea;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .logo {
+      font-size: 23px;
+      font-weight: 800;
+      color: #315bea;
+    }
+
+    main {
+      max-width: 680px;
+      margin: 35px auto;
+      padding: 0 16px 40px;
     }
 
     .card {
       background: white;
-      padding: 24px;
+      padding: 25px;
+      border-radius: 17px;
       margin-bottom: 18px;
-      border-radius: 16px;
-      box-shadow: 0 3px 15px #0000000c;
+      box-shadow: 0 4px 18px rgba(20, 35, 70, 0.05);
     }
 
-    h1 { margin-top: 0; }
-    h2 { font-size: 19px; }
-
-    label {
-      display: block;
-      margin: 15px 0 7px;
-      font-weight: bold;
+    h1 {
+      font-size: 27px;
+      margin: 0 0 8px;
     }
 
-    input, textarea, select {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #ddd;
-      border-radius: 9px;
-      font-size: 15px;
-    }
-
-    input[type="checkbox"] {
-      width: auto;
-    }
-
-    textarea {
-      min-height: 90px;
-      resize: vertical;
-    }
-
-    button, .nav-link {
-      display: inline-block;
-      border: 0;
-      border-radius: 9px;
-      padding: 12px 16px;
-      margin-top: 12px;
-      background: #345eea;
-      color: white;
-      cursor: pointer;
-      text-decoration: none;
-      font-size: 14px;
-    }
-
-    .secondary { background: #687386; }
-    .danger { background: #d94848; }
-
-    .avatar {
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #e9edf5;
-      display: block;
-      margin-bottom: 12px;
+    h2 {
+      font-size: 19px;
+      margin: 0 0 20px;
     }
 
     .muted {
-      color: #777;
+      color: #81899b;
       font-size: 13px;
+      line-height: 1.6;
     }
 
-    .hidden { display: none; }
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
 
-    .status {
-      margin-top: 12px;
-      color: #345eea;
+    .avatar {
+      width: 105px;
+      height: 105px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #edf0f6;
+      border: 3px solid #eef1f8;
+    }
+
+    .profile-name {
+      font-size: 23px;
+      font-weight: bold;
+      margin-bottom: 7px;
+    }
+
+    label {
+      display: block;
+      margin: 17px 0 8px;
+      font-weight: bold;
       font-size: 14px;
     }
 
-    .nav {
+    input:not([type="checkbox"]),
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #dfe3ec;
+      border-radius: 10px;
+      font-size: 15px;
+      background: white;
+      color: #202536;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      vertical-align: middle;
+      margin-right: 7px;
+    }
+
+    button, .nav-button {
+      display: inline-block;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 17px;
+      background: #315bea;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    button:hover, .nav-button:hover {
+      opacity: 0.9;
+    }
+
+    .gray {
+      background: #707b91;
+    }
+
+    .red {
+      background: #dc4c4c;
+    }
+
+    .button-row {
       display: flex;
-      gap: 8px;
       flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    .button-row button {
+      flex: 1;
+    }
+
+    .navigation {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .navigation a {
+      padding: 16px;
+      border-radius: 11px;
+      background: #eef2ff;
+      color: #315bea;
+      text-decoration: none;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .message {
+      margin-top: 14px;
+      font-size: 14px;
+      color: #315bea;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .checkbox-label {
+      font-weight: normal;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    @media (max-width: 480px) {
+      main {
+        margin-top: 20px;
+      }
+
+      .card {
+        padding: 19px;
+      }
+
+      .avatar {
+        width: 85px;
+        height: 85px;
+      }
     }
   </style>
 </head>
+
 <body>
-<div class="container">
 
-  <div class="card">
-    <h1>GStudy 마이페이지</h1>
+<header>
+  <a class="logo" href="index.html">GStudy</a>
+  <a href="index.html">메인으로</a>
+</header>
+
+<main>
+
+  <section class="card">
+    <h1>마이페이지</h1>
     <p class="muted">나만의 학습 프로필을 관리해 보세요.</p>
-    <div class="nav">
-      <a class="nav-link" href="index.html">메인으로</a>
-      <a class="nav-link secondary" href="timer/timer.html">공부 타이머</a>
-      <a class="nav-link secondary" href="attendance.html">출석</a>
+  </section>
+
+  <section class="card">
+    <div class="profile-top">
+      <img
+        id="avatarPreview"
+        class="avatar"
+        src="https://placehold.co/120x120?text=GStudy"
+        alt="프로필 사진"
+      >
+
+      <div>
+        <div id="nicknameDisplay" class="profile-name">불러오는 중...</div>
+        <div id="statusDisplay" class="muted"></div>
+      </div>
     </div>
-  </div>
 
-  <div id="profileCard" class="card hidden">
-    <h2>프로필</h2>
-    <img id="avatarPreview" class="avatar" alt="프로필 사진">
-    <h2 id="nicknameDisplay">불러오는 중...</h2>
-    <p id="statusDisplay" class="muted"></p>
-    <p id="bioDisplay"></p>
+    <p id="bioDisplay" style="line-height:1.7;"></p>
     <p id="schoolDisplay" class="muted"></p>
-    <button id="copyLinkBtn" class="secondary">프로필 주소 복사</button>
-  </div>
 
-  <div id="editCard" class="card hidden">
+    <button id="copyProfileBtn" class="gray">
+      프로필 주소 복사
+    </button>
+  </section>
+
+  <section id="editSection" class="card hidden">
     <h2>프로필 수정</h2>
 
     <label for="nickname">닉네임</label>
@@ -133,53 +256,80 @@
 
     <label for="avatarFile">프로필 사진</label>
     <input id="avatarFile" type="file" accept="image/*">
-    <p class="muted">이미지 파일을 선택해 주세요.</p>
+    <p class="muted">이미지 파일만 가능하며 최대 5MB입니다.</p>
 
     <label for="statusMessage">상태 메시지</label>
-    <input id="statusMessage" maxlength="80" placeholder="오늘도 열심히 공부 중!">
+    <input
+      id="statusMessage"
+      maxlength="80"
+      placeholder="오늘도 열심히 공부 중!"
+    >
 
     <label for="bio">자기소개</label>
-    <textarea id="bio" maxlength="300" placeholder="나를 소개해 보세요."></textarea>
+    <textarea id="bio" maxlength="300"
+      placeholder="나를 소개해 보세요."></textarea>
 
     <label for="schoolName">소속 학교</label>
     <select id="schoolName">
       <option value="">학교를 선택해 주세요</option>
+
       <optgroup label="중학교">
         <option value="과천중학교">과천중학교</option>
         <option value="과천문원중학교">과천문원중학교</option>
         <option value="과천율목중학교">과천율목중학교</option>
       </optgroup>
+
       <optgroup label="고등학교">
         <option value="과천고등학교">과천고등학교</option>
         <option value="과천여자고등학교">과천여자고등학교</option>
         <option value="과천외국어고등학교">과천외국어고등학교</option>
         <option value="과천중앙고등학교">과천중앙고등학교</option>
       </optgroup>
+
       <option value="none">학교에 다니지 않습니다</option>
     </select>
 
-    <label>
+    <label class="checkbox-label">
       <input type="checkbox" id="showSchool">
       다른 사람에게 내 학교 공개하기
     </label>
-    <p class="muted">기본적으로 비공개입니다. 체크해야 프로필에 표시됩니다.</p>
 
-    <button id="saveBtn">변경사항 저장</button>
-    <button id="logoutBtn" class="danger">로그아웃</button>
-    <p id="message" class="status"></p>
-  </div>
+    <p class="muted">
+      학교 정보는 기본적으로 비공개입니다.
+      공개를 선택해야 다른 사람에게 표시됩니다.
+    </p>
 
-  <div id="publicMessage" class="card hidden">
-    <p>다른 사용자의 공개 프로필입니다.</p>
-  </div>
+    <div class="button-row">
+      <button id="saveBtn">변경사항 저장</button>
+      <button id="logoutBtn" class="red">로그아웃</button>
+    </div>
 
-</div>
+    <p id="message" class="message"></p>
+  </section>
+
+  <section id="publicNotice" class="card hidden">
+    <p class="muted">다른 사용자의 공개 프로필입니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>GStudy 바로가기</h2>
+    <div class="navigation">
+      <a href="timer/timer.html">공부 타이머</a>
+      <a href="attendance.html">출석 페이지</a>
+      <a href="index.html">메인 페이지</a>
+    </div>
+  </section>
+
+</main>
 
 <script>
-const SUPABASE_URL = "https://qhlrfjngxxqkiaywdyco.supabase.co";
-const SUPABASE_KEY = "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
+const SUPABASE_URL =
+  "https://qhlrfjngxxqkiaywdyco.supabase.co";
 
-const supabase = window.supabase.createClient(
+const SUPABASE_KEY =
+  "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
+
+const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
@@ -191,44 +341,44 @@ let profileUserId = null;
 let isOwner = false;
 let avatarUrl = "";
 
-function showMessage(message) {
-  $("message").textContent = message;
+function showMessage(text) {
+  $("message").textContent = text;
 }
 
-async function start() {
-  const { data: authData } = await supabase.auth.getUser();
-  currentUser = authData.user;
+async function startPage() {
+  const { data, error } = await supabaseClient.auth.getUser();
 
-  if (!currentUser) {
+  if (error || !data.user) {
     location.href = "login.html";
     return;
   }
 
+  currentUser = data.user;
+
   const params = new URLSearchParams(location.search);
   profileUserId = params.get("id") || currentUser.id;
+
   isOwner = profileUserId === currentUser.id;
 
-  $("profileCard").classList.remove("hidden");
-
   if (isOwner) {
-    $("editCard").classList.remove("hidden");
+    $("editSection").classList.remove("hidden");
   } else {
-    $("publicMessage").classList.remove("hidden");
+    $("publicNotice").classList.remove("hidden");
   }
 
   await loadProfile();
 }
 
 async function loadProfile() {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from("profiles")
     .select("id, nickname, avatar_url, bio, status_message")
     .eq("id", profileUserId)
     .maybeSingle();
 
   if (error) {
-    showMessage("프로필을 불러오지 못했습니다.");
     console.error(error);
+    $("nicknameDisplay").textContent = "프로필을 불러오지 못했습니다.";
     return;
   }
 
@@ -237,18 +387,25 @@ async function loadProfile() {
     return;
   }
 
-  $("nicknameDisplay").textContent = data.nickname || "사용자";
-  $("statusDisplay").textContent = data.status_message || "";
-  $("bioDisplay").textContent = data.bio || "";
+  $("nicknameDisplay").textContent =
+    data.nickname || "사용자";
+
+  $("statusDisplay").textContent =
+    data.status_message || "";
+
+  $("bioDisplay").textContent =
+    data.bio || "";
 
   avatarUrl = data.avatar_url || "";
+
   $("avatarPreview").src = avatarUrl ||
-    "https://placehold.co/110x110?text=GStudy";
+    "https://placehold.co/120x120?text=GStudy";
 
   if (isOwner) {
     $("nickname").value = data.nickname || "";
     $("statusMessage").value = data.status_message || "";
     $("bio").value = data.bio || "";
+
     await loadPrivateSchool();
   }
 
@@ -256,7 +413,7 @@ async function loadProfile() {
 }
 
 async function loadPrivateSchool() {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from("profile_school_private")
     .select("school_name, show_school")
     .eq("user_id", currentUser.id)
@@ -264,6 +421,7 @@ async function loadPrivateSchool() {
 
   if (error) {
     console.error(error);
+    showMessage("학교 정보를 불러오지 못했습니다.");
     return;
   }
 
@@ -272,7 +430,7 @@ async function loadPrivateSchool() {
 }
 
 async function loadPublicSchool() {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from("public_profile_schools")
     .select("school_name")
     .eq("user_id", profileUserId)
@@ -283,16 +441,17 @@ async function loadPublicSchool() {
     return;
   }
 
-  $("schoolDisplay").textContent = data?.school_name
-    ? "소속 학교: " + data.school_name
-    : "";
+  $("schoolDisplay").textContent =
+    data?.school_name
+      ? "소속 학교: " + data.school_name
+      : "";
 }
 
 async function saveSchool() {
   const schoolName = $("schoolName").value;
   const showSchool = $("showSchool").checked;
 
-  const { error: privateError } = await supabase
+  const { error: privateError } = await supabaseClient
     .from("profile_school_private")
     .upsert({
       user_id: currentUser.id,
@@ -302,12 +461,12 @@ async function saveSchool() {
 
   if (privateError) {
     console.error(privateError);
-    showMessage("학교 정보를 저장하지 못했습니다.");
+    showMessage("학교 정보 저장에 실패했습니다.");
     return false;
   }
 
   if (showSchool && schoolName && schoolName !== "none") {
-    const { error } = await supabase
+    const { error } = await supabaseClient
       .from("public_profile_schools")
       .upsert({
         user_id: currentUser.id,
@@ -316,18 +475,18 @@ async function saveSchool() {
 
     if (error) {
       console.error(error);
-      showMessage("공개 학교 정보를 저장하지 못했습니다.");
+      showMessage("학교 공개 정보 저장에 실패했습니다.");
       return false;
     }
   } else {
-    const { error } = await supabase
+    const { error } = await supabaseClient
       .from("public_profile_schools")
       .delete()
       .eq("user_id", currentUser.id);
 
     if (error) {
       console.error(error);
-      showMessage("학교 공개 설정을 변경하지 못했습니다.");
+      showMessage("학교 공개 설정 변경에 실패했습니다.");
       return false;
     }
   }
@@ -349,7 +508,7 @@ async function saveProfile() {
 
   if (file) {
     if (!file.type.startsWith("image/")) {
-      showMessage("이미지 파일만 업로드할 수 있습니다.");
+      showMessage("이미지 파일을 선택해 주세요.");
       return;
     }
 
@@ -358,12 +517,15 @@ async function saveProfile() {
       return;
     }
 
-    const extension = file.name.split(".").pop().toLowerCase();
-    const path = currentUser.id + "/" + Date.now() + "." + extension;
+    const extension =
+      file.name.split(".").pop().toLowerCase();
 
-    const { error: uploadError } = await supabase.storage
+    const path =
+      currentUser.id + "/" + Date.now() + "." + extension;
+
+    const { error: uploadError } = await supabaseClient.storage
       .from("profile-photos")
-      .upload(path, file, { upsert: true });
+      .upload(path, file);
 
     if (uploadError) {
       console.error(uploadError);
@@ -371,22 +533,22 @@ async function saveProfile() {
       return;
     }
 
-    const { data: urlData } = supabase.storage
+    const { data: urlData } = supabaseClient.storage
       .from("profile-photos")
       .getPublicUrl(path);
 
     avatarUrl = urlData.publicUrl;
   }
 
-  const { error } = await supabase
+  const { error } = await supabaseClient
     .from("profiles")
-    .upsert({
-      id: currentUser.id,
+    .update({
       nickname: nickname,
       avatar_url: avatarUrl,
       bio: $("bio").value.trim(),
       status_message: $("statusMessage").value.trim()
-    });
+    })
+    .eq("id", currentUser.id);
 
   if (error) {
     console.error(error);
@@ -398,20 +560,26 @@ async function saveProfile() {
 
   if (!schoolSaved) return;
 
-  showMessage("저장되었습니다!");
+  showMessage("프로필이 저장되었습니다!");
+
   $("avatarFile").value = "";
+
   await loadProfile();
 }
 
 $("saveBtn").addEventListener("click", saveProfile);
 
 $("logoutBtn").addEventListener("click", async () => {
-  await supabase.auth.signOut();
+  await supabaseClient.auth.signOut();
   location.href = "index.html";
 });
 
-$("copyLinkBtn").addEventListener("click", async () => {
-  const url = location.origin + location.pathname + "?id=" + profileUserId;
+$("copyProfileBtn").addEventListener("click", async () => {
+  const url =
+    location.origin +
+    location.pathname +
+    "?id=" +
+    profileUserId;
 
   try {
     await navigator.clipboard.writeText(url);
@@ -421,7 +589,8 @@ $("copyLinkBtn").addEventListener("click", async () => {
   }
 });
 
-start();
+startPage();
 </script>
+
 </body>
 </html>
