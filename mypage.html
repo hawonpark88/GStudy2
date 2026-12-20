@@ -1,1 +1,33 @@
 
+<div class="form-group">
+  <label for="schoolName">소속 학교</label>
+
+  <select id="schoolName">
+    <option value="">학교를 선택해 주세요</option>
+
+    <optgroup label="중학교">
+      <option value="과천중학교">과천중학교</option>
+      <option value="과천문원중학교">과천문원중학교</option>
+      <option value="과천율목중학교">과천율목중학교</option>
+    </optgroup>
+
+    <optgroup label="고등학교">
+      <option value="과천고등학교">과천고등학교</option>
+      <option value="과천여자고등학교">과천여자고등학교</option>
+      <option value="과천외국어고등학교">과천외국어고등학교</option>
+      <option value="과천중앙고등학교">과천중앙고등학교</option>
+    </optgroup>
+
+    <option value="none">학교에 다니지 않습니다</option>
+  </select>
+</div>
+
+<div class="form-group">
+  <label>
+    <input type="checkbox" id="showSchool">
+    다른 사람에게 내 학교 공개하기
+  </label>
+  <small>기본적으로 비공개이며, 체크해야 프로필에 표시됩니다.</small>
+</div>
+
+<p id="schoolDisplay" class="muted"></p>
