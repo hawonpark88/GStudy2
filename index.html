@@ -57,6 +57,7 @@ nav button{font-size:12px}
   <nav>
     <a href="login.html" id="accountLink">로그인 / 회원가입</a>
     <button id="logoutBtn" type="button" hidden>로그아웃</button>
+    <a href="mypage.html" id="mypageLink">마이페이지</a>
     <a href="#features">서비스 소개</a>
     <a href="#ranking">랭킹</a>
   </nav>
@@ -143,7 +144,7 @@ function renderAuth(session) {
       session.user.user_metadata?.nickname || "GStudy 학생";
 
     accountLink.textContent = nickname + "님";
-    accountLink.href = "login.html";
+    accountLink.href = "mypage.html";
     logoutBtn.hidden = false;
   } else {
     accountLink.textContent = "로그인 / 회원가입";
@@ -187,4 +188,3 @@ initializeAuth();
 
 </body>
 </html>
-<a href="mypage.html">마이페이지</a>
