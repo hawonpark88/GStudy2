@@ -1,10 +1,12 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GStudy | 공부가 실력이 되는 순간</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 * {
@@ -13,17 +15,12 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   font-family: Arial, sans-serif;
   background: #f4f6fa;
   color: #15233b;
 }
 
-/* HEADER */
 header {
   background: #15233b;
   color: white;
@@ -45,61 +42,185 @@ header {
 nav a {
   color: white;
   text-decoration: none;
-  margin-left: 20px;
+  margin-left: 18px;
   font-size: 14px;
 }
 
-nav a:hover {
-  color: #60b7ff;
-}
-
-/* HERO */
 .hero {
-  background: linear-gradient(135deg,#15233b,#294d76);
+  background: linear-gradient(135deg, #15233b, #294d76);
   color: white;
-  padding: 100px 8%;
+  padding: 85px 8%;
   text-align: center;
 }
 
 .hero h1 {
-  font-size: clamp(36px,6vw,58px);
+  font-size: clamp(36px, 6vw, 58px);
   margin-bottom: 25px;
-  line-height: 1.3;
 }
 
 .hero p {
   color: #cbd7e8;
   line-height: 1.8;
-  margin-bottom: 35px;
+  margin-bottom: 30px;
 }
 
 .btn {
   display: inline-block;
   background: white;
   color: #15233b;
-  padding: 16px 30px;
+  padding: 14px 25px;
   border-radius: 9px;
   text-decoration: none;
   font-weight: bold;
-  transition: .2s;
+  border: 0;
+  cursor: pointer;
 }
 
-.btn:hover {
-  background: #60b7ff;
-  transform: translateY(-2px);
-}
-
-/* MAIN */
 .container {
   max-width: 1050px;
   margin: 45px auto;
   padding: 0 20px;
 }
 
-/* STATS */
+.auth-box {
+  background: white;
+  max-width: 500px;
+  margin: 0 auto 50px;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #15233b10;
+}
+
+.auth-box h2 {
+  margin-bottom: 10px;
+}
+
+.auth-description {
+  color: #8793a4;
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #edf1f7;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.tabs button.active {
+  background: #15233b;
+  color: white;
+}
+
+.auth-box input {
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 12px;
+  border: 1px solid #dce3ed;
+  border-radius: 8px;
+  font-size: 15px;
+  outline: none;
+}
+
+.auth-box input:focus {
+  border-color: #60b7ff;
+}
+
+/* 비밀번호 입력창 */
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper input {
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 0;
+  height: 46px;
+  width: 30px;
+  border: none;
+  background: transparent;
+  color: #8793a4;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+}
+
+.password-toggle:hover {
+  color: #15233b;
+}
+
+.password-toggle svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.auth-submit {
+  width: 100%;
+  background: #15233b;
+  color: white;
+  padding: 14px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.auth-submit:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.message {
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.user-info {
+  display: none;
+  background: #edf5ff;
+  padding: 18px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.logout {
+  background: #e9edf3;
+  border: 0;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
 .stats {
   display: grid;
-  grid-template-columns: repeat(2,1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 20px;
 }
 
@@ -124,14 +245,13 @@ nav a:hover {
   color: #d49a25;
 }
 
-/* FEATURES */
 .section-title {
   margin-bottom: 25px;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4,1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
 }
 
@@ -143,7 +263,6 @@ nav a:hover {
   color: #15233b;
   border: 1px solid #e8edf4;
   transition: .2s;
-  display: block;
 }
 
 .card:hover {
@@ -166,28 +285,6 @@ nav a:hover {
   line-height: 1.6;
 }
 
-/* TIMER CARD */
-.timer-card {
-  border: 1px solid #b9dafa;
-  position: relative;
-  overflow: hidden;
-}
-
-.timer-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  background: #60b7ff;
-}
-
-.timer-card .emoji {
-  color: #294d76;
-}
-
-/* BANNER */
 .banner {
   background: #15233b;
   color: white;
@@ -202,7 +299,6 @@ nav a:hover {
   margin: 15px 0 25px;
 }
 
-/* FOOTER */
 footer {
   text-align: center;
   padding: 35px;
@@ -210,8 +306,7 @@ footer {
   font-size: 13px;
 }
 
-/* MOBILE */
-@media(max-width:700px) {
+@media(max-width: 700px) {
   header {
     padding: 18px 20px;
   }
@@ -226,7 +321,7 @@ footer {
   }
 
   .grid {
-    grid-template-columns: repeat(2,1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .stats {
@@ -240,6 +335,10 @@ footer {
   .stat h2 {
     font-size: 25px;
   }
+
+  .auth-box {
+    padding: 22px;
+  }
 }
 </style>
 </head>
@@ -250,6 +349,7 @@ footer {
   <div class="logo">G<span>Study</span></div>
 
   <nav>
+    <a href="#auth">로그인</a>
     <a href="#features">서비스 소개</a>
     <a href="#ranking">랭킹</a>
   </nav>
@@ -263,10 +363,147 @@ footer {
     전국의 학생들과 함께 성장하는 곳.
   </p>
 
-  <a href="#features" class="btn">GStudy 시작하기 →</a>
+  <a href="#auth" class="btn">GStudy 시작하기 →</a>
 </section>
 
 <main class="container">
+
+  <!-- 로그인 / 회원가입 -->
+
+  <section class="auth-box" id="auth">
+
+    <h2>GStudy 계정</h2>
+
+    <p class="auth-description">
+      가입하고 나만의 학습 기록을 시작해 보세요.
+    </p>
+
+    <div id="loggedIn" class="user-info">
+      <strong id="welcomeText">로그인되었습니다.</strong>
+
+      <p style="margin-top:8px;font-size:13px;color:#52647b">
+        GStudy에 오신 것을 환영합니다!
+      </p>
+
+      <button class="logout" id="logoutBtn" style="margin-top:12px">
+        로그아웃
+      </button>
+    </div>
+
+    <div id="authForms">
+
+      <div class="tabs">
+        <button id="loginTab" class="active" type="button">
+          로그인
+        </button>
+
+        <button id="signupTab" type="button">
+          회원가입
+        </button>
+      </div>
+
+      <!-- 로그인 -->
+
+      <form id="loginForm">
+
+        <input
+          type="email"
+          id="loginEmail"
+          placeholder="이메일"
+          autocomplete="email"
+          required
+        >
+
+        <div class="password-wrapper">
+
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="비밀번호"
+            autocomplete="current-password"
+            required
+          >
+
+          <button
+            type="button"
+            class="password-toggle"
+            data-password="loginPassword"
+            aria-label="비밀번호 표시"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+
+        </div>
+
+        <button class="auth-submit" type="submit">
+          로그인
+        </button>
+
+      </form>
+
+      <!-- 회원가입 -->
+
+      <form id="signupForm" style="display:none">
+
+        <input
+          type="text"
+          id="signupNickname"
+          placeholder="사용할 닉네임"
+          maxlength="20"
+          required
+        >
+
+        <input
+          type="email"
+          id="signupEmail"
+          placeholder="이메일"
+          autocomplete="email"
+          required
+        >
+
+        <div class="password-wrapper">
+
+          <input
+            type="password"
+            id="signupPassword"
+            placeholder="비밀번호 (8자 이상)"
+            minlength="8"
+            autocomplete="new-password"
+            required
+          >
+
+          <button
+            type="button"
+            class="password-toggle"
+            data-password="signupPassword"
+            aria-label="비밀번호 표시"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+
+        </div>
+
+        <button class="auth-submit" type="submit">
+          회원가입
+        </button>
+
+      </form>
+
+    </div>
+
+    <p id="authMessage" class="message" aria-live="polite"></p>
+
+  </section>
+
+  <!-- 학습 현황 -->
 
   <section class="stats">
 
@@ -282,26 +519,27 @@ footer {
 
   </section>
 
+  <!-- 서비스 -->
+
   <section id="features" style="margin-top:65px">
 
     <h2 class="section-title">GStudy 서비스</h2>
 
     <div class="grid">
 
-      <!-- 실제 공부 타이머로 이동 -->
-      <a href="timer/timer.html" class="card timer-card">
+      <a href="#auth" class="card">
         <div class="emoji">⏱️</div>
         <h3>공부 시간</h3>
         <p>나의 학습 시간을 기록하고 관리해요.</p>
       </a>
 
-      <a href="#features" class="card">
+      <a href="#auth" class="card">
         <div class="emoji">📅</div>
         <h3>출석 관리</h3>
         <p>매일 꾸준히 출석하고 점수를 쌓아요.</p>
       </a>
 
-      <a href="#features" class="card">
+      <a href="#auth" class="card">
         <div class="emoji">🏆</div>
         <h3>업적 시스템</h3>
         <p>목표를 달성하고 업적을 획득해요.</p>
@@ -318,15 +556,9 @@ footer {
   </section>
 
   <section class="banner" id="ranking">
-
     <h2>오늘의 공부가 내일의 실력이 됩니다.</h2>
-
     <p>지금부터 GStudy와 함께 성장해 보세요.</p>
-
-    <a href="timer/timer.html" class="btn">
-      공부 시작하기 →
-    </a>
-
+    <a href="#auth" class="btn">GStudy 둘러보기</a>
   </section>
 
 </main>
@@ -337,5 +569,338 @@ footer {
   © 2026 GStudy
 </footer>
 
+<script>
+
+/* 1. Supabase 연결 */
+
+const SUPABASE_URL =
+  "https://qhlrfjngxxqkiaywdyco.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+
+/* 2. 화면 요소 */
+
+const loginTab = document.getElementById("loginTab");
+const signupTab = document.getElementById("signupTab");
+
+const loginForm = document.getElementById("loginForm");
+const signupForm = document.getElementById("signupForm");
+
+const authMessage = document.getElementById("authMessage");
+const authForms = document.getElementById("authForms");
+const loggedIn = document.getElementById("loggedIn");
+const welcomeText = document.getElementById("welcomeText");
+
+function showMessage(message, success = false) {
+  authMessage.textContent = message;
+  authMessage.style.color = success ? "#16834a" : "#d33";
+}
+
+
+/* 3. 비밀번호 표시 / 숨기기 */
+
+const eyeIcon = `
+<svg viewBox="0 0 24 24">
+  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+  <circle cx="12" cy="12" r="3"/>
+</svg>`;
+
+const eyeOffIcon = `
+<svg viewBox="0 0 24 24">
+  <path d="M3 3l18 18"/>
+  <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+  <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7s-1.2 2.3-3.2 4"/>
+  <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.5-.8"/>
+</svg>`;
+
+document.querySelectorAll(".password-toggle").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    const input = document.getElementById(button.dataset.password);
+
+    const hidden = input.type === "password";
+
+    input.type = hidden ? "text" : "password";
+
+    button.innerHTML = hidden ? eyeOffIcon : eyeIcon;
+
+    button.setAttribute(
+      "aria-label",
+      hidden ? "비밀번호 숨기기" : "비밀번호 표시"
+    );
+
+    button.setAttribute("aria-pressed", String(hidden));
+
+  });
+
+});
+
+
+/* 4. 로그인 / 회원가입 탭 */
+
+loginTab.addEventListener("click", () => {
+
+  loginTab.classList.add("active");
+  signupTab.classList.remove("active");
+
+  loginForm.style.display = "block";
+  signupForm.style.display = "none";
+
+  showMessage("");
+
+});
+
+signupTab.addEventListener("click", () => {
+
+  signupTab.classList.add("active");
+  loginTab.classList.remove("active");
+
+  signupForm.style.display = "block";
+  loginForm.style.display = "none";
+
+  showMessage("");
+
+});
+
+
+/* 5. 회원가입 */
+
+signupForm.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const button = signupForm.querySelector(".auth-submit");
+
+  const nickname =
+    document.getElementById("signupNickname").value.trim();
+
+  const email =
+    document.getElementById("signupEmail").value.trim();
+
+  const password =
+    document.getElementById("signupPassword").value;
+
+  if (nickname.length < 2 || nickname.length > 20) {
+    showMessage("닉네임은 2~20자로 입력해 주세요.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "가입 처리 중...";
+
+  try {
+
+    const { data, error } =
+      await supabaseClient.auth.signUp({
+
+        email,
+        password,
+
+        options: {
+          data: {
+            nickname: nickname
+          },
+
+          emailRedirectTo: window.location.origin
+        }
+
+      });
+
+    if (error) throw error;
+
+    if (data.session) {
+
+      await ensureProfile(data.user, nickname);
+
+      showMessage("회원가입이 완료되었습니다!", true);
+
+    } else {
+
+      showMessage(
+        "가입 신청이 완료되었습니다. 이메일 인증을 마친 후 로그인해 주세요.",
+        true
+      );
+
+    }
+
+    signupForm.reset();
+
+  } catch (error) {
+
+    showMessage("회원가입 오류: " + error.message);
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "회원가입";
+
+  }
+
+});
+
+
+/* 6. 학생 프로필 저장 */
+
+async function ensureProfile(user, nickname) {
+
+  const { data: existing, error: selectError } =
+    await supabaseClient
+      .from("profiles")
+      .select("id")
+      .eq("id", user.id)
+      .maybeSingle();
+
+  if (selectError) throw selectError;
+
+  if (existing) return;
+
+  const { error: insertError } =
+    await supabaseClient
+      .from("profiles")
+      .insert({
+        id: user.id,
+        nickname: nickname
+      });
+
+  if (insertError) throw insertError;
+
+}
+
+
+/* 7. 로그인 */
+
+loginForm.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const button = loginForm.querySelector(".auth-submit");
+
+  const email =
+    document.getElementById("loginEmail").value.trim();
+
+  const password =
+    document.getElementById("loginPassword").value;
+
+  button.disabled = true;
+  button.textContent = "로그인 중...";
+
+  try {
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+
+        email,
+        password
+
+      });
+
+    if (error) throw error;
+
+    const nickname =
+      data.user.user_metadata?.nickname || "GStudy 학생";
+
+    await ensureProfile(data.user, nickname);
+
+    showMessage("로그인 성공!", true);
+
+    loginForm.reset();
+
+  } catch (error) {
+
+    showMessage("로그인 오류: " + error.message);
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "로그인";
+
+  }
+
+});
+
+
+/* 8. 로그인 상태 표시 */
+
+async function updateAuthUI() {
+
+  const { data, error } =
+    await supabaseClient.auth.getSession();
+
+  if (error) {
+
+    showMessage("로그인 상태 확인에 실패했습니다.");
+    return;
+
+  }
+
+  const session = data.session;
+
+  if (session) {
+
+    const nickname =
+      session.user.user_metadata?.nickname || "GStudy 학생";
+
+    welcomeText.textContent =
+      nickname + "님, 환영합니다!";
+
+    authForms.style.display = "none";
+    loggedIn.style.display = "block";
+
+  } else {
+
+    authForms.style.display = "block";
+    loggedIn.style.display = "none";
+
+  }
+
+}
+
+
+/* 9. 로그아웃 */
+
+document.getElementById("logoutBtn")
+  .addEventListener("click", async () => {
+
+    const { error } =
+      await supabaseClient.auth.signOut();
+
+    if (error) {
+
+      showMessage("로그아웃 오류: " + error.message);
+      return;
+
+    }
+
+    showMessage("로그아웃되었습니다.", true);
+
+    updateAuthUI();
+
+  });
+
+
+/* 10. 인증 상태 변경 감지 */
+
+supabaseClient.auth.onAuthStateChange(() => {
+
+  updateAuthUI();
+
+});
+
+
+/* 11. 최초 실행 */
+
+updateAuthUI();
+
+</script>
+
 </body>
 </html>
+```
