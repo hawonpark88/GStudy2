@@ -9,9 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -52,12 +50,11 @@
       margin-bottom: 18px;
     }
 
-    .card,
-    .calendar-card {
+    .card, .calendar-card {
       background: white;
       border-radius: 16px;
       padding: 22px;
-      box-shadow: 0 4px 16px rgba(25, 45, 75, 0.07);
+      box-shadow: 0 4px 16px rgba(25,45,75,0.07);
     }
 
     .stat-label {
@@ -82,8 +79,6 @@
       margin: 0 0 16px;
     }
 
-    /* 출석 버튼 */
-
     #checkinButton {
       border: 0;
       border-radius: 12px;
@@ -95,8 +90,6 @@
       cursor: pointer;
       transition: background 0.2s ease;
     }
-
-    /* 출석 완료 시 파란색 */
 
     #checkinButton:disabled {
       background: #2878d0;
@@ -146,8 +139,7 @@
       font-weight: bold;
     }
 
-    .weekdays,
-    #calendar {
+    .weekdays, #calendar {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 7px;
@@ -170,29 +162,36 @@
       justify-content: center;
       gap: 5px;
       font-size: 14px;
+      transition: background 0.2s ease;
     }
 
     .day.empty {
       background: transparent;
     }
 
+    /* 출석 완료: 달력 칸 전체를 파란색으로 */
+
     .day.attended {
-      background: #e8f0fb;
-      color: #234d80;
+      background: #2878d0;
+      color: #ffffff;
       font-weight: bold;
-      border: 1px solid #b9cce5;
+      border: 1px solid #2878d0;
     }
+
+    /* 오늘 날짜 테두리 */
 
     .day.today {
       outline: 2px solid #d6ad55;
       outline-offset: -2px;
     }
 
+    /* 출석 표시 점 */
+
     .mark {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #d6ad55;
+      background: #ffffff;
     }
 
     .legend {
@@ -203,16 +202,15 @@
 
     .legend span {
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: #d6ad55;
+      background: #2878d0;
       margin-right: 5px;
     }
 
     @media (max-width: 500px) {
-      .card,
-      .calendar-card {
+      .card, .calendar-card {
         padding: 16px;
       }
 
@@ -221,8 +219,7 @@
         font-size: 12px;
       }
 
-      .weekdays,
-      #calendar {
+      .weekdays, #calendar {
         gap: 4px;
       }
 
@@ -240,13 +237,11 @@
   </header>
 
   <main>
-
     <a class="top-link" href="index.html">
       ← 메인 페이지로 돌아가기
     </a>
 
     <section class="stats">
-
       <div class="card">
         <div class="stat-label">총 출석 일수</div>
         <div class="stat-number" id="totalDays">-</div>
@@ -256,11 +251,9 @@
         <div class="stat-label">연속 출석 일수</div>
         <div class="stat-number" id="streakDays">-</div>
       </div>
-
     </section>
 
     <section class="card checkin-card">
-
       <p id="todayText"></p>
 
       <button id="checkinButton" disabled>
@@ -270,13 +263,10 @@
       <p id="message">
         출석 정보를 불러오고 있어요.
       </p>
-
     </section>
 
     <section class="calendar-card">
-
       <div class="calendar-top">
-
         <h2>출석 달력</h2>
 
         <div class="month-controls">
@@ -284,7 +274,6 @@
           <span id="monthTitle"></span>
           <button id="nextMonth">›</button>
         </div>
-
       </div>
 
       <div class="weekdays">
@@ -302,9 +291,7 @@
       <div class="legend">
         <span></span> 출석 완료
       </div>
-
     </section>
-
   </main>
 
   <script>
@@ -329,19 +316,16 @@
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, "0");
       const d = String(date.getDate()).padStart(2, "0");
-
       return `${y}-${m}-${d}`;
     }
 
     function parseDate(key) {
       const [y, m, d] = key.split("-").map(Number);
-
       return new Date(y, m - 1, d);
     }
 
     function showMessage(message, isError = false) {
       $("message").textContent = message;
-
       $("message").style.color =
         isError ? "#c0392b" : "#315f9d";
     }
@@ -393,9 +377,7 @@
       }
 
       for (let day = 1; day <= lastDate; day++) {
-        const key = dateKey(
-          new Date(year, month, day)
-        );
+        const key = dateKey(new Date(year, month, day));
 
         const cell = document.createElement("div");
         cell.className = "day";
@@ -410,7 +392,6 @@
 
         const number = document.createElement("span");
         number.textContent = day;
-
         cell.appendChild(number);
 
         if (attendanceDates.includes(key)) {
@@ -430,9 +411,7 @@
         .eq("user_id", user.id)
         .order("attendance_date", { ascending: true });
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
       attendanceDates = (data || []).map(
         row => row.attendance_date
@@ -442,9 +421,7 @@
       renderCalendar();
 
       const today = dateKey(new Date());
-
-      const alreadyChecked =
-        attendanceDates.includes(today);
+      const alreadyChecked = attendanceDates.includes(today);
 
       const button = $("checkinButton");
 
@@ -483,7 +460,6 @@
           showMessage("오늘은 이미 출석했어요!");
         } else {
           console.error(error);
-
           showMessage(
             "출석 저장에 실패했어요: " + error.message,
             true
@@ -495,7 +471,6 @@
       }
 
       showMessage("출석 완료! 오늘도 수고했어요!");
-
       await loadAttendance();
     }
 
@@ -540,18 +515,12 @@
     );
 
     $("prevMonth").addEventListener("click", () => {
-      calendarMonth.setMonth(
-        calendarMonth.getMonth() - 1
-      );
-
+      calendarMonth.setMonth(calendarMonth.getMonth() - 1);
       renderCalendar();
     });
 
     $("nextMonth").addEventListener("click", () => {
-      calendarMonth.setMonth(
-        calendarMonth.getMonth() + 1
-      );
-
+      calendarMonth.setMonth(calendarMonth.getMonth() + 1);
       renderCalendar();
     });
 
