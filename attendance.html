@@ -5,9 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GStudy - 출석 관리</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -19,11 +23,14 @@
     header {
       background: #172b4d;
       color: white;
-      padding: 20px;
+      padding: 22px;
       text-align: center;
     }
 
-    header h1 { margin: 0; font-size: 24px; }
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
 
     main {
       width: min(900px, 92%);
@@ -45,7 +52,8 @@
       margin-bottom: 18px;
     }
 
-    .card, .calendar-card {
+    .card,
+    .calendar-card {
       background: white;
       border-radius: 16px;
       padding: 22px;
@@ -71,23 +79,30 @@
 
     #todayText {
       color: #718096;
-      margin: 0 0 14px;
+      margin: 0 0 16px;
     }
+
+    /* 출석 버튼 */
 
     #checkinButton {
       border: 0;
       border-radius: 12px;
       padding: 14px 28px;
-      background: #234d80;
+      background: #d6ad55;
       color: white;
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
+      transition: background 0.2s ease;
     }
 
+    /* 출석 완료 시 파란색 */
+
     #checkinButton:disabled {
-      background: #aab6c5;
-      cursor: not-allowed;
+      background: #2878d0;
+      color: white;
+      cursor: default;
+      opacity: 1;
     }
 
     #message {
@@ -131,7 +146,8 @@
       font-weight: bold;
     }
 
-    .weekdays, #calendar {
+    .weekdays,
+    #calendar {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 7px;
@@ -156,7 +172,9 @@
       font-size: 14px;
     }
 
-    .day.empty { background: transparent; }
+    .day.empty {
+      background: transparent;
+    }
 
     .day.attended {
       background: #e8f0fb;
@@ -193,62 +211,113 @@
     }
 
     @media (max-width: 500px) {
-      .card, .calendar-card { padding: 16px; }
-      .day { min-height: 48px; font-size: 12px; }
-      .weekdays, #calendar { gap: 4px; }
-      .stat-number { font-size: 27px; }
+      .card,
+      .calendar-card {
+        padding: 16px;
+      }
+
+      .day {
+        min-height: 48px;
+        font-size: 12px;
+      }
+
+      .weekdays,
+      #calendar {
+        gap: 4px;
+      }
+
+      .stat-number {
+        font-size: 27px;
+      }
     }
   </style>
 </head>
+
 <body>
+
   <header>
     <h1>GStudy 출석 관리</h1>
   </header>
 
   <main>
-    <a class="top-link" href="index.html">← 메인 페이지로 돌아가기</a>
+
+    <a class="top-link" href="index.html">
+      ← 메인 페이지로 돌아가기
+    </a>
 
     <section class="stats">
+
       <div class="card">
         <div class="stat-label">총 출석 일수</div>
         <div class="stat-number" id="totalDays">-</div>
       </div>
+
       <div class="card">
         <div class="stat-label">연속 출석 일수</div>
         <div class="stat-number" id="streakDays">-</div>
       </div>
+
     </section>
 
     <section class="card checkin-card">
+
       <p id="todayText"></p>
-      <button id="checkinButton" disabled>출석 확인 중...</button>
-      <p id="message">출석 정보를 불러오고 있어요.</p>
+
+      <button id="checkinButton" disabled>
+        출석 확인 중...
+      </button>
+
+      <p id="message">
+        출석 정보를 불러오고 있어요.
+      </p>
+
     </section>
 
     <section class="calendar-card">
+
       <div class="calendar-top">
+
         <h2>출석 달력</h2>
+
         <div class="month-controls">
-          <button id="prevMonth" aria-label="이전 달">‹</button>
+          <button id="prevMonth">‹</button>
           <span id="monthTitle"></span>
-          <button id="nextMonth" aria-label="다음 달">›</button>
+          <button id="nextMonth">›</button>
         </div>
+
       </div>
 
       <div class="weekdays">
-        <div>일</div><div>월</div><div>화</div><div>수</div>
-        <div>목</div><div>금</div><div>토</div>
+        <div>일</div>
+        <div>월</div>
+        <div>화</div>
+        <div>수</div>
+        <div>목</div>
+        <div>금</div>
+        <div>토</div>
       </div>
+
       <div id="calendar"></div>
-      <div class="legend"><span></span>출석 완료</div>
+
+      <div class="legend">
+        <span></span> 출석 완료
+      </div>
+
     </section>
+
   </main>
 
   <script>
-    const SUPABASE_URL = "https://qhlrfjngxxqkiaywdyco.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
+    const SUPABASE_URL =
+      "https://qhlrfjngxxqkiaywdyco.supabase.co";
 
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SUPABASE_KEY =
+      "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
     let user = null;
     let attendanceDates = [];
@@ -260,28 +329,37 @@
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, "0");
       const d = String(date.getDate()).padStart(2, "0");
+
       return `${y}-${m}-${d}`;
     }
 
     function parseDate(key) {
       const [y, m, d] = key.split("-").map(Number);
+
       return new Date(y, m - 1, d);
     }
 
     function showMessage(message, isError = false) {
       $("message").textContent = message;
-      $("message").style.color = isError ? "#c0392b" : "#315f9d";
+
+      $("message").style.color =
+        isError ? "#c0392b" : "#315f9d";
     }
 
     function updateStats() {
       $("totalDays").textContent = attendanceDates.length;
 
       const today = dateKey(new Date());
+
       const yesterdayDate = new Date();
       yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+
       const yesterday = dateKey(yesterdayDate);
 
-      let endDate = attendanceDates.includes(today) ? today : yesterday;
+      let endDate = attendanceDates.includes(today)
+        ? today
+        : yesterday;
+
       let streak = 0;
       let cursor = parseDate(endDate);
 
@@ -297,10 +375,12 @@
       const year = calendarMonth.getFullYear();
       const month = calendarMonth.getMonth();
 
-      $("monthTitle").textContent = `${year}년 ${month + 1}월`;
+      $("monthTitle").textContent =
+        `${year}년 ${month + 1}월`;
 
       const firstDay = new Date(year, month, 1).getDay();
       const lastDate = new Date(year, month + 1, 0).getDate();
+
       const today = dateKey(new Date());
 
       const calendar = $("calendar");
@@ -313,14 +393,24 @@
       }
 
       for (let day = 1; day <= lastDate; day++) {
-        const key = dateKey(new Date(year, month, day));
+        const key = dateKey(
+          new Date(year, month, day)
+        );
+
         const cell = document.createElement("div");
         cell.className = "day";
-        if (attendanceDates.includes(key)) cell.classList.add("attended");
-        if (key === today) cell.classList.add("today");
+
+        if (attendanceDates.includes(key)) {
+          cell.classList.add("attended");
+        }
+
+        if (key === today) {
+          cell.classList.add("today");
+        }
 
         const number = document.createElement("span");
         number.textContent = day;
+
         cell.appendChild(number);
 
         if (attendanceDates.includes(key)) {
@@ -340,18 +430,29 @@
         .eq("user_id", user.id)
         .order("attendance_date", { ascending: true });
 
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
 
-      attendanceDates = (data || []).map(row => row.attendance_date);
+      attendanceDates = (data || []).map(
+        row => row.attendance_date
+      );
+
       updateStats();
       renderCalendar();
 
       const today = dateKey(new Date());
-      const alreadyChecked = attendanceDates.includes(today);
+
+      const alreadyChecked =
+        attendanceDates.includes(today);
+
       const button = $("checkinButton");
 
       button.disabled = alreadyChecked;
-      button.textContent = alreadyChecked ? "오늘 출석 완료!" : "오늘 출석 체크하기";
+
+      button.textContent = alreadyChecked
+        ? "오늘 출석 완료!"
+        : "오늘 출석 체크하기";
 
       if (alreadyChecked) {
         showMessage("오늘 출석은 이미 완료했어요!");
@@ -362,6 +463,9 @@
 
     async function checkIn() {
       const button = $("checkinButton");
+
+      if (button.disabled) return;
+
       button.disabled = true;
       button.textContent = "저장 중...";
 
@@ -379,24 +483,36 @@
           showMessage("오늘은 이미 출석했어요!");
         } else {
           console.error(error);
-          showMessage("출석 저장에 실패했어요: " + error.message, true);
+
+          showMessage(
+            "출석 저장에 실패했어요: " + error.message,
+            true
+          );
         }
+
         await loadAttendance();
         return;
       }
 
       showMessage("출석 완료! 오늘도 수고했어요!");
+
       await loadAttendance();
     }
 
     async function initialize() {
       $("todayText").textContent =
-        `오늘 날짜: ${new Date().getFullYear()}년 ${new Date().getMonth() + 1}월 ${new Date().getDate()}일`;
+        `오늘 날짜: ${new Date().getFullYear()}년 ${
+          new Date().getMonth() + 1
+        }월 ${new Date().getDate()}일`;
 
       const { data, error } = await db.auth.getSession();
 
       if (error || !data.session) {
-        showMessage("먼저 메인 페이지에서 로그인해 주세요.", true);
+        showMessage(
+          "먼저 메인 페이지에서 로그인해 주세요.",
+          true
+        );
+
         $("checkinButton").textContent = "로그인 필요";
         return;
       }
@@ -407,25 +523,40 @@
         await loadAttendance();
       } catch (error) {
         console.error(error);
-        showMessage("출석 정보를 불러오지 못했어요: " + error.message, true);
+
+        showMessage(
+          "출석 정보를 불러오지 못했어요: " + error.message,
+          true
+        );
+
         $("checkinButton").textContent = "다시 불러오기";
         $("checkinButton").disabled = false;
       }
     }
 
-    $("checkinButton").addEventListener("click", checkIn);
+    $("checkinButton").addEventListener(
+      "click",
+      checkIn
+    );
 
     $("prevMonth").addEventListener("click", () => {
-      calendarMonth.setMonth(calendarMonth.getMonth() - 1);
+      calendarMonth.setMonth(
+        calendarMonth.getMonth() - 1
+      );
+
       renderCalendar();
     });
 
     $("nextMonth").addEventListener("click", () => {
-      calendarMonth.setMonth(calendarMonth.getMonth() + 1);
+      calendarMonth.setMonth(
+        calendarMonth.getMonth() + 1
+      );
+
       renderCalendar();
     });
 
     initialize();
   </script>
+
 </body>
 </html>
