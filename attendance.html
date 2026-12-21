@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -20,8 +21,8 @@
       color: #202b3c;
     }
 
-    /* 메인 페이지와 동일한 헤더 */
     header {
+      position: relative;
       background: #15233b;
       color: white;
       padding: 22px 8%;
@@ -42,8 +43,13 @@
     }
 
     .header-title {
-      font-size: 14px;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 18px;
+      font-weight: 800;
       color: white;
+      white-space: nowrap;
     }
 
     main {
@@ -179,7 +185,6 @@
       background: transparent;
     }
 
-    /* 출석 완료 */
     .day.attended {
       background: #2878d0;
       color: #ffffff;
@@ -187,13 +192,11 @@
       border: 1px solid #2878d0;
     }
 
-    /* 오늘 날짜 테두리 */
     .day.today {
       outline: 2px solid #d6ad55;
       outline-offset: -2px;
     }
 
-    /* 출석 표시 점 */
     .mark {
       width: 7px;
       height: 7px;
@@ -221,6 +224,10 @@
         padding: 18px 20px;
         flex-wrap: wrap;
         gap: 15px;
+      }
+
+      .header-title {
+        font-size: 16px;
       }
     }
 
