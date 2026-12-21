@@ -1,4 +1,4 @@
-
+```css
 * {
   box-sizing: border-box;
   margin: 0;
@@ -26,25 +26,29 @@ button:disabled {
   opacity: 0.45;
 }
 
+/* 메인 페이지와 동일한 헤더 */
 .header {
-  height: 65px;
-  padding: 0 8%;
-  background: white;
+  padding: 22px 8%;
+  background: #15233b;
+  color: white;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 2px 12px rgba(30, 50, 90, 0.05);
 }
 
 .logo {
-  color: #5575dc;
-  font-size: 23px;
-  font-weight: 800;
+  color: white;
+  font-size: 27px;
+  font-weight: 900;
   text-decoration: none;
 }
 
-.header span {
-  color: #77839b;
+.logo span {
+  color: #60b7ff;
+}
+
+.header-title {
+  color: white;
   font-size: 14px;
 }
 
@@ -332,6 +336,12 @@ footer {
 }
 
 @media (max-width: 600px) {
+  .header {
+    padding: 18px 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
   .container {
     margin: 20px auto;
   }
@@ -359,3 +369,4 @@ footer {
     font-size: 18px;
   }
 }
+```
