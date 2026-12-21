@@ -34,7 +34,7 @@ button:disabled {
   opacity: 0.45;
 }
 
-/* 메인 페이지와 동일한 헤더 */
+/* 헤더 */
 .header {
   position: relative;
   width: 100%;
@@ -58,13 +58,14 @@ button:disabled {
   color: #60b7ff;
 }
 
-/* 헤더 정중앙 제목 */
+/* 로고와 오른쪽 끝 사이의 중앙 */
 .header-title {
   position: absolute;
-  left: 50%;
+  left: calc(8% + (84% / 2));
   transform: translateX(-50%);
   color: white;
-  font-size: 14px;
+  font-size: 18px;
+  font-weight: 800;
   white-space: nowrap;
 }
 
@@ -361,7 +362,8 @@ footer {
   }
 
   .header-title {
-    font-size: 13px;
+    left: calc(20px + (100% - 40px) / 2);
+    font-size: 16px;
   }
 
   .container {
