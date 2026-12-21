@@ -36,14 +36,15 @@ button:disabled {
 
 /* 메인 페이지와 동일한 헤더 */
 .header {
+  position: relative;
   width: 100%;
   margin: 0;
   padding: 22px 8%;
   background: #15233b;
   color: white;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
 }
 
 .logo {
@@ -57,9 +58,14 @@ button:disabled {
   color: #60b7ff;
 }
 
+/* 헤더 정중앙 제목 */
 .header-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   color: white;
   font-size: 14px;
+  white-space: nowrap;
 }
 
 .container {
@@ -348,8 +354,14 @@ footer {
 @media (max-width: 600px) {
   .header {
     padding: 18px 20px;
-    flex-wrap: wrap;
-    gap: 15px;
+  }
+
+  .logo {
+    font-size: 24px;
+  }
+
+  .header-title {
+    font-size: 13px;
   }
 
   .container {
