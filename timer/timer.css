@@ -36,15 +36,14 @@ button:disabled {
 
 /* 메인 페이지와 동일한 헤더 */
 .header {
-  display: flex;
   width: 100%;
-  min-height: 71px;
   margin: 0;
   padding: 22px 8%;
   background: #15233b;
   color: white;
-  align-items: center;
+  display: flex;
   justify-content: space-between;
+  align-items: center;
 }
 
 .logo {
@@ -348,8 +347,6 @@ footer {
 
 @media (max-width: 600px) {
   .header {
-    width: 100%;
-    min-height: 0;
     padding: 18px 20px;
     flex-wrap: wrap;
     gap: 15px;
