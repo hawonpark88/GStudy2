@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -5,58 +6,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GStudy - 출석 관리</title>
 
-  <!-- GStudy 파비콘 -->
-  <link rel="icon" type="image/png" href="/favicon.png">
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
+      margin: 0;
       font-family: Arial, "Noto Sans KR", sans-serif;
       background: #f4f6fa;
       color: #202b3c;
     }
 
     header {
-      position: relative;
-      background: #15233b;
+      background: #172b4d;
       color: white;
-      padding: 22px 8%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      padding: 22px;
+      text-align: center;
     }
 
-    .logo {
-      color: white;
-      font-size: 27px;
-      font-weight: 900;
-      text-decoration: none;
-    }
-
-    .logo span {
-      color: #60b7ff;
-    }
-
-    .header-title {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 18px;
-      font-weight: 800;
-      color: white;
-      white-space: nowrap;
+    header h1 {
+      margin: 0;
+      font-size: 24px;
     }
 
     main {
       width: min(900px, 92%);
       margin: 28px auto;
+    }
+
+    .top-link {
+      display: inline-block;
+      color: #315f9d;
+      text-decoration: none;
+      font-weight: bold;
+      margin-bottom: 18px;
     }
 
     .stats {
@@ -66,8 +50,7 @@
       margin-bottom: 18px;
     }
 
-    .card,
-    .calendar-card {
+    .card, .calendar-card {
       background: white;
       border-radius: 16px;
       padding: 22px;
@@ -156,8 +139,7 @@
       font-weight: bold;
     }
 
-    .weekdays,
-    #calendar {
+    .weekdays, #calendar {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 7px;
@@ -208,4 +190,337 @@
 
     .legend {
       margin-top: 14px;
-      color: #
+      color: #718096;
+      font-size: 13px;
+    }
+
+    .legend span {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2878d0;
+      margin-right: 5px;
+    }
+
+    @media (max-width: 500px) {
+      .card, .calendar-card {
+        padding: 16px;
+      }
+
+      .day {
+        min-height: 48px;
+        font-size: 12px;
+      }
+
+      .weekdays, #calendar {
+        gap: 4px;
+      }
+
+      .stat-number {
+        font-size: 27px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>GStudy 출석 관리</h1>
+  </header>
+
+  <main>
+    <a class="top-link" href="index.html">
+      ← 메인 페이지로 돌아가기
+    </a>
+
+    <section class="stats">
+      <div class="card">
+        <div class="stat-label">총 출석 일수</div>
+        <div class="stat-number" id="totalDays">-</div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">연속 출석 일수</div>
+        <div class="stat-number" id="streakDays">-</div>
+      </div>
+    </section>
+
+    <section class="card checkin-card">
+      <p id="todayText"></p>
+
+      <button id="checkinButton" disabled>
+        출석 확인 중...
+      </button>
+
+      <p id="message">
+        출석 정보를 불러오고 있어요.
+      </p>
+    </section>
+
+    <section class="calendar-card">
+      <div class="calendar-top">
+        <h2>출석 달력</h2>
+
+        <div class="month-controls">
+          <button id="prevMonth">‹</button>
+          <span id="monthTitle"></span>
+          <button id="nextMonth">›</button>
+        </div>
+      </div>
+
+      <div class="weekdays">
+        <div>일</div>
+        <div>월</div>
+        <div>화</div>
+        <div>수</div>
+        <div>목</div>
+        <div>금</div>
+        <div>토</div>
+      </div>
+
+      <div id="calendar"></div>
+
+      <div class="legend">
+        <span></span> 출석 완료
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL =
+      "https://qhlrfjngxxqkiaywdyco.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    let user = null;
+    let attendanceDates = [];
+    let calendarMonth = new Date();
+
+    const $ = (id) => document.getElementById(id);
+
+    function dateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDate(key) {
+      const [y, m, d] = key.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function showMessage(message, isError = false) {
+      $("message").textContent = message;
+      $("message").style.color =
+        isError ? "#c0392b" : "#315f9d";
+    }
+
+    function updateStats() {
+      $("totalDays").textContent = attendanceDates.length;
+
+      const today = dateKey(new Date());
+
+      const yesterdayDate = new Date();
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+
+      const yesterday = dateKey(yesterdayDate);
+
+      let endDate = attendanceDates.includes(today)
+        ? today
+        : yesterday;
+
+      let streak = 0;
+      let cursor = parseDate(endDate);
+
+      while (attendanceDates.includes(dateKey(cursor))) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      $("streakDays").textContent = streak;
+    }
+
+    function renderCalendar() {
+      const year = calendarMonth.getFullYear();
+      const month = calendarMonth.getMonth();
+
+      $("monthTitle").textContent =
+        `${year}년 ${month + 1}월`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const lastDate = new Date(year, month + 1, 0).getDate();
+
+      const today = dateKey(new Date());
+
+      const calendar = $("calendar");
+      calendar.innerHTML = "";
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day empty";
+        calendar.appendChild(empty);
+      }
+
+      for (let day = 1; day <= lastDate; day++) {
+        const key = dateKey(new Date(year, month, day));
+
+        const cell = document.createElement("div");
+        cell.className = "day";
+
+        if (attendanceDates.includes(key)) {
+          cell.classList.add("attended");
+        }
+
+        if (key === today) {
+          cell.classList.add("today");
+        }
+
+        const number = document.createElement("span");
+        number.textContent = day;
+        cell.appendChild(number);
+
+        if (attendanceDates.includes(key)) {
+          const mark = document.createElement("span");
+          mark.className = "mark";
+          cell.appendChild(mark);
+        }
+
+        calendar.appendChild(cell);
+      }
+    }
+
+    async function loadAttendance() {
+      const { data, error } = await db
+        .from("attendance")
+        .select("attendance_date")
+        .eq("user_id", user.id)
+        .order("attendance_date", { ascending: true });
+
+      if (error) throw error;
+
+      attendanceDates = (data || []).map(
+        row => row.attendance_date
+      );
+
+      updateStats();
+      renderCalendar();
+
+      const today = dateKey(new Date());
+      const alreadyChecked = attendanceDates.includes(today);
+
+      const button = $("checkinButton");
+
+      button.disabled = alreadyChecked;
+
+      button.textContent = alreadyChecked
+        ? "오늘 출석 완료!"
+        : "오늘 출석 체크하기";
+
+      if (alreadyChecked) {
+        showMessage("오늘 출석은 이미 완료했어요!");
+      } else {
+        showMessage("오늘도 꾸준히 공부해 봐요!");
+      }
+    }
+
+    async function checkIn() {
+      const button = $("checkinButton");
+
+      if (button.disabled) return;
+
+      button.disabled = true;
+      button.textContent = "저장 중...";
+
+      const today = dateKey(new Date());
+
+      const { error } = await db
+        .from("attendance")
+        .insert({
+          user_id: user.id,
+          attendance_date: today
+        });
+
+      if (error) {
+        if (error.code === "23505") {
+          showMessage("오늘은 이미 출석했어요!");
+        } else {
+          console.error(error);
+          showMessage(
+            "출석 저장에 실패했어요: " + error.message,
+            true
+          );
+        }
+
+        await loadAttendance();
+        return;
+      }
+
+      showMessage("출석 완료! 오늘도 수고했어요!");
+      await loadAttendance();
+    }
+
+    async function initialize() {
+      $("todayText").textContent =
+        `오늘 날짜: ${new Date().getFullYear()}년 ${
+          new Date().getMonth() + 1
+        }월 ${new Date().getDate()}일`;
+
+      const { data, error } = await db.auth.getSession();
+
+      if (error || !data.session) {
+        showMessage(
+          "먼저 메인 페이지에서 로그인해 주세요.",
+          true
+        );
+
+        $("checkinButton").textContent = "로그인 필요";
+        return;
+      }
+
+      user = data.session.user;
+
+      try {
+        await loadAttendance();
+      } catch (error) {
+        console.error(error);
+
+        showMessage(
+          "출석 정보를 불러오지 못했어요: " + error.message,
+          true
+        );
+
+        $("checkinButton").textContent = "다시 불러오기";
+        $("checkinButton").disabled = false;
+      }
+    }
+
+    $("checkinButton").addEventListener(
+      "click",
+      checkIn
+    );
+
+    $("prevMonth").addEventListener("click", () => {
+      calendarMonth.setMonth(calendarMonth.getMonth() - 1);
+      renderCalendar();
+    });
+
+    $("nextMonth").addEventListener("click", () => {
+      calendarMonth.setMonth(calendarMonth.getMonth() + 1);
+      renderCalendar();
+    });
+
+    initialize();
+  </script>
+
+</body>
+</html>
+```
