@@ -279,6 +279,7 @@
       .stats { grid-template-columns: 1fr; }
     }
   </style>
+<script src="navigation.js"></script>
 </head>
 
 <body>
@@ -1265,7 +1266,7 @@ async function initialize() {
     if (error) throw error;
 
     if (!data.session) {
-      location.replace("login.html");
+      GStudyNavigation.requireLogin();
       return;
     }
 

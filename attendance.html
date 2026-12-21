@@ -8,6 +8,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
+    header{text-align:left!important;padding:20px 8%!important}
+    .home-logo{display:inline-block;color:white;text-decoration:none;font-size:27px;font-weight:900;letter-spacing:-1px;margin-bottom:8px}.home-logo span{color:#60b7ff}
     * { box-sizing: border-box; }
 
     body {
@@ -221,12 +223,14 @@
       }
     }
   </style>
+<script src="navigation.js"></script>
 </head>
 
 <body>
 
   <header>
-    <h1>GStudy 출석 관리</h1>
+    <a class="home-logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
+    <h1>출석 관리</h1>
   </header>
 
   <main>
@@ -476,12 +480,8 @@
       const { data, error } = await db.auth.getSession();
 
       if (error || !data.session) {
-        showMessage(
-          "먼저 메인 페이지에서 로그인해 주세요.",
-          true
-        );
-
-        $("checkinButton").textContent = "로그인 필요";
+        if (!error) GStudyNavigation.requireLogin();
+        else showMessage("로그인 상태 확인 실패: " + error.message, true);
         return;
       }
 

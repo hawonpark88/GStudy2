@@ -151,6 +151,7 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
   .stat-value{font-size:23px}
 }
 </style>
+<script src="navigation.js"></script>
 </head>
 
 <body>
@@ -542,9 +543,13 @@ async function initialize() {
     return;
   }
 
-  currentUser = data.session?.user || null;
-  renderAuth(data.session);
+  if (!data.session) {
+    GStudyNavigation.requireLogin();
+    return;
+  }
 
+  currentUser = data.session.user;
+  renderAuth(data.session);
   await loadAchievements();
 }
 

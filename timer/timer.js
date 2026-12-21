@@ -653,7 +653,7 @@ async function initialize() {
     if (error) throw error;
 
     if (!data.session) {
-      showMessage("먼저 메인 페이지에서 로그인해 주세요.");
+      GStudyNavigation.requireLogin();
       setButtons();
       return;
     }

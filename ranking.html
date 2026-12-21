@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학습 랭킹 | GStudy</title>
+<link rel="icon" href="favicon.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="navigation.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#15233b;font-family:Arial,"Apple SD Gothic Neo",sans-serif}
+header{background:#15233b;padding:20px 8%;display:flex;align-items:center;justify-content:space-between;color:white}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid #60b7ff;outline-offset:4px}
+.logo{font-size:27px;font-weight:900;letter-spacing:-1px}.logo span{color:#60b7ff}
+main{width:min(760px,92%);margin:40px auto}
+.hero{background:linear-gradient(120deg,#15233b,#315b8b);color:white;padding:30px;border-radius:20px}
+.hero small{color:#a7d8ff;letter-spacing:2px;font-weight:bold}
+h1{margin:12px 0;font-size:32px}.hero p{color:#d0ddef;line-height:1.6;margin:0}
+.panel{background:white;border-radius:18px;padding:24px;margin-top:20px;box-shadow:0 4px 18px #15233b0d}
+.row{display:grid;grid-template-columns:55px 1fr auto;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #e4eaf2}
+.row:last-child{border:0}.rank{font-weight:800;color:#3677b5}.xp{font-weight:800;color:#286eae}
+#status{color:#60718a;line-height:1.6}button{border:0;border-radius:9px;background:#15233b;color:white;padding:10px 16px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a><a href="mypage.html">마이페이지</a></header>
+<main>
+<section class="hero"><small>GStudy RANKING</small><h1>학습 랭킹</h1><p>누적 XP를 기준으로 학습 순위를 확인해요.</p></section>
+<section class="panel"><h2>XP 순위</h2><p id="status" role="status">불러오는 중...</p><div id="ranking"></div><button id="retry" hidden>다시 불러오기</button></section>
+</main>
+<script>
+const db = window.supabase.createClient(
+  "https://qhlrfjngxxqkiaywdyco.supabase.co",
+  "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h"
+);
+async function loadRanking() {
+  const status = document.getElementById("status");
+  const list = document.getElementById("ranking");
+  const retry = document.getElementById("retry");
+  retry.hidden = true;
+  list.replaceChildren();
+  status.textContent = "불러오는 중...";
+  try {
+    const { data: auth, error: authError } = await db.auth.getSession();
+    if (authError) throw authError;
+    if (!auth.session) { GStudyNavigation.requireLogin(); return; }
+    const totals = new Map();
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await db.from("xp_ledger")
+        .select("user_id, amount").order("user_id").order("amount")
+        .range(offset, offset + 999);
+      if (error) throw error;
+      for (const row of data || []) {
+        totals.set(row.user_id, (totals.get(row.user_id) || 0) + Number(row.amount || 0));
+      }
+      if (!data || data.length < 1000) break;
+    }
+    const top = [...totals].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0])).slice(0,20);
+    if (!top.length) { status.textContent = "조회 가능한 XP 기록이 없습니다."; return; }
+    const { data: profiles, error } = await db.from("profiles")
+      .select("id, nickname").in("id", top.map(([id]) => id));
+    if (error) throw error;
+    const names = new Map((profiles || []).map(p => [p.id, p.nickname]));
+    top.forEach(([id, xp], index) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      const rank = document.createElement("span");
+      rank.className = "rank";
+      rank.textContent = (index + 1) + "위";
+      const name = document.createElement(names.has(id) ? "a" : "span");
+      name.textContent = names.get(id) || "GStudy 학생";
+      if (names.has(id)) name.href = "mypage.html?id=" + encodeURIComponent(id);
+      const score = document.createElement("span");
+      score.className = "xp";
+      score.textContent = xp.toLocaleString("ko-KR") + " XP";
+      row.append(rank, name, score);
+      list.append(row);
+    });
+    status.textContent = "현재 계정에서 조회 가능한 XP 기록 기준입니다.";
+  } catch (error) {
+    console.error(error);
+    status.textContent = "랭킹을 불러오지 못했습니다.";
+    retry.hidden = false;
+  }
+}
+document.getElementById("retry").addEventListener("click", loadRanking);
+loadRanking();
+</script>
+</body>
+</html>

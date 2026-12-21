@@ -152,12 +152,13 @@ header a{
   .auth-box{padding:23px}
 }
 </style>
+<script src="navigation.js"></script>
 </head>
 
 <body>
 
 <header>
-  <div class="logo">G<span>Study</span></div>
+  <a class="logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
   <a href="index.html">← 메인 페이지</a>
 </header>
 
@@ -437,7 +438,7 @@ signupForm.addEventListener("submit", async event => {
       await ensureProfile(data.user, nickname);
 
       showMessage("회원가입이 완료되었습니다!", true);
-      window.location.replace("index.html");
+      GStudyNavigation.afterLogin();
     } else {
       showMessage(
         "가입 신청이 완료되었습니다. 이메일 인증을 마친 후 로그인해 주세요.",
@@ -487,7 +488,7 @@ loginForm.addEventListener("submit", async event => {
     showMessage("로그인 성공!", true);
     loginForm.reset();
 
-    window.location.replace("index.html");
+    GStudyNavigation.afterLogin();
 
   } catch (error) {
     showMessage("로그인 오류: " + error.message);
