@@ -280,18 +280,21 @@
     }
   </style>
 <script src="navigation.js"></script>
+<link rel="stylesheet" href="tool-header.css">
+<link rel="stylesheet" href="tiers.css">
+<script src="tiers.js"></script>
 </head>
 
 <body>
 
-<header>
-  <a class="logo" href="index.html">GStudy</a>
-  <nav>
-    <a href="index.html">메인</a>
+<header class="tool-header">
+  <a class="tool-logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
+  <span class="tool-title">My Page</span>
+</header>
+<nav class="tool-nav">
     <a href="timer/timer.html">공부 타이머</a>
     <a href="attendance.html">출석</a>
   </nav>
-</header>
 
 <main>
   <h1 id="pageTitle">마이페이지</h1>
@@ -302,10 +305,11 @@
   <!-- 프로필 -->
   <section class="card">
     <div class="profile-top">
-      <img id="avatar" class="avatar" alt="프로필 사진">
+      <div id="avatarFrame"><img id="avatar" class="avatar" alt="프로필 사진"></div>
 
       <div class="profile-info">
         <h2 id="nickname">불러오는 중...</h2>
+        <p id="profileTier" class="muted" hidden></p>
         <div id="status" class="status"></div>
         <p id="bio" class="muted"></p>
         <p id="schoolDisplay" class="muted"></p>
@@ -645,6 +649,21 @@ async function loadProfile(userId) {
   if (error) throw error;
 
   return data;
+}
+
+async function loadProfileTier(userId) {
+  try {
+    const {total, hasRows} = await GStudyTiers.fetchXp(db, userId);
+    if (!hasRows && userId !== currentUser.id) return;
+    const tier = GStudyTiers.tierFor(total);
+    const frame = $("avatarFrame");
+    GStudyTiers.decorate(frame, tier);
+    frame.classList.add("tier-frame");
+    $("profileTier").textContent = tier.name + " · " + tier.ko;
+    $("profileTier").hidden = false;
+  } catch (error) {
+    console.error("등급 조회 오류:", error);
+  }
 }
 
 function renderProfile(data) {
@@ -1310,6 +1329,7 @@ async function initialize() {
     }
 
     renderProfile(profile);
+    loadProfileTier(targetId);
 
     if (!isOwner) {
       $("pageTitle").textContent = "사용자 프로필";

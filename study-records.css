@@ -1,0 +1,40 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#15233b;font-family:Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{width:min(980px,94%);margin:32px auto 48px}
+.intro{background:linear-gradient(120deg,#15233b,#315b8b);border-radius:20px;color:white;padding:30px}
+.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#a7d8ff;margin:0}
+h1{font-size:36px;letter-spacing:-.05em;margin:10px 0}
+.intro p:last-child{color:#d0ddef;margin:0;line-height:1.6}
+.panel{background:white;border:1px solid #e0e7f0;border-radius:20px;padding:24px;margin-top:18px;box-shadow:0 5px 20px #15233b09}
+.controls,.period,.tabs{display:flex;align-items:center;gap:10px}
+.controls{justify-content:space-between;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,a:focus-visible{outline:3px solid #369cf2;outline-offset:3px}
+.tabs{gap:3px;background:#edf2fa;padding:4px;border-radius:10px}
+.tabs button{padding:8px 16px;border-radius:8px;background:transparent;color:#60718a;font-weight:700}
+.tabs button[aria-pressed=true]{background:#15233b;color:white}
+.period button{width:34px;height:34px;background:#e9f2fd;color:#286eae;border-radius:9px;font-size:24px}
+.period button:disabled{opacity:.4;cursor:default}
+.period strong{font-size:14px;text-align:center}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 28px}
+.summary div{background:#f0f6ff;border-radius:13px;padding:15px}
+.summary span,.summary strong{display:block}
+.summary span,.hint,#status{font-size:13px;color:#60718a;line-height:1.6}
+.summary strong{font-size:clamp(16px,3vw,25px);color:#245d99;margin-top:7px}
+h2{font-size:22px;letter-spacing:-.04em;margin:0 0 7px}
+.hint{margin:0 0 14px}
+.plot{display:flex;gap:8px;margin:20px 0 12px}
+.axis{display:flex;flex-direction:column;justify-content:space-between;height:180px;color:#60718a;font-size:11px;text-align:right;min-width:42px}
+.bars{display:flex;flex:1;min-width:0;gap:4px;background:repeating-linear-gradient(to top,transparent 0 44px,#e4eaf3 44px 45px);background-size:100% 180px;background-repeat:no-repeat}
+.bar-button{flex:1;min-width:0;background:transparent;padding:0;color:#60718a;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bar-track{height:180px;display:flex;align-items:end;justify-content:center;width:100%}
+.bar-fill{width:75%;max-width:42px;border-radius:6px 6px 0 0;background:linear-gradient(#70bcff,#337fc5);min-height:0}
+.bar-button[aria-pressed=true] .bar-fill,.bar-button:hover .bar-fill{background:linear-gradient(#398ce0,#225699)}
+.bar-label{font-size:11px;white-space:nowrap}
+.bars.monthly{gap:2px}
+.monthly .bar-label{font-size:9px}
+.detail{background:#f1f6ff;padding:15px;border-radius:12px;margin-top:16px;font-size:14px;line-height:1.7}
+.subject-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #e4eaf3}
+.subject-row:last-child{border:0}
+[hidden]{display:none!important}
+@media(max-width:600px){.panel,.intro{padding:17px}.summary div{padding:10px}.summary{gap:5px}.bars.monthly{gap:1px}.monthly .bar-label{font-size:8px}.axis{min-width:32px}.plot{gap:3px}}

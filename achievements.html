@@ -152,20 +152,21 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
 }
 </style>
 <script src="navigation.js"></script>
+<link rel="stylesheet" href="tool-header.css">
 </head>
 
 <body>
 
-<header>
-  <a href="index.html" class="logo">G<span>Study</span></a>
-
-  <nav>
+<header class="tool-header">
+  <a class="tool-logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
+  <span class="tool-title">Achievements</span>
+</header>
+<nav class="tool-nav">
     <a href="mypage.html">마이페이지</a>
     <a href="attendance.html">출석</a>
     <a href="login.html" id="accountLink">로그인</a>
     <button id="logoutBtn" hidden>로그아웃</button>
   </nav>
-</header>
 
 <main class="container">
 

@@ -7,6 +7,8 @@
 <title>GStudy | 공부가 실력이 되는 순간</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="tiers.js"></script>
+<link rel="stylesheet" href="tiers.css">
 <style>
 :root{--navy:#15233b;--deep:#101c30;--blue:#60b7ff;--ink:#182840;--muted:#60718a;--line:#dfe7f1;--paper:#f4f7fb}
 *{box-sizing:border-box}
@@ -37,8 +39,6 @@ h1 span{color:var(--blue)}
 .hero-tags span{font-size:12px;font-weight:700;color:#d7e7fa;border:1px solid #ffffff26;background:#ffffff0b;padding:7px 12px;border-radius:30px}
 .preview{position:relative;border:1px solid #ffffff30;border-radius:22px;background:linear-gradient(145deg,#ffffff19,#ffffff08);padding:20px;box-shadow:0 24px 60px #08162b35;transform:rotate(1deg)}
 .preview-head{display:flex;align-items:center;justify-content:space-between;color:#c7dcf3;font-size:11px;letter-spacing:1.6px;font-weight:800}
-.dots{display:flex;gap:5px}
-.dots i{width:7px;height:7px;border-radius:50%;background:#a6c8eb80}
 .preview-panel{margin-top:16px;background:#14263e;border:1px solid #ffffff13;border-radius:15px;padding:18px}
 .preview-label{font-size:12px;color:#a8bdd6}
 .preview-value{font-size:clamp(25px,3vw,39px);font-weight:800;letter-spacing:-1.5px;margin:7px 0 13px;font-variant-numeric:tabular-nums}
@@ -63,13 +63,16 @@ h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.045em;margin:0}
 .card:nth-child(4) .icon{background:#e6f3f5;color:#267984}
 .card h3{font-size:19px;letter-spacing:-.04em;margin:0 0 7px}
 .card p{font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 16px;word-break:keep-all}
-.card .go{margin-top:auto;color:#286eae;font-size:13px;font-weight:800;display:flex;gap:8px;align-items:center}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:23px 0}
 footer .logo{font-size:20px;color:var(--navy)}
 @media(max-width:1050px){nav{gap:13px}.hero-inner{gap:24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.shell{width:calc(100% - 36px)}.header-inner{padding:15px 0;min-height:0;flex-wrap:wrap;gap:12px}.logo{font-size:25px}nav{flex-wrap:wrap;gap:12px;font-size:13px}.hero-inner{grid-template-columns:1fr;padding:38px 0 42px;gap:26px}.preview{max-width:420px;transform:none}.section-heading{align-items:start;flex-direction:column;gap:6px}.card{padding:16px;min-height:185px}.grid{gap:10px}.card h3{font-size:17px}.card p{font-size:13px}main{padding:28px 0 35px}.footer-inner{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+ .account{display:inline-flex;align-items:center;gap:9px}
+.account .tier-frame{padding:2px}
+.account-avatar,.avatar-fallback{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.avatar-fallback{display:grid;place-items:center;background:#315b8b;color:white;font-weight:800}
 </style>
 </head>
 <body>
@@ -78,9 +81,9 @@ footer .logo{font-size:20px;color:var(--navy)}
     <a class="logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
     <nav aria-label="주요 메뉴">
       <a href="timer/timer.html">공부 타이머</a>
+      <a href="study-records.html">공부 기록</a>
       <a href="attendance.html">출석</a>
       <a href="achievements.html">업적</a>
-      <a href="mypage.html">마이페이지</a>
       <a href="ranking.html">랭킹</a>
       <a href="login.html" id="accountLink" class="account">로그인 / 회원가입</a>
       <button id="logoutBtn" type="button" hidden>로그아웃</button>
@@ -96,7 +99,7 @@ footer .logo{font-size:20px;color:var(--navy)}
       <div class="hero-tags"><span>공부 기록</span><span>매일 출석</span><span>XP · 업적</span></div>
     </div>
     <div class="preview" aria-label="공부 기록 화면 예시">
-      <div class="preview-head"><span>STUDY DASHBOARD</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div class="preview-head"><span>STUDY DASHBOARD</span></div>
       <div class="preview-panel">
         <div class="preview-label">공부 기록 예시</div>
         <div class="preview-value">02:35:00</div>
@@ -114,11 +117,11 @@ footer .logo{font-size:20px;color:var(--navy)}
       <p class="hint">원하는 기능으로 바로 이동하세요.</p>
     </div>
     <div class="grid">
-      <a class="card" href="timer/timer.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></span><h3>공부 타이머</h3><p>과목별 공부 시간을 측정하고 기록해요.</p><span class="go">타이머 열기 <span aria-hidden="true">→</span></span></a>
-      <a class="card" href="attendance.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg></span><h3>출석 관리</h3><p>오늘의 출석을 체크하고 연속 출석을 확인해요.</p><span class="go">출석하기 <span aria-hidden="true">→</span></span></a>
-      <a class="card" href="achievements.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 1v5m-4 3h8m-7-3h6v3H9z"/></svg></span><h3>업적 도감</h3><p>달성한 업적과 획득할 수 있는 XP를 살펴봐요.</p><span class="go">업적 보기 <span aria-hidden="true">→</span></span></a>
-      <a class="card" href="mypage.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><h3>마이페이지</h3><p>프로필과 누적 공부 통계, 레벨을 확인해요.</p><span class="go">마이페이지 열기 <span aria-hidden="true">→</span></span></a>
-      <a class="card" href="ranking.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21v-8h4v8m1-12h4v12m1-15h4v15"/></svg></span><h3>학습 랭킹</h3><p>누적 XP에 따른 학습 순위를 확인해요.</p><span class="go">랭킹 보기 →</span></a>
+      <a class="card" href="timer/timer.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></span><h3>공부 타이머</h3><p>과목별 공부 시간을 측정하고 기록해요.</p></a>
+      <a class="card" href="study-records.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 16l5-6 4 3 5-8"/></svg></span><h3>공부 기록</h3><p>주간·월간 공부 시간을 그래프로 확인해요.</p></a>
+      <a class="card" href="attendance.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg></span><h3>출석 관리</h3><p>오늘의 출석을 체크하고 연속 출석을 확인해요.</p></a>
+      <a class="card" href="achievements.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 1v5m-4 3h8m-7-3h6v3H9z"/></svg></span><h3>업적 도감</h3><p>달성한 업적과 획득할 수 있는 XP를 살펴봐요.</p></a>
+      <a class="card" href="ranking.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21v-8h4v8m1-12h4v12m1-15h4v15"/></svg></span><h3>학습 랭킹</h3><p>누적 XP에 따른 학습 순위를 확인해요.</p></a>
     </div>
   </section>
 </main>
@@ -135,19 +138,44 @@ const supabaseClient = window.supabase.createClient(
 const accountLink = document.getElementById("accountLink");
 const logoutBtn = document.getElementById("logoutBtn");
 
+let authRequest = 0;
 function renderAuth(session) {
-  if (session) {
-    const nickname =
-      session.user.user_metadata?.nickname || "GStudy 학생";
-
-    accountLink.textContent = nickname + "님";
-    accountLink.href = "mypage.html";
-    logoutBtn.hidden = false;
-  } else {
+  const request = ++authRequest;
+  logoutBtn.hidden = !session;
+  accountLink.replaceChildren();
+  if (!session) {
     accountLink.textContent = "로그인 / 회원가입";
     accountLink.href = "login.html";
-    logoutBtn.hidden = true;
+    return;
   }
+  accountLink.href = "mypage.html";
+  const frame = document.createElement("span");
+  const fallback = document.createElement("span");
+  fallback.className = "avatar-fallback";
+  fallback.textContent = "G";
+  frame.append(fallback);
+  const label = document.createElement("span");
+  label.textContent = (session.user.user_metadata?.nickname || "GStudy 학생") + "님";
+  accountLink.append(frame, label);
+  // 닉네임과 사진은 수정 내용이 저장되는 profiles에서 조회합니다.
+  supabaseClient.from("profiles").select("nickname, avatar_url")
+    .eq("id", session.user.id).maybeSingle().then(({data,error}) => {
+      if (request !== authRequest || error || !data) return;
+      if (data.nickname) label.textContent = data.nickname + "님";
+      if (data.avatar_url) {
+        const image = document.createElement("img");
+        image.className = "account-avatar";
+        image.alt = "";
+        image.src = data.avatar_url;
+        image.onerror = () => frame.replaceChildren(fallback);
+        frame.replaceChildren(image);
+      }
+    });
+  GStudyTiers.fetchXp(supabaseClient, session.user.id).then(({total}) => {
+    if (request !== authRequest) return;
+    GStudyTiers.decorate(frame, GStudyTiers.tierFor(total));
+    frame.classList.add("tier-frame");
+  }).catch(error => console.error("등급 조회 오류:", error));
 }
 
 async function initializeAuth() {
@@ -181,6 +209,8 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
 });
 
 initializeAuth();
+window.addEventListener("pageshow", initializeAuth);
+window.addEventListener("focus", initializeAuth);
 </script>
 
 </body>

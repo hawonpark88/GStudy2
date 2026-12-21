@@ -1,0 +1,7 @@
+.tier-medal{display:inline-block;position:relative;width:56px;height:56px;flex:none;vertical-align:middle;filter:drop-shadow(0 2px 3px #15233b30)}
+.tier-medal svg{display:block;width:100%;height:100%}
+.medal-mark{position:absolute;left:25%;top:25%;width:50%;height:50%;background:linear-gradient(135deg,var(--tier-light),var(--tier-mid) 55%,var(--tier-light));-webkit-mask:url("g-mark.png") center/contain no-repeat;mask:url("g-mark.png") center/contain no-repeat}
+.tier-frame{display:inline-flex;align-items:center;justify-content:center;padding:5px;border-radius:50%;background:conic-gradient(var(--tier-dark),var(--tier-light),var(--tier-mid),var(--tier-dark),var(--tier-light),var(--tier-mid),var(--tier-dark));box-shadow:0 0 0 2px var(--tier-light),0 3px 12px #15233b25;flex:none}
+.tier-frame img,.tier-frame .avatar-fallback{display:block;border-radius:50%;object-fit:cover;background:#e8edf5}
+
+.tier-frame .avatar-fallback{display:grid;place-items:center}
