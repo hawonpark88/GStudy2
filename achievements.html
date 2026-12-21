@@ -1,1 +1,531 @@
 
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GStudy | 나의 업적</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:Arial,sans-serif;
+  background:#f3f6fc;
+  color:#17243b;
+  min-height:100vh;
+}
+header{
+  background:#15233b;
+  color:white;
+  padding:18px 7%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+.logo{font-size:25px;font-weight:900;text-decoration:none;color:white}
+.logo span{color:#60b7ff}
+nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+nav a,nav button{
+  color:white;text-decoration:none;font-size:14px;
+  background:none;border:0;cursor:pointer;
+}
+nav button{background:#e9edf3;color:#15233b;padding:9px 13px;border-radius:8px;font-weight:bold}
+.container{max-width:1100px;margin:40px auto;padding:0 20px}
+.hero{
+  background:linear-gradient(135deg,#15233b,#315b8b);
+  color:white;border-radius:22px;padding:38px;
+}
+.hero small{color:#a9d5ff;font-weight:bold;letter-spacing:2px}
+.hero h1{font-size:34px;margin:12px 0}
+.hero p{color:#d0dced;line-height:1.7}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:15px;margin-top:22px;
+}
+.stat{
+  background:white;border:1px solid #e6ebf3;
+  border-radius:16px;padding:23px;
+}
+.stat-label{color:#8793a4;font-size:13px;margin-bottom:10px}
+.stat-value{font-size:28px;font-weight:900}
+.gold{color:#d49a25}
+.progress-wrap{margin-top:22px;background:white;border-radius:16px;padding:22px}
+.progress-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px;font-weight:bold}
+.progress-track{height:10px;background:#e9edf4;border-radius:20px;overflow:hidden}
+.progress-bar{height:100%;background:#3989e8;border-radius:20px;width:0;transition:width .3s}
+.section{margin-top:42px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.section-head h2{font-size:22px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filter{
+  border:1px solid #dfe6f0;background:white;color:#526176;
+  padding:9px 15px;border-radius:30px;cursor:pointer;font-weight:bold;
+}
+.filter.active{background:#152f50;color:white;border-color:#152f50}
+.achievement-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:15px;
+}
+.achievement{
+  background:white;border:1px solid #e5eaf2;
+  border-radius:16px;padding:20px;min-width:0;
+}
+.achievement.earned{border-color:#b9d8fa;background:#fafdff}
+.achievement-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.achievement-icon{
+  width:48px;height:48px;border-radius:14px;
+  background:#edf3fb;display:flex;align-items:center;
+  justify-content:center;font-size:25px;
+}
+.status{
+  font-size:11px;padding:6px 9px;border-radius:20px;
+  background:#edf0f5;color:#7c8798;font-weight:bold;
+}
+.earned .status{background:#e3f3e9;color:#21834b}
+.achievement h3{font-size:16px;margin:16px 0 8px}
+.achievement p{font-size:13px;color:#8290a3;line-height:1.6;min-height:40px}
+.reward{margin-top:15px;font-weight:bold;color:#d49a25;font-size:14px}
+.empty{
+  background:white;border:1px dashed #ccd6e4;
+  border-radius:16px;padding:35px;text-align:center;
+  color:#8491a3;line-height:1.8;
+}
+.notice{
+  background:white;border:1px solid #e3eaf3;
+  border-radius:16px;padding:30px;text-align:center;margin-top:25px;
+}
+.notice h2{margin-bottom:10px}
+.notice p{color:#7d8ba0;line-height:1.7;margin-bottom:20px}
+.primary{
+  display:inline-block;background:#287bd0;color:white;
+  padding:12px 20px;border-radius:9px;text-decoration:none;
+  font-weight:bold;border:0;cursor:pointer;
+}
+.secondary{color:#287bd0;text-decoration:none;font-weight:bold}
+.message{padding:25px;text-align:center;color:#7b8798}
+footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:750px){
+  header{padding:16px 20px;align-items:flex-start;flex-direction:column}
+  nav{gap:13px}
+  .container{margin:25px auto}
+  .hero{padding:27px 22px}
+  .hero h1{font-size:28px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:last-child{grid-column:span 2}
+  .achievement-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:430px){
+  .achievement-grid{grid-template-columns:1fr}
+  .stats{gap:9px}
+  .stat{padding:17px}
+  .stat-value{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">G<span>Study</span></a>
+  <nav>
+    <a href="index.html">메인페이지</a>
+    <a href="mypage.html">마이페이지</a>
+    <a href="attendance.html">출석</a>
+    <a href="login.html" id="accountLink">로그인</a>
+    <button id="logoutBtn" hidden>로그아웃</button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <small>GStudy ACHIEVEMENTS</small>
+    <h1>🏆 나의 업적</h1>
+    <p>꾸준한 노력은 기록이 되고,<br>작은 목표의 달성은 새로운 성장이 됩니다.</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-label">획득한 업적</div>
+      <div class="stat-value" id="earnedCount">-</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">전체 업적</div>
+      <div class="stat-value" id="totalCount">-</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">누적 획득 XP</div>
+      <div class="stat-value gold" id="totalXp">- XP</div>
+    </div>
+  </section>
+
+  <section class="progress-wrap">
+    <div class="progress-head">
+      <span>업적 달성률</span>
+      <span id="progressText">-</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </section>
+
+  <section id="loginNotice" class="notice" hidden>
+    <h2>GStudy 계정</h2>
+    <p>
+      업적을 확인하려면 로그인이 필요해요.<br>
+      로그인하면 나의 업적과 획득한 XP를 확인할 수 있어요.
+    </p>
+    <a href="login.html" class="primary">로그인 / 회원가입</a>
+  </section>
+
+  <section id="errorNotice" class="notice" hidden>
+    <h2>데이터를 불러오지 못했어요.</h2>
+    <p id="errorText"></p>
+    <button class="primary" id="retryBtn">다시 불러오기</button>
+  </section>
+
+  <section id="achievementSection" class="section" hidden>
+    <div class="section-head">
+      <h2>나의 도전 목록</h2>
+      <span id="filterCount" style="color:#8793a4;font-size:13px"></span>
+    </div>
+
+    <div class="filters">
+      <button class="filter active" data-category="all">전체</button>
+      <button class="filter" data-category="attendance">출석</button>
+      <button class="filter" data-category="fun">특별</button>
+      <button class="filter" data-category="subject">과목별</button>
+    </div>
+
+    <div id="achievementGrid" class="achievement-grid"></div>
+  </section>
+
+  <div id="loading" class="message">업적 정보를 불러오는 중...</div>
+
+</main>
+
+<footer>
+  <strong>GStudy</strong><br><br>
+  Study Hard. Grow Together.<br>
+  © 2026 GStudy
+</footer>
+
+<script>
+const SUPABASE_URL = "https://qhlrfjngxxqkiaywdyco.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const $ = (id) => document.getElementById(id);
+
+let currentUser = null;
+let definitions = [];
+let unlockedAchievements = [];
+let currentCategory = "all";
+let loadingRequest = 0;
+
+const categoryNames = {
+  attendance: "출석",
+  fun: "특별",
+  subject: "과목별"
+};
+
+const categoryIcons = {
+  attendance: "📅",
+  fun: "✨",
+  subject: "📚"
+};
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function renderAuth(session) {
+  const accountLink = $("accountLink");
+  const logoutBtn = $("logoutBtn");
+
+  if (session) {
+    const nickname =
+      session.user.user_metadata?.nickname || "GStudy 학생";
+
+    accountLink.textContent = nickname + "님";
+    accountLink.href = "mypage.html";
+    logoutBtn.hidden = false;
+  } else {
+    accountLink.textContent = "로그인";
+    accountLink.href = "login.html";
+    logoutBtn.hidden = true;
+  }
+}
+
+function showLoading() {
+  $("loading").hidden = false;
+  $("loginNotice").hidden = true;
+  $("errorNotice").hidden = true;
+  $("achievementSection").hidden = true;
+}
+
+function showLoginNotice() {
+  $("loading").hidden = true;
+  $("loginNotice").hidden = false;
+  $("errorNotice").hidden = true;
+  $("achievementSection").hidden = true;
+
+  $("earnedCount").textContent = "-";
+  $("totalCount").textContent = "-";
+  $("totalXp").textContent = "- XP";
+  $("progressText").textContent = "-";
+  $("progressBar").style.width = "0%";
+}
+
+function showError(message) {
+  $("loading").hidden = true;
+  $("loginNotice").hidden = true;
+  $("errorNotice").hidden = false;
+  $("achievementSection").hidden = true;
+  $("errorText").textContent = message;
+}
+
+async function loadAchievements() {
+  const requestId = ++loadingRequest;
+
+  if (!currentUser) {
+    showLoginNotice();
+    return;
+  }
+
+  showLoading();
+
+  try {
+    const [definitionsResult, unlockedResult, xpResult] =
+      await Promise.all([
+        supabaseClient
+          .from("achievement_definitions")
+          .select("code, category, name_template, description, difficulty, xp_reward, condition_type, threshold_value, is_active")
+          .eq("is_active", true),
+
+        supabaseClient
+          .from("user_achievements")
+          .select("achievement_code, subject, unlocked_at")
+          .eq("user_id", currentUser.id),
+
+        supabaseClient
+          .from("xp_ledger")
+          .select("amount")
+          .eq("user_id", currentUser.id)
+      ]);
+
+    if (requestId !== loadingRequest) return;
+
+    if (definitionsResult.error) throw definitionsResult.error;
+    if (unlockedResult.error) throw unlockedResult.error;
+    if (xpResult.error) throw xpResult.error;
+
+    definitions = definitionsResult.data || [];
+    unlockedAchievements = unlockedResult.data || [];
+
+    const totalXp = (xpResult.data || []).reduce(
+      (sum, item) => sum + Number(item.amount || 0),
+      0
+    );
+
+    const earnedCount = unlockedAchievements.length;
+    const totalCount = definitions.length;
+
+    $("earnedCount").textContent = earnedCount;
+    $("totalCount").textContent = totalCount;
+    $("totalXp").textContent = totalXp.toLocaleString("ko-KR") + " XP";
+
+    const progress = totalCount
+      ? Math.min(100, earnedCount / totalCount * 100)
+      : 0;
+
+    $("progressText").textContent =
+      earnedCount + " / " + totalCount +
+      " (" + Math.round(progress) + "%)";
+
+    $("progressBar").style.width = progress + "%";
+
+    $("loading").hidden = true;
+    $("loginNotice").hidden = true;
+    $("errorNotice").hidden = true;
+    $("achievementSection").hidden = false;
+
+    renderAchievements();
+
+  } catch (error) {
+    if (requestId !== loadingRequest) return;
+
+    console.error("업적 로딩 오류:", error);
+    showError(
+      "업적 정보를 불러오는 중 문제가 발생했어요. " +
+      (error.message || "")
+    );
+  }
+}
+
+function isEarned(definition, subject = null) {
+  return unlockedAchievements.some(item => {
+    if (item.achievement_code !== definition.code) return false;
+
+    if (definition.category === "subject") {
+      return (item.subject || "") === (subject || "");
+    }
+
+    return true;
+  });
+}
+
+function difficultyName(value) {
+  const names = {
+    easy: "쉬움",
+    medium: "보통",
+    hard: "어려움"
+  };
+  return names[value] || value || "일반";
+}
+
+function renderAchievementCard(definition, subject = null) {
+  const earned = isEarned(definition, subject);
+  const category = definition.category || "fun";
+  const icon = categoryIcons[category] || "🏅";
+
+  const title = definition.name_template || "이름 없는 업적";
+  const description = definition.description || "업적에 도전해 보세요.";
+  const subjectLabel = subject
+    ? " · " + escapeHTML(subject)
+    : "";
+
+  return `
+    <article class="achievement ${earned ? "earned" : ""}">
+      <div class="achievement-top">
+        <div class="achievement-icon">${icon}</div>
+        <span class="status">
+          ${earned ? "✓ 획득 완료" : "미획득"}
+        </span>
+      </div>
+      <h3>${escapeHTML(title)}${subjectLabel}</h3>
+      <p>${escapeHTML(description)}</p>
+      <div class="reward">
+        ${Number(definition.xp_reward || 0).toLocaleString("ko-KR")} XP
+        · ${difficultyName(definition.difficulty)}
+      </div>
+    </article>
+  `;
+}
+
+function renderAchievements() {
+  const grid = $("achievementGrid");
+
+  let html = "";
+  let visibleCount = 0;
+
+  definitions.forEach(definition => {
+    if (
+      currentCategory !== "all" &&
+      definition.category !== currentCategory
+    ) return;
+
+    if (definition.category === "subject") {
+      const subjects = [
+        ...new Set(
+          unlockedAchievements
+            .filter(item =>
+              item.achievement_code === definition.code && item.subject
+            )
+            .map(item => item.subject)
+        )
+      ];
+
+      if (subjects.length) {
+        subjects.forEach(subject => {
+          html += renderAchievementCard(definition, subject);
+          visibleCount++;
+        });
+      } else {
+        html += renderAchievementCard(definition);
+        visibleCount++;
+      }
+    } else {
+      html += renderAchievementCard(definition);
+      visibleCount++;
+    }
+  });
+
+  $("filterCount").textContent = visibleCount + "개";
+
+  if (!visibleCount) {
+    grid.innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        표시할 업적이 아직 없어요.
+      </div>
+    `;
+  } else {
+    grid.innerHTML = html;
+  }
+}
+
+document.querySelectorAll(".filter").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".filter").forEach(item =>
+      item.classList.remove("active")
+    );
+
+    button.classList.add("active");
+    currentCategory = button.dataset.category;
+    renderAchievements();
+  });
+});
+
+$("retryBtn").addEventListener("click", loadAchievements);
+
+$("logoutBtn").addEventListener("click", async () => {
+  $("logoutBtn").disabled = true;
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  $("logoutBtn").disabled = false;
+
+  if (error) {
+    alert("로그아웃 오류: " + error.message);
+  }
+});
+
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  currentUser = session?.user || null;
+  renderAuth(session);
+  loadAchievements();
+});
+
+async function initialize() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    showError("로그인 상태를 확인하지 못했어요: " + error.message);
+    return;
+  }
+
+  currentUser = data.session?.user || null;
+  renderAuth(data.session);
+
+  await loadAchievements();
+}
+
+initialize();
+</script>
+
+</body>
+</html>
+
