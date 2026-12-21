@@ -5,6 +5,14 @@
   padding: 0;
 }
 
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
 body {
   font-family: Arial, "Noto Sans KR", sans-serif;
   background: #f5f7fc;
@@ -28,10 +36,13 @@ button:disabled {
 
 /* 메인 페이지와 동일한 헤더 */
 .header {
+  display: flex;
+  width: 100%;
+  min-height: 71px;
+  margin: 0;
   padding: 22px 8%;
   background: #15233b;
   color: white;
-  display: flex;
   align-items: center;
   justify-content: space-between;
 }
@@ -337,6 +348,8 @@ footer {
 
 @media (max-width: 600px) {
   .header {
+    width: 100%;
+    min-height: 0;
     padding: 18px 20px;
     flex-wrap: wrap;
     gap: 15px;
