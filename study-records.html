@@ -21,6 +21,25 @@
     <h1>공부 기록</h1>
     <p>완료된 공부 세션을 주간·월간 그래프로 살펴보세요.</p>
   </section>
+  <section class="panel" id="goalPanel">
+    <div class="controls">
+      <h2>이번 주 목표</h2>
+      <button id="goalEdit" class="text-button" type="button" hidden>목표 바꾸기</button>
+    </div>
+    <p class="hint" id="goalText" role="status">불러오는 중...</p>
+    <div id="goalBars"></div>
+    <form id="goalForm" class="goal-form" hidden>
+      <label>일주일 공부 시간
+        <span><input id="goalHours" type="number" inputmode="numeric" min="1" max="100" step="1" required> 시간</span></label>
+      <label>공부하는 날
+        <select id="goalDays"><option value="0">정하지 않음</option><option value="1">1일</option><option value="2">2일</option><option value="3">3일</option><option value="4">4일</option><option value="5">5일</option><option value="6">6일</option><option value="7">매일</option></select></label>
+      <div class="goal-actions">
+        <button class="save" type="submit">목표 저장</button>
+        <button id="goalClear" class="text-button" type="button" hidden>목표 없애기</button>
+      </div>
+      <p class="hint">월요일부터 일요일까지 계산하고, 바꾸지 않으면 다음 주에도 이어져요. 하루 10분 이상 공부하면 공부한 날로 세요.</p>
+    </form>
+  </section>
   <section class="panel">
     <div class="controls">
       <div class="tabs" aria-label="조회 기간">
@@ -51,7 +70,17 @@
     <h2>기간별 과목 통계</h2>
     <div id="subjects">불러오는 중...</div>
   </section>
+  <section class="panel" id="growthPanel">
+    <h2>나의 성장 기록</h2>
+    <p class="hint" id="growthText" role="status">불러오는 중...</p>
+    <div id="growthBody" hidden>
+      <div class="records" id="records"></div>
+      <h3>최근 8주 공부 시간</h3>
+      <div class="weeks" id="weeks"></div>
+    </div>
+  </section>
 </main>
 <script src="study-records.js"></script>
+<script src="study-growth.js"></script>
 </body>
 </html>

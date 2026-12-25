@@ -240,7 +240,20 @@
       gap: 10px;
     }
 
+    .achievement-icon {
+      width: 40px;
+      height: 40px;
+      flex: none;
+      padding: 4px;
+      border-radius: 11px;
+      background: #06183c;
+    }
+
+    .achievement-icon svg { display: block; width: 100%; height: 100%; }
+    .achievement-item:not(.unlocked) .achievement-icon { opacity: .38; }
+
     .achievement-name {
+      flex: 1;
       font-weight: bold;
       overflow-wrap: anywhere;
     }
@@ -280,6 +293,7 @@
     }
   </style>
 <script src="navigation.js"></script>
+<script src="achievement-icons.js"></script>
 <link rel="stylesheet" href="tool-header.css">
 <link rel="stylesheet" href="tiers.css">
 <script src="tiers.js"></script>
@@ -1080,18 +1094,24 @@ async function loadAchievements() {
   const categoryNames = {
     attendance: "출석 업적",
     subject: "과목별 업적",
-    fun: "특별 업적"
+    fun: "특별 업적",
+    growth: "목표·성장 업적",
+    activity: "학습 활동 업적"
   };
 
   const categoryOrder = [
     "attendance",
     "subject",
-    "fun"
+    "fun",
+    "growth",
+    "activity"
   ];
 
   definitions.sort((a, b) => {
     return categoryOrder.indexOf(a.category) -
-      categoryOrder.indexOf(b.category);
+      categoryOrder.indexOf(b.category) ||
+      String(a.condition_type).localeCompare(String(b.condition_type)) ||
+      a.threshold_value - b.threshold_value;
   });
 
   let previousCategory = "";
@@ -1147,6 +1167,10 @@ async function loadAchievements() {
       const top = document.createElement("div");
       top.className = "achievement-top";
 
+      const icon = document.createElement("span");
+      icon.className = "achievement-icon";
+      icon.innerHTML = GStudyAchievementIcons.svg(definition);
+
       const title = document.createElement("span");
       title.className = "achievement-name";
       title.textContent = name;
@@ -1157,7 +1181,7 @@ async function loadAchievements() {
       reward.textContent =
         "+" + Number(definition.xp_reward || 0) + " XP";
 
-      top.append(title, reward);
+      top.append(icon, title, reward);
 
       const detail = document.createElement("div");
       detail.className = "achievement-detail";
@@ -1173,7 +1197,7 @@ async function loadAchievements() {
         const date = new Date(achievement.unlocked_at);
 
         status.textContent =
-          "✓ 달성 완료 · " +
+          "달성 완료 · " +
           date.toLocaleDateString("ko-KR");
 
       } else {

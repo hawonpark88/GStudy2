@@ -75,46 +75,32 @@ async function loadRanking() {
     const { data: auth, error: authError } = await db.auth.getSession();
     if (authError) throw authError;
     if (!auth.session) { GStudyNavigation.requireLogin(); return; }
-    const totals = new Map();
-    for (let offset = 0; ; offset += 1000) {
-      const { data, error } = await db.from("xp_ledger")
-        .select("user_id, amount").order("user_id").order("amount")
-        .range(offset, offset + 999);
-      if (error) throw error;
-      for (const row of data || []) {
-        totals.set(row.user_id, (totals.get(row.user_id) || 0) + Number(row.amount || 0));
-      }
-      if (!data || data.length < 1000) break;
-    }
-    const top = [...totals].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]));
-    if (!top.length) { status.textContent = "조회 가능한 XP 기록이 없습니다."; return; }
-    const { data: profiles, error } = await db.from("profiles")
-      .select("id, nickname").in("id", top.map(([id]) => id));
+    // XP 상세 내역은 본인만 볼 수 있어서, 전체 순위는 서버 함수가 닉네임과 총 XP만 돌려줍니다.
+    const { data: members, error } = await db.rpc("xp_ranking");
     if (error) throw error;
-    const names = new Map((profiles || []).map(p => [p.id, p.nickname]));
-    top.forEach(([id, xp], index) => {
+    members.forEach(({ id, nickname, xp, rank: place, is_me: isMe }) => {
       const row = document.createElement("div");
       row.className = "row";
       const rank = document.createElement("span");
       rank.className = "rank";
-      rank.textContent = (index + 1) + "위";
-      const name = document.createElement(names.has(id) ? "a" : "span");
+      rank.textContent = place + "위";
+      const name = document.createElement("a");
       const identity = document.createElement("div");
-      name.textContent = names.get(id) || "GStudy 학생";
+      name.textContent = (nickname || "GStudy 학생") + (isMe ? " (나)" : "");
       const tier = tierFor(xp);
       const badge = document.createElement("span");
       badge.className = "tier-badge";
       applyTier(badge, tier);
       badge.textContent = tier.name + " · " + tier.ko;
       identity.append(name, document.createElement("br"), badge);
-      if (names.has(id)) name.href = "mypage.html?id=" + encodeURIComponent(id);
+      name.href = "mypage.html?id=" + encodeURIComponent(id);
       const score = document.createElement("span");
       score.className = "xp";
       score.textContent = xp.toLocaleString("ko-KR") + " XP";
       row.append(rank, medal(tier), identity, score);
       list.append(row);
     });
-    status.textContent = "현재 계정에서 조회 가능한 XP 기록 기준입니다.";
+    status.textContent = "전체 회원 " + members.length.toLocaleString("ko-KR") + "명의 누적 XP 순위입니다.";
   } catch (error) {
     console.error(error);
     status.textContent = "랭킹을 불러오지 못했습니다.";

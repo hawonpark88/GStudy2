@@ -189,10 +189,11 @@ async function initialize() {
     if (error) throw error;
     if (!data.session) { GStudyNavigation.requireLogin(); return; }
     user = data.session.user;
+    loadGrowth();
     await load();
   } catch (error) {
     console.error(error);
     $("status").textContent = "로그인 상태를 확인하지 못했습니다.";
   }
 }
-initialize();
+window.addEventListener("DOMContentLoaded", initialize);

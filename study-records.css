@@ -36,5 +36,28 @@ h2{font-size:22px;letter-spacing:-.04em;margin:0 0 7px}
 .detail{background:#f1f6ff;padding:15px;border-radius:12px;margin-top:16px;font-size:14px;line-height:1.7}
 .subject-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #e4eaf3}
 .subject-row:last-child{border:0}
+h3{font-size:16px;margin:24px 0 10px}
+.text-button{background:transparent;color:#286eae;font-size:14px;font-weight:700;padding:8px 4px}
+.goal-row{margin-top:14px}
+.goal-head{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:7px}
+.goal-track{height:10px;border-radius:10px;background:#e9eff7;overflow:hidden}
+.goal-track i{display:block;height:100%;border-radius:10px;background:#3b8fdc}
+.goal-form{display:flex;flex-wrap:wrap;align-items:end;gap:14px 20px;margin-top:18px}
+.goal-form label{display:grid;gap:7px;font-size:13px;font-weight:700;color:#60718a}
+.goal-form input,.goal-form select{font:inherit;font-size:16px;color:#15233b;border:1px solid #cfdae8;border-radius:10px;padding:10px 12px;background:white}
+.goal-form input{width:88px}
+.goal-form .hint{width:100%;margin:0}
+.goal-actions{display:flex;align-items:center;gap:12px}
+.save{background:#15233b;color:white;font-weight:700;border-radius:10px;padding:12px 18px}
+.records{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.records div{background:#f0f6ff;border-radius:13px;padding:15px}
+.records span,.records strong{display:block;overflow-wrap:anywhere}
+.records span{font-size:12px;color:#60718a;line-height:1.5}
+.records strong{font-size:18px;color:#245d99;margin:6px 0}
+.week-row{display:grid;grid-template-columns:58px minmax(0,1fr) 92px 58px;align-items:center;gap:10px;font-size:13px;padding:6px 0}
+.week-row strong{text-align:right}
+.week-row em{font-style:normal;font-size:12px;font-weight:700;color:#21834b}
 [hidden]{display:none!important}
+@media(max-width:800px){.records{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.week-row{grid-template-columns:48px minmax(0,1fr) 84px 50px;gap:7px;font-size:12px}}
 @media(max-width:600px){.panel,.intro{padding:17px}.summary div{padding:10px}.summary{gap:5px}.bars.monthly{gap:1px}.monthly .bar-label{font-size:8px}.axis{min-width:32px}.plot{gap:3px}}

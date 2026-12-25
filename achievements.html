@@ -100,10 +100,11 @@ nav button{
   align-items:center;gap:10px;
 }
 .achievement-icon{
-  width:48px;height:48px;border-radius:14px;
-  background:#edf3fb;display:flex;align-items:center;
-  justify-content:center;font-size:25px;
+  width:54px;height:54px;border-radius:14px;padding:6px;
+  background:#06183c;flex:none;
 }
+.achievement-icon svg{display:block;width:100%;height:100%}
+.achievement:not(.earned) .achievement-icon{opacity:.38}
 .status{
   font-size:11px;padding:6px 9px;border-radius:20px;
   background:#edf0f5;color:#7c8798;font-weight:bold;
@@ -152,6 +153,7 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
 }
 </style>
 <script src="navigation.js"></script>
+<script src="achievement-icons.js"></script>
 <link rel="stylesheet" href="tool-header.css">
 </head>
 
@@ -172,7 +174,7 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
 
   <section class="hero">
     <small>GStudy ACHIEVEMENTS</small>
-    <h1>🏆 나의 업적</h1>
+    <h1>나의 업적</h1>
     <p>꾸준한 노력은 기록이 되고,<br>작은 목표의 달성은 새로운 성장이 됩니다.</p>
   </section>
 
@@ -229,6 +231,8 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
       <button class="filter" data-category="attendance">출석</button>
       <button class="filter" data-category="fun">특별</button>
       <button class="filter" data-category="subject">과목별</button>
+      <button class="filter" data-category="growth">목표·성장</button>
+      <button class="filter" data-category="activity">학습 활동</button>
     </div>
 
     <div id="achievementGrid" class="achievement-grid"></div>
@@ -262,11 +266,7 @@ let unlockedAchievements = [];
 let currentCategory = "all";
 let loadingRequest = 0;
 
-const categoryIcons = {
-  attendance: "📅",
-  fun: "✨",
-  subject: "📚"
-};
+const categoryOrder = ["attendance", "fun", "subject", "growth", "activity"];
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -342,6 +342,11 @@ async function loadAchievements() {
   showLoading();
 
   try {
+    // 목표·활동 업적 중 새로 채운 것이 있으면 먼저 받아 옵니다. 실패해도 목록은 보여 줍니다.
+    const refreshed = await supabaseClient.rpc("refresh_achievements");
+    if (refreshed.error) console.warn("새 업적 확인 실패:", refreshed.error.message);
+    if (requestId !== loadingRequest) return;
+
     const [definitionsResult, unlockedResult, xpResult] =
       await Promise.all([
         supabaseClient
@@ -366,7 +371,11 @@ async function loadAchievements() {
     if (unlockedResult.error) throw unlockedResult.error;
     if (xpResult.error) throw xpResult.error;
 
-    definitions = definitionsResult.data || [];
+    definitions = (definitionsResult.data || []).sort((a, b) =>
+      categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category) ||
+      String(a.condition_type).localeCompare(String(b.condition_type)) ||
+      a.threshold_value - b.threshold_value
+    );
     unlockedAchievements = unlockedResult.data || [];
 
     const totalXp = (xpResult.data || []).reduce(
@@ -374,7 +383,9 @@ async function loadAchievements() {
       0
     );
 
-    const earnedCount = unlockedAchievements.length;
+    // 같은 업적을 여러 과목에서 받아도 달성률에서는 한 번만 셉니다.
+    const earnedCodes = new Set(unlockedAchievements.map(item => item.achievement_code));
+    const earnedCount = definitions.filter(item => earnedCodes.has(item.code)).length;
     const totalCount = definitions.length;
 
     $("earnedCount").textContent = earnedCount;
@@ -433,24 +444,21 @@ function difficultyName(value) {
 
 function renderAchievementCard(definition, subject = null) {
   const earned = isEarned(definition, subject);
-  const category = definition.category || "fun";
-  const icon = categoryIcons[category] || "🏅";
+  const icon = GStudyAchievementIcons.svg(definition);
 
-  const title = definition.name_template || "이름 없는 업적";
+  const title = (definition.name_template || "이름 없는 업적")
+    .replaceAll("{subject}", subject || "과목");
   const description = definition.description || "업적에 도전해 보세요.";
-  const subjectLabel = subject
-    ? " · " + escapeHTML(subject)
-    : "";
 
   return `
     <article class="achievement ${earned ? "earned" : ""}">
       <div class="achievement-top">
         <div class="achievement-icon">${icon}</div>
         <span class="status">
-          ${earned ? "✓ 획득 완료" : "미획득"}
+          ${earned ? "획득 완료" : "미획득"}
         </span>
       </div>
-      <h3>${escapeHTML(title)}${subjectLabel}</h3>
+      <h3>${escapeHTML(title)}</h3>
       <p>${escapeHTML(description)}</p>
       <div class="reward">
         ${Number(definition.xp_reward || 0).toLocaleString("ko-KR")} XP
