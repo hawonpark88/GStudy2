@@ -1,4 +1,4 @@
-const { db, el, rpc, check, notice, button, empty, routes, start, scanBox } = GS;
+const { db, el, rpc, check, notice, button, empty, guide, routes, start, scanBox } = GS;
 const panel = (...children) => el("section", { class: "panel" }, ...children);
 const statusName = { new: "아직 안 봄", known: "외웠음", again: "다시 공부하기" };
 
@@ -13,16 +13,11 @@ async function listView() {
       el("div", { class: "actions" },
         el("a", { class: "btn small", href: "#study=" + deck.id }, "공부하기"),
         el("a", { class: "btn small secondary", href: "word-game.html?deck=" + deck.id }, "게임"),
-        el("a", { class: "btn small secondary", href: "#edit=" + deck.id }, "수정"),
-        button("삭제", async () => {
-          if (!confirm(`'${deck.title}' 묶음과 카드를 모두 삭제할까요? 되돌릴 수 없습니다.`)) return;
-          check(await db.from("flashcard_decks").delete().eq("id", deck.id));
-          notice("삭제했습니다.");
-          refresh();
-        }, "small danger")));
+        el("a", { class: "btn small secondary", href: "#edit=" + deck.id }, "수정")));
   });
-  return panel(el("div", { class: "head" }, el("h2", {}, "내 카드 묶음"), el("a", { class: "btn", href: "#new" }, "새 묶음 만들기")),
-    list.length ? list : empty("아직 카드 묶음이 없어요. 첫 묶음을 만들어 보세요."));
+  return [guide(!list.length, ["카드 만들기", "단어와 뜻을 적어 저장해요."], ["뒤집으며 외우기", "카드를 누르면 뜻이 나와요."], ["문제풀이로 확인", "외운 단어를 퀴즈로 풀어요."]),
+    panel(el("div", { class: "head" }, el("h2", {}, "내 카드 묶음"), el("a", { class: "btn", href: "#new" }, list.length ? "새 묶음 만들기" : "첫 카드 만들기")),
+      list.length ? list : empty("아직 카드가 없어요."))];
 }
 
 async function loadDeck(id) {
@@ -75,7 +70,13 @@ async function editView(id) {
     el("label", { htmlFor: "deckTitle" }, "묶음 이름"), title, scan,
     el("h3", {}, "카드"), rows,
     button("+ 카드 추가", async () => addRow({}, true), "secondary"),
-    el("div", { class: "actions" }, save, el("a", { class: "btn secondary", href: "#" }, "취소")));
+    el("div", { class: "actions" }, save, el("a", { class: "btn secondary", href: "#" }, "취소"),
+      id && button("묶음 삭제", async () => {
+        if (!confirm(`'${deck.title}' 묶음과 카드를 모두 삭제할까요? 되돌릴 수 없습니다.`)) return;
+        check(await db.from("flashcard_decks").delete().eq("id", id));
+        notice("삭제했습니다.");
+        location.hash = "";
+      }, "danger")));
 }
 
 async function studyView(id) {
@@ -99,7 +100,7 @@ async function studyView(id) {
     if (index >= cards.length) {
       box.replaceChildren(...head, el("p", { class: "big" }, "카드를 모두 봤어요!"),
         el("div", { class: "actions" }, button("처음부터 다시", async () => { index = 0; render(); }),
-          el("a", { class: "btn secondary", href: "word-game.html?deck=" + deck.id }, "단어 게임으로 확인"),
+          el("a", { class: "btn secondary", href: "word-game.html?deck=" + deck.id }, "문제풀이로 확인"),
           el("a", { class: "btn secondary", href: "#" }, "목록으로")));
       return;
     }

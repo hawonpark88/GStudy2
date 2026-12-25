@@ -3,28 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>단어 게임 | GStudy</title>
+<title>문제풀이 | GStudy</title>
 <link rel="icon" href="favicon.png">
-<link rel="stylesheet" href="tool-header.css">
-<link rel="stylesheet" href="features.css">
+<link rel="stylesheet" href="tool-header.css?v=15db3b3c">
+<link rel="stylesheet" href="features.css?v=3f3914ca">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navigation.js"></script>
-<script src="gstudy-app.js"></script>
+<script src="navigation.js?v=4e392636"></script>
+<script src="gstudy-app.js?v=0ae553f8"></script>
 </head>
 <body>
 <header class="tool-header">
   <a class="tool-logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
-  <span class="tool-title">Word Battle</span>
+  <span class="tool-title">Quiz</span>
 </header>
-<nav class="tool-nav" aria-label="학습 기능"><a href="flashcards.html">플래시카드</a><a href="word-game.html" aria-current="page">단어 게임</a><a href="cloze.html">빈칸 지문</a><a href="groups.html">공부 그룹</a><a href="board.html">게시판</a><a href="mypage.html">마이페이지</a></nav>
+<nav class="tool-nav" aria-label="학습 기능"><a href="flashcards.html">플래시카드</a><a href="word-game.html" aria-current="page">문제풀이</a><a href="cloze.html">빈칸 지문</a><a href="groups.html">공부 그룹</a><a href="board.html">게시판</a><a href="mypage.html">마이페이지</a></nav>
 <main>
   <section class="intro">
-    <p class="eyebrow">WORD GAME</p>
-    <h1>단어 게임</h1>
-    <p>혼자 게임으로 외우거나, 친구를 초대해 단어 퀴즈로 대결해요.</p>
+    <p class="eyebrow">QUIZ</p>
+    <h1>문제풀이</h1>
+    <p>영어, 수학, 국어, 과학 문제를 골라 풀어요. 내 단어 카드로 친구와 대결도 할 수 있어요.</p>
   </section>
   <div id="app"><p class="state">불러오는 중...</p></div>
 </main>
-<script src="word-game.js"></script>
+<script src="quiz/english.js?v=f9797d7f"></script>
+<script src="quiz/math.js?v=27383280"></script>
+<script src="quiz/korean.js?v=de591db3"></script>
+<script src="quiz/science.js?v=98169fac"></script>
+<script src="quiz-game.js?v=c1daebd1"></script>
+<script src="word-game.js?v=9fd87c67"></script>
 </body>
 </html>

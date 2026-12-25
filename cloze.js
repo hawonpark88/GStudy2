@@ -1,4 +1,4 @@
-const { db, el, check, notice, button, empty, routes, start, scanBox, $ } = GS;
+const { db, el, check, notice, button, empty, guide, routes, start, scanBox, $ } = GS;
 const panel = (...children) => el("section", { class: "panel" }, ...children);
 
 /* 띄어쓰기로 나누고, 단어 앞뒤 문장부호는 빈칸 밖에 남깁니다. "English." → "____." */
@@ -25,18 +25,13 @@ function remap(blanks, before, after) {
 
 async function listView() {
   const rows = check(await db.from("cloze_passages").select("id, title, blanks").order("updated_at", { ascending: false }));
-  return panel(el("div", { class: "head" }, el("h2", {}, "내 지문"), el("a", { class: "btn", href: "#new" }, "새 지문 만들기")),
+  return [guide(!rows.length, ["지문 넣기", "교과서 본문을 붙여넣어요."], ["단어 누르기", "누른 단어가 빈칸이 돼요."], ["문제 풀기", "빈칸을 채우고 채점해요."]),
+    panel(el("div", { class: "head" }, el("h2", {}, "내 지문"), el("a", { class: "btn", href: "#new" }, rows.length ? "새 지문 만들기" : "첫 지문 만들기")),
     rows.length ? rows.map(row => el("div", { class: "item" },
       el("div", {}, el("strong", {}, row.title), el("p", { class: "meta" }, `빈칸 ${row.blanks.length}개`)),
       el("div", { class: "actions" },
         row.blanks.length > 0 && el("a", { class: "btn small", href: "#solve=" + row.id }, "문제 풀기"),
-        el("a", { class: "btn small secondary", href: "#edit=" + row.id }, "수정"),
-        button("삭제", async () => {
-          if (!confirm(`'${row.title}' 지문을 삭제할까요? 되돌릴 수 없습니다.`)) return;
-          check(await db.from("cloze_passages").delete().eq("id", row.id));
-          notice("삭제했습니다.");
-          refresh();
-        }, "small danger")))) : empty("아직 만든 지문이 없어요. 지문을 입력하고 외우고 싶은 단어를 골라 보세요."));
+        el("a", { class: "btn small secondary", href: "#edit=" + row.id }, "수정")))) : empty("아직 지문이 없어요."))];
 }
 
 async function load(id) {
@@ -62,7 +57,13 @@ async function editView(id) {
         blanks = remap(blanks, content, text.value);
         content = text.value;
         blankStep();
-      }), el("a", { class: "btn secondary", href: "#" }, "취소")));
+      }), el("a", { class: "btn secondary", href: "#" }, "취소"),
+        id && button("지문 삭제", async () => {
+          if (!confirm(`'${row.title}' 지문을 삭제할까요? 되돌릴 수 없습니다.`)) return;
+          check(await db.from("cloze_passages").delete().eq("id", id));
+          notice("삭제했습니다.");
+          location.hash = "";
+        }, "danger")));
   }
   function blankStep() {
     const counter = el("span", { class: "meta" });

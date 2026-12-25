@@ -8,6 +8,9 @@ Supabase 대시보드 → SQL Editor에서 아래 파일 내용을 **순서대�
 2. `migrations/20261223000002_profile_photos.sql` : 프로필 사진 크기·형식 제한
 3. `migrations/20261225000001_goals_and_achievements.sql` : 주간 목표, 성장 기록, 추가 업적 39개
 4. `migrations/20261225000002_ranking.sql` : 전체 회원 랭킹
+5. `migrations/20261225000003_group_chat.sql` : 공부 그룹 채팅
+6. `migrations/20261225000004_quiz_reviews.sql` : 과목별 게임의 복습 목록
+7. `migrations/20261225000005_weekly_challenges.sql` : 매주 월요일에 바뀌는 주간 도전
 
 모든 파일은 여러 번 실행해도 되고, 오류가 나면 그 파일의 변경은 전부 취소됩니다.
 

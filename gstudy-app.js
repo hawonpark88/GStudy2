@@ -68,6 +68,10 @@
   const failed = (error, retry) => el("div", { class: "state" },
     el("p", {}, error.message), retry && button("다시 불러오기", retry, "secondary"));
 
+  /* 처음 쓰는 사람에게는 펼쳐서, 이미 쓰고 있으면 접어서 보여 줍니다. */
+  const guide = (first, ...steps) => el("details", { class: "guide", open: first },
+    el("summary", {}, "사용 방법"), el("ol", {}, steps.map(([title, text]) => el("li", {}, el("strong", {}, title), el("span", {}, text)))));
+
   /* #이름=값 주소로 화면을 바꿉니다. 뒤로 가기도 그대로 동작합니다. */
   let version = 0, timers = [];
   function stop() { timers.forEach(clearInterval); timers = []; }
@@ -172,5 +176,5 @@
     return el("div", { class: "scan" }, pick, input, status);
   }
 
-  window.GS = { db, $, el, rpc, check, notice, run, button, loading, empty, failed, routes, every, start, duration, when, copy, scanBox };
+  window.GS = { db, $, el, rpc, check, notice, run, button, loading, empty, failed, guide, routes, every, start, duration, when, copy, scanBox };
 })();

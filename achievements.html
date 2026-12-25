@@ -116,6 +116,9 @@ nav button{
   line-height:1.6;min-height:40px;
 }
 .reward{margin-top:15px;font-weight:bold;color:#d49a25;font-size:14px}
+.weekly h3{margin-top:14px}
+.weekly .weekly-progress{display:flex;justify-content:space-between;gap:10px;margin:14px 0 8px;font-size:13px;color:#7c8798}
+.earned-date{margin-top:8px;font-size:12px;color:#21834b}
 .notice{
   background:white;border:1px solid #e3eaf3;
   border-radius:16px;padding:30px;text-align:center;margin-top:25px;
@@ -152,9 +155,9 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
   .stat-value{font-size:23px}
 }
 </style>
-<script src="navigation.js"></script>
-<script src="achievement-icons.js"></script>
-<link rel="stylesheet" href="tool-header.css">
+<script src="navigation.js?v=4e392636"></script>
+<script src="achievement-icons.js?v=794bbd37"></script>
+<link rel="stylesheet" href="tool-header.css?v=15db3b3c">
 </head>
 
 <body>
@@ -220,6 +223,14 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
     <button class="primary" id="retryBtn">다시 불러오기</button>
   </section>
 
+  <section id="weeklySection" class="section" hidden>
+    <div class="section-head">
+      <h2>주간 도전</h2>
+      <span id="weeklyLeft" style="color:#8793a4;font-size:13px"></span>
+    </div>
+    <div id="weeklyGrid" class="achievement-grid"></div>
+  </section>
+
   <section id="achievementSection" class="section" hidden>
     <div class="section-head">
       <h2>나의 도전 목록</h2>
@@ -227,7 +238,11 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
     </div>
 
     <div class="filters">
-      <button class="filter active" data-category="all">전체</button>
+      <button class="filter" data-category="all">전체</button>
+      <button class="filter active" data-category="next">지금 도전</button>
+      <button class="filter" data-category="earned">내가 깬 업적</button>
+    </div>
+    <div class="filters" id="categoryFilters" hidden>
       <button class="filter" data-category="attendance">출석</button>
       <button class="filter" data-category="fun">특별</button>
       <button class="filter" data-category="subject">과목별</button>
@@ -263,7 +278,7 @@ const $ = id => document.getElementById(id);
 let currentUser = null;
 let definitions = [];
 let unlockedAchievements = [];
-let currentCategory = "all";
+let currentCategory = "next";
 let loadingRequest = 0;
 
 const categoryOrder = ["attendance", "fun", "subject", "growth", "activity"];
@@ -308,6 +323,7 @@ function showLoading() {
   $("loginNotice").hidden = true;
   $("errorNotice").hidden = true;
   $("achievementSection").hidden = true;
+  $("weeklySection").hidden = true;
 }
 
 function showLoginNotice() {
@@ -315,6 +331,7 @@ function showLoginNotice() {
   $("loginNotice").hidden = false;
   $("errorNotice").hidden = true;
   $("achievementSection").hidden = true;
+  $("weeklySection").hidden = true;
 
   $("earnedCount").textContent = "-";
   $("totalCount").textContent = "-";
@@ -328,6 +345,7 @@ function showError(message) {
   $("loginNotice").hidden = true;
   $("errorNotice").hidden = false;
   $("achievementSection").hidden = true;
+  $("weeklySection").hidden = true;
   $("errorText").textContent = message;
 }
 
@@ -345,6 +363,8 @@ async function loadAchievements() {
     // 목표·활동 업적 중 새로 채운 것이 있으면 먼저 받아 옵니다. 실패해도 목록은 보여 줍니다.
     const refreshed = await supabaseClient.rpc("refresh_achievements");
     if (refreshed.error) console.warn("새 업적 확인 실패:", refreshed.error.message);
+    const weekly = await supabaseClient.rpc("my_weekly_challenges");
+    if (weekly.error) console.warn("주간 도전 조회 실패:", weekly.error.message);
     if (requestId !== loadingRequest) return;
 
     const [definitionsResult, unlockedResult, xpResult] =
@@ -407,6 +427,8 @@ async function loadAchievements() {
     $("loginNotice").hidden = true;
     $("errorNotice").hidden = true;
     $("achievementSection").hidden = false;
+    $("weeklySection").hidden = !weekly.data;
+    if (weekly.data) renderWeekly(weekly.data);
 
     renderAchievements();
 
@@ -433,6 +455,48 @@ function isEarned(definition, subject = null) {
   });
 }
 
+// 업적을 받은 때. 여러 번(과목별로) 받았으면 가장 최근 것을 씁니다.
+function unlockTime(definition, subject = null) {
+  const times = unlockedAchievements
+    .filter(item => item.achievement_code === definition.code &&
+      (!subject || item.subject === subject) && item.unlocked_at)
+    .map(item => new Date(item.unlocked_at));
+  return times.length ? new Date(Math.max(...times)) : null;
+}
+
+// 이번 주 도전 3개. 매주 월요일에 바뀌고, 성공하면 서버가 XP를 줍니다.
+function renderWeekly(weekly) {
+  const measure = (metric, value) => {
+    if (!["total", "best_day", "longest"].includes(metric)) {
+      return value + (metric === "subjects" ? "과목" : "일");
+    }
+    const minutes = Math.floor(value / 60), hours = Math.floor(minutes / 60);
+    return [hours && hours + "시간", (minutes % 60 || !hours) && minutes % 60 + "분"]
+      .filter(Boolean).join(" ");
+  };
+  $("weeklyLeft").textContent = weekly.days_left === 1
+    ? "오늘까지 · 내일 새 도전으로 바뀌어요"
+    : weekly.days_left + "일 남음 · 매주 월요일에 바뀌어요";
+  $("weeklyGrid").innerHTML = weekly.items.map(item => {
+    const value = Math.min(Number(item.value), Number(item.goal));
+    return `
+    <article class="achievement weekly ${item.done ? "earned" : ""}">
+      <div class="achievement-top">
+        <span class="reward" style="margin:0">${Number(item.xp)} XP · ${difficultyName(item.level)}</span>
+        <span class="status">${item.done ? "성공" : "도전 중"}</span>
+      </div>
+      <h3>${escapeHTML(item.title)}</h3>
+      <div class="weekly-progress">
+        <span>${item.done ? "XP를 받았어요" : "진행"}</span>
+        <span>${item.done ? measure(item.metric, item.goal) : measure(item.metric, value)} / ${measure(item.metric, item.goal)}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" style="width:${item.done ? 100 : value / item.goal * 100}%"></div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
 function difficultyName(value) {
   const names = {
     easy: "쉬움",
@@ -449,6 +513,7 @@ function renderAchievementCard(definition, subject = null) {
   const title = (definition.name_template || "이름 없는 업적")
     .replaceAll("{subject}", subject || "과목");
   const description = definition.description || "업적에 도전해 보세요.";
+  const unlockedAt = earned ? unlockTime(definition, subject) : null;
 
   return `
     <article class="achievement ${earned ? "earned" : ""}">
@@ -464,6 +529,7 @@ function renderAchievementCard(definition, subject = null) {
         ${Number(definition.xp_reward || 0).toLocaleString("ko-KR")} XP
         · ${difficultyName(definition.difficulty)}
       </div>
+      ${unlockedAt ? `<div class="earned-date">${unlockedAt.toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric" })}에 달성</div>` : ""}
     </article>
   `;
 }
@@ -474,11 +540,29 @@ function renderAchievements() {
   let html = "";
   let visibleCount = 0;
 
+  // 지금 도전: 같은 조건의 업적 중 아직 받지 않은 바로 다음 단계만 보여 줍니다.
+  const received = new Set(unlockedAchievements.map(item => item.achievement_code));
+  const upcoming = new Set();
+  const conditions = new Set();
   definitions.forEach(definition => {
-    if (
-      currentCategory !== "all" &&
-      definition.category !== currentCategory
-    ) return;
+    if (received.has(definition.code) || conditions.has(definition.condition_type)) return;
+    conditions.add(definition.condition_type);
+    upcoming.add(definition.code);
+  });
+  const matches = {
+    next: definition => upcoming.has(definition.code),
+    earned: definition => received.has(definition.code),
+    all: () => true
+  }[currentCategory] || (definition => definition.category === currentCategory);
+
+  // 지금 도전은 쉬운 것부터, 내가 깬 업적은 최근에 깬 것부터 보여 줍니다.
+  const ordered = currentCategory === "next"
+    ? [...definitions].sort((a, b) => a.xp_reward - b.xp_reward)
+    : currentCategory === "earned"
+      ? [...definitions].sort((a, b) => (unlockTime(b) || 0) - (unlockTime(a) || 0))
+      : definitions;
+  ordered.forEach(definition => {
+    if (!matches(definition)) return;
 
     if (definition.category === "subject") {
       const subjects = [
@@ -511,7 +595,7 @@ function renderAchievements() {
   if (!visibleCount) {
     grid.innerHTML = `
       <div class="empty" style="grid-column:1/-1">
-        표시할 업적이 아직 없어요.
+        ${currentCategory === "earned" ? "아직 깬 업적이 없어요. 타이머로 공부를 한 번 마치면 첫 업적을 받아요." : "표시할 업적이 아직 없어요."}
       </div>
     `;
   } else {
@@ -527,6 +611,7 @@ document.querySelectorAll(".filter").forEach(button => {
 
     button.classList.add("active");
     currentCategory = button.dataset.category;
+    $("categoryFilters").hidden = ["next", "earned"].includes(currentCategory);
     renderAchievements();
   });
 });
