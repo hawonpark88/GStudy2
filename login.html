@@ -5,8 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GStudy | 로그인 및 회원가입</title>
+<link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 <link rel="icon" type="image/png" href="favicon.png">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -153,7 +154,6 @@ header a{
   .auth-box{padding:23px}
 }
 </style>
-<script src="navigation.js?v=4e392636"></script>
 </head>
 
 <body>
@@ -271,6 +271,8 @@ header a{
   </section>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="navigation.js?v=2ecfa8ef"></script>
 <script>
 const SUPABASE_URL =
   "https://qhlrfjngxxqkiaywdyco.supabase.co";
@@ -547,6 +549,7 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
 
   try {
     const { error } = await supabaseClient.auth.signOut();
+    if (!error) GStudyCache.forget();
 
     if (error) throw error;
 

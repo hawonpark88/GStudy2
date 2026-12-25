@@ -21,9 +21,12 @@ async function listView() {
 }
 
 async function loadDeck(id) {
-  const deck = check(await db.from("flashcard_decks").select("id, title").eq("id", id).maybeSingle());
+  const [found, cards] = await Promise.all([
+    db.from("flashcard_decks").select("id, title").eq("id", id).maybeSingle(),
+    db.from("flashcards").select("id, word, meaning, status").eq("deck_id", id).order("position")]);
+  const deck = check(found);
   if (!deck) throw new Error("카드 묶음을 찾을 수 없습니다.");
-  deck.cards = check(await db.from("flashcards").select("id, word, meaning, status").eq("deck_id", id).order("position"));
+  deck.cards = check(cards);
   return deck;
 }
 

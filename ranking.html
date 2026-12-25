@@ -4,10 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>학습 랭킹 | GStudy</title>
+<link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 <link rel="icon" href="favicon.png">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navigation.js?v=4e392636"></script>
-<script src="tiers.js?v=d995c5ae"></script>
 <link rel="stylesheet" href="tiers.css?v=9b356e43">
 <style>
 *{box-sizing:border-box}
@@ -46,6 +45,9 @@ h1{margin:12px 0;font-size:32px}.hero p{color:#d0ddef;line-height:1.6;margin:0}
 <section class="panel"><h2>XP 순위</h2><p id="status" role="status">불러오는 중...</p><div id="ranking"></div><button id="retry" hidden>다시 불러오기</button></section>
 <section class="panel"><h2>티어 기준</h2><p>누적 XP가 최소 기준에 도달하면 해당 티어가 됩니다.</p><div id="tierGuide" class="tier-guide"></div></section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="navigation.js?v=2ecfa8ef"></script>
+<script src="tiers.js?v=d995c5ae"></script>
 <script>
 const db = window.supabase.createClient(
   "https://qhlrfjngxxqkiaywdyco.supabase.co",
@@ -75,37 +77,46 @@ async function loadRanking() {
     const { data: auth, error: authError } = await db.auth.getSession();
     if (authError) throw authError;
     if (!auth.session) { GStudyNavigation.requireLogin(); return; }
-    // XP 상세 내역은 본인만 볼 수 있어서, 전체 순위는 서버 함수가 닉네임과 총 XP만 돌려줍니다.
-    const { data: members, error } = await db.rpc("xp_ranking");
-    if (error) throw error;
-    members.forEach(({ id, nickname, xp, rank: place, is_me: isMe }) => {
-      const row = document.createElement("div");
-      row.className = "row";
-      const rank = document.createElement("span");
-      rank.className = "rank";
-      rank.textContent = place + "위";
-      const name = document.createElement("a");
-      const identity = document.createElement("div");
-      name.textContent = (nickname || "GStudy 학생") + (isMe ? " (나)" : "");
-      const tier = tierFor(xp);
-      const badge = document.createElement("span");
-      badge.className = "tier-badge";
-      applyTier(badge, tier);
-      badge.textContent = tier.name + " · " + tier.ko;
-      identity.append(name, document.createElement("br"), badge);
-      name.href = "mypage.html?id=" + encodeURIComponent(id);
-      const score = document.createElement("span");
-      score.className = "xp";
-      score.textContent = xp.toLocaleString("ko-KR") + " XP";
-      row.append(rank, medal(tier), identity, score);
-      list.append(row);
-    });
-    status.textContent = "전체 회원 " + members.length.toLocaleString("ko-KR") + "명의 누적 XP 순위입니다.";
+    await GStudyCache.load("ranking", auth.session.user.id, fetchRanking, renderRanking);
   } catch (error) {
     console.error(error);
+    list.replaceChildren();
     status.textContent = "랭킹을 불러오지 못했습니다.";
     retry.hidden = false;
   }
+}
+async function fetchRanking() {
+  // XP 상세 내역은 본인만 볼 수 있어서, 전체 순위는 서버 함수가 닉네임과 총 XP만 돌려줍니다.
+  const { data: members, error } = await db.rpc("xp_ranking");
+  if (error) throw error;
+  return members;
+}
+function renderRanking(members) {
+  const list = document.getElementById("ranking");
+  list.replaceChildren();
+  members.forEach(({ id, nickname, xp, rank: place, is_me: isMe }) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    const rank = document.createElement("span");
+    rank.className = "rank";
+    rank.textContent = place + "위";
+    const name = document.createElement("a");
+    const identity = document.createElement("div");
+    name.textContent = (nickname || "GStudy 학생") + (isMe ? " (나)" : "");
+    const tier = tierFor(xp);
+    const badge = document.createElement("span");
+    badge.className = "tier-badge";
+    applyTier(badge, tier);
+    badge.textContent = tier.name + " · " + tier.ko;
+    identity.append(name, document.createElement("br"), badge);
+    name.href = "mypage.html?id=" + encodeURIComponent(id);
+    const score = document.createElement("span");
+    score.className = "xp";
+    score.textContent = xp.toLocaleString("ko-KR") + " XP";
+    row.append(rank, medal(tier), identity, score);
+    list.append(row);
+  });
+  document.getElementById("status").textContent = "전체 회원 " + members.length.toLocaleString("ko-KR") + "명의 누적 XP 순위입니다.";
 }
 document.getElementById("retry").addEventListener("click", loadRanking);
 loadRanking();

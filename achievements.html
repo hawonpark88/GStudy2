@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GStudy | 나의 업적</title>
+<link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 
 <!-- GStudy 파비콘 -->
 <link rel="icon" type="image/png" href="/favicon.png">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -155,8 +156,6 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
   .stat-value{font-size:23px}
 }
 </style>
-<script src="navigation.js?v=4e392636"></script>
-<script src="achievement-icons.js?v=794bbd37"></script>
 <link rel="stylesheet" href="tool-header.css?v=15db3b3c">
 </head>
 
@@ -263,6 +262,9 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
   © 2026 GStudy
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="navigation.js?v=2ecfa8ef"></script>
+<script src="achievement-icons.js?v=794bbd37"></script>
 <script>
 const SUPABASE_URL = "https://qhlrfjngxxqkiaywdyco.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY =
@@ -307,7 +309,8 @@ function renderAuth(session) {
   if (session) {
     // onAuthStateChange 안에서 바로 조회하면 멈출 수 있어 한 박자 뒤에 조회합니다.
     setTimeout(async () => {
-      accountLink.textContent = await fetchNickname(session.user) + "님";
+      await GStudyCache.load("nickname", session.user.id, () => fetchNickname(session.user),
+        name => { accountLink.textContent = name + "님"; });
     }, 0);
     accountLink.href = "mypage.html";
     logoutBtn.hidden = false;
@@ -357,81 +360,13 @@ async function loadAchievements() {
     return;
   }
 
-  showLoading();
+  const userId = currentUser.id;
+  if (!GStudyCache.get("achievements", userId)) showLoading();
 
   try {
-    // 목표·활동 업적 중 새로 채운 것이 있으면 먼저 받아 옵니다. 실패해도 목록은 보여 줍니다.
-    const refreshed = await supabaseClient.rpc("refresh_achievements");
-    if (refreshed.error) console.warn("새 업적 확인 실패:", refreshed.error.message);
-    const weekly = await supabaseClient.rpc("my_weekly_challenges");
-    if (weekly.error) console.warn("주간 도전 조회 실패:", weekly.error.message);
-    if (requestId !== loadingRequest) return;
-
-    const [definitionsResult, unlockedResult, xpResult] =
-      await Promise.all([
-        supabaseClient
-          .from("achievement_definitions")
-          .select("code, category, name_template, description, difficulty, xp_reward, condition_type, threshold_value, is_active")
-          .eq("is_active", true),
-
-        supabaseClient
-          .from("user_achievements")
-          .select("achievement_code, subject, unlocked_at")
-          .eq("user_id", currentUser.id),
-
-        supabaseClient
-          .from("xp_ledger")
-          .select("amount")
-          .eq("user_id", currentUser.id)
-      ]);
-
-    if (requestId !== loadingRequest) return;
-
-    if (definitionsResult.error) throw definitionsResult.error;
-    if (unlockedResult.error) throw unlockedResult.error;
-    if (xpResult.error) throw xpResult.error;
-
-    definitions = (definitionsResult.data || []).sort((a, b) =>
-      categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category) ||
-      String(a.condition_type).localeCompare(String(b.condition_type)) ||
-      a.threshold_value - b.threshold_value
-    );
-    unlockedAchievements = unlockedResult.data || [];
-
-    const totalXp = (xpResult.data || []).reduce(
-      (sum, item) => sum + Number(item.amount || 0),
-      0
-    );
-
-    // 같은 업적을 여러 과목에서 받아도 달성률에서는 한 번만 셉니다.
-    const earnedCodes = new Set(unlockedAchievements.map(item => item.achievement_code));
-    const earnedCount = definitions.filter(item => earnedCodes.has(item.code)).length;
-    const totalCount = definitions.length;
-
-    $("earnedCount").textContent = earnedCount;
-    $("totalCount").textContent = totalCount;
-    $("totalXp").textContent =
-      totalXp.toLocaleString("ko-KR") + " XP";
-
-    const progress = totalCount
-      ? Math.min(100, earnedCount / totalCount * 100)
-      : 0;
-
-    $("progressText").textContent =
-      earnedCount + " / " + totalCount +
-      " (" + Math.round(progress) + "%)";
-
-    $("progressBar").style.width = progress + "%";
-
-    $("loading").hidden = true;
-    $("loginNotice").hidden = true;
-    $("errorNotice").hidden = true;
-    $("achievementSection").hidden = false;
-    $("weeklySection").hidden = !weekly.data;
-    if (weekly.data) renderWeekly(weekly.data);
-
-    renderAchievements();
-
+    await GStudyCache.load("achievements", userId, () => fetchAchievements(userId), data => {
+      if (requestId === loadingRequest) showAchievements(data);
+    });
   } catch (error) {
     if (requestId !== loadingRequest) return;
 
@@ -441,6 +376,100 @@ async function loadAchievements() {
       (error.message || "")
     );
   }
+}
+
+const seoulDay = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" });
+
+async function fetchAchievements(userId) {
+  const readLists = () => Promise.all([
+    supabaseClient
+      .from("user_achievements")
+      .select("achievement_code, subject, unlocked_at")
+      .eq("user_id", userId),
+
+    supabaseClient
+      .from("xp_ledger")
+      .select("amount, idempotency_key")
+      .eq("user_id", userId)
+  ]);
+
+  // 목표·활동 업적과 주간 도전을 확인하면서 목록도 함께 불러옵니다. 확인에 실패해도 목록은 보여 줍니다.
+  const [refreshed, weekly, definitionsResult, lists] = await Promise.all([
+    supabaseClient.rpc("refresh_achievements"),
+    supabaseClient.rpc("my_weekly_challenges"),
+
+    supabaseClient
+      .from("achievement_definitions")
+      .select("code, category, name_template, description, difficulty, xp_reward, condition_type, threshold_value, is_active")
+      .eq("is_active", true),
+
+    readLists()
+  ]);
+
+  if (refreshed.error) console.warn("새 업적 확인 실패:", refreshed.error.message);
+  if (weekly.error) console.warn("주간 도전 조회 실패:", weekly.error.message);
+
+  let [unlockedResult, xpResult] = lists;
+
+  // 방금 새로 받은 업적이나 주간 도전 XP가 있으면 목록을 다시 읽습니다.
+  const keys = new Set((xpResult.data || []).map(item => item.idempotency_key));
+  const newWeekly = weekly.data?.items.some(item =>
+    item.done && !keys.has("weekly:" + weekly.data.week_start + ":" + item.level));
+
+  if (refreshed.data?.length || newWeekly) [unlockedResult, xpResult] = await readLists();
+
+  if (definitionsResult.error) throw definitionsResult.error;
+  if (unlockedResult.error) throw unlockedResult.error;
+  if (xpResult.error) throw xpResult.error;
+
+  return {
+    definitions: definitionsResult.data || [],
+    unlocked: unlockedResult.data || [],
+    totalXp: (xpResult.data || []).reduce((sum, item) => sum + Number(item.amount || 0), 0),
+    weekly: weekly.data || null,
+    day: seoulDay()
+  };
+}
+
+function showAchievements(data) {
+  definitions = [...data.definitions].sort((a, b) =>
+    categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category) ||
+    String(a.condition_type).localeCompare(String(b.condition_type)) ||
+    a.threshold_value - b.threshold_value
+  );
+  unlockedAchievements = data.unlocked;
+
+  // 같은 업적을 여러 과목에서 받아도 달성률에서는 한 번만 셉니다.
+  const earnedCodes = new Set(unlockedAchievements.map(item => item.achievement_code));
+  const earnedCount = definitions.filter(item => earnedCodes.has(item.code)).length;
+  const totalCount = definitions.length;
+
+  $("earnedCount").textContent = earnedCount;
+  $("totalCount").textContent = totalCount;
+  $("totalXp").textContent =
+    data.totalXp.toLocaleString("ko-KR") + " XP";
+
+  const progress = totalCount
+    ? Math.min(100, earnedCount / totalCount * 100)
+    : 0;
+
+  $("progressText").textContent =
+    earnedCount + " / " + totalCount +
+    " (" + Math.round(progress) + "%)";
+
+  $("progressBar").style.width = progress + "%";
+
+  $("loading").hidden = true;
+  $("loginNotice").hidden = true;
+  $("errorNotice").hidden = true;
+  $("achievementSection").hidden = false;
+
+  // 주간 도전은 날짜에 따라 바뀌므로 오늘 불러온 것만 보여 줍니다.
+  const weekly = data.day === seoulDay() ? data.weekly : null;
+  $("weeklySection").hidden = !weekly;
+  if (weekly) renderWeekly(weekly);
+
+  renderAchievements();
 }
 
 function isEarned(definition, subject = null) {
@@ -622,6 +651,7 @@ $("logoutBtn").addEventListener("click", async () => {
   $("logoutBtn").disabled = true;
 
   const { error } = await supabaseClient.auth.signOut();
+  if (!error) GStudyCache.forget();
 
   $("logoutBtn").disabled = false;
 
@@ -631,10 +661,15 @@ $("logoutBtn").addEventListener("click", async () => {
 });
 
 supabaseClient.auth.onAuthStateChange((_event, session) => {
+  const same = session?.user.id === currentUser?.id;
   currentUser = session?.user || null;
+  // 화면을 열 때는 아래 initialize()가 불러오므로 같은 회원이면 다시 불러오지 않습니다.
+  if (session && (same || !ready)) return;
   renderAuth(session);
   loadAchievements();
 });
+
+let ready = false;
 
 async function initialize() {
   const { data, error } = await supabaseClient.auth.getSession();
@@ -650,6 +685,7 @@ async function initialize() {
   }
 
   currentUser = data.session.user;
+  ready = true;
   renderAuth(data.session);
   await loadAchievements();
 }

@@ -160,18 +160,28 @@ async function load() {
   try {
     const from = new Date(start * DAY - SEOUL).toISOString();
     const to = new Date(end * DAY - SEOUL).toISOString();
-    for (let page = 0; ; page += 1000) {
-      const { data, error } = await db.from("study_sessions")
-        .select("id, subject, started_at, ended_at")
-        .eq("user_id", user.id).not("ended_at", "is", null)
-        .lt("started_at", to).gt("ended_at", from)
-        .order("started_at").order("id").range(page, page + 999);
+    const show = rows => {
       if (token !== request) return;
-      if (error) throw error;
-      for (const record of data || []) addRecord(record, start, end);
-      if (!data || data.length < 1000) break;
-    }
-    render(start, end);
+      daily = new Map();
+      for (const record of rows) addRecord(record, start, end);
+      render(start, end);
+    };
+    const fetchRows = async () => {
+      const rows = [];
+      for (let page = 0; ; page += 1000) {
+        const { data, error } = await db.from("study_sessions")
+          .select("id, subject, started_at, ended_at")
+          .eq("user_id", user.id).not("ended_at", "is", null)
+          .lt("started_at", to).gt("ended_at", from)
+          .order("started_at").order("id").range(page, page + 999);
+        if (error) throw error;
+        rows.push(...data || []);
+        if (!data || data.length < 1000) return rows;
+      }
+    };
+    // 이번 주와 이번 달은 지난번 내용을 먼저 보여 줍니다.
+    if (offset === 0) await GStudyCache.load("records-" + mode, user.id, fetchRows, show);
+    else show(await fetchRows());
   } catch (error) {
     if (token !== request) return;
     console.error(error);

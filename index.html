@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="중·고등학생을 위한 학습 관리 사이트. 공부 타이머로 시간을 기록하고 주간 목표와 출석, 업적으로 공부 습관을 만들어요. 플래시카드, 문제풀이, 빈칸 지문, 공부 그룹도 함께 쓸 수 있어요.">
 <title>GStudy | 공부가 실력이 되는 순간</title>
+<link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 <link rel="canonical" href="https://gstudy.co.kr/">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,8 +17,6 @@
 <meta property="og:url" content="https://gstudy.co.kr/">
 <meta property="og:image" content="https://gstudy.co.kr/favicon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"GStudy","url":"https://gstudy.co.kr/"}</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="tiers.js?v=d995c5ae"></script>
 <link rel="stylesheet" href="tiers.css?v=9b356e43">
 <style>
 :root{--navy:#15233b;--deep:#101c30;--blue:#60b7ff;--ink:#182840;--muted:#60718a;--line:#dfe7f1;--paper:#f4f7fb}
@@ -46,7 +46,8 @@ h1 span{color:var(--blue)}
 .hero-copy{font-size:clamp(15px,1.5vw,18px);color:#d0ddef;line-height:1.8;margin:0;word-break:keep-all}
 .hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
 .hero-tags span{font-size:12px;font-weight:700;color:#d7e7fa;border:1px solid #ffffff26;background:#ffffff0b;padding:7px 12px;border-radius:30px}
-.preview{position:relative;border:1px solid #ffffff30;border-radius:22px;background:linear-gradient(145deg,#ffffff19,#ffffff08);padding:20px;box-shadow:0 24px 60px #08162b35;transform:rotate(1deg)}
+.preview{position:relative;border:1px solid #ffffff30;border-radius:22px;background:linear-gradient(145deg,#ffffff19,#ffffff08);padding:20px;box-shadow:0 24px 60px #08162b35;transition:border-color .18s,box-shadow .18s}
+.preview:hover{border-color:#ffffff66;box-shadow:0 28px 66px #08162b66}
 .preview-head{display:flex;align-items:center;justify-content:space-between;color:#c7dcf3;font-size:11px;letter-spacing:1.6px;font-weight:800}
 .preview-panel{margin-top:16px;background:#14263e;border:1px solid #ffffff13;border-radius:15px;padding:18px}
 .preview-label{font-size:12px;color:#a8bdd6}
@@ -82,7 +83,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:23px 0}
 footer .logo{font-size:20px;color:var(--navy)}
 @media(max-width:1050px){nav{gap:13px}.hero-inner{gap:24px}.tool-groups{grid-template-columns:1fr;gap:26px}.tool-group:last-child .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:680px){.first{padding:18px;margin-bottom:28px}.first ol{grid-template-columns:1fr;gap:8px}.shell{width:calc(100% - 36px)}.header-inner{padding:15px 0;min-height:0;flex-wrap:wrap;gap:12px}.logo{font-size:25px}nav{flex-wrap:wrap;gap:12px;font-size:13px}.hero-inner{grid-template-columns:1fr;padding:38px 0 42px;gap:26px}.preview{max-width:420px;transform:none}.section-heading{align-items:start;flex-direction:column;gap:6px}.grid{gap:16px 6px}.card{font-size:12px}.card img{max-width:58px}main{padding:28px 0 35px}.footer-inner{flex-wrap:wrap}}
+@media(max-width:680px){.first{padding:18px;margin-bottom:28px}.first ol{grid-template-columns:1fr;gap:8px}.shell{width:calc(100% - 36px)}.header-inner{padding:15px 0;min-height:0;flex-wrap:wrap;gap:12px}.logo{font-size:25px}nav{flex-wrap:wrap;gap:12px;font-size:13px}.hero-inner{grid-template-columns:1fr;padding:38px 0 42px;gap:26px}.preview{max-width:420px}.section-heading{align-items:start;flex-direction:column;gap:6px}.grid{gap:16px 6px}.card{font-size:12px}.card img{max-width:58px}main{padding:28px 0 35px}.footer-inner{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
  .account{display:inline-flex;align-items:center;gap:9px}
 .account .tier-frame{padding:2px}
@@ -113,7 +114,7 @@ footer .logo{font-size:20px;color:var(--navy)}
       <p class="hero-copy">공부 시간을 기록하고, 매일 출석하며, 업적으로 성장을 확인하세요. 나의 학습을 한곳에서 관리해요.</p>
       <div class="hero-tags"><span>공부 기록</span><span>매일 출석</span><span>XP · 업적</span></div>
     </div>
-    <div class="preview" data-nosnippet aria-label="공부 기록 화면 예시">
+    <a class="preview" href="study-records.html" data-nosnippet aria-label="공부 기록 보러 가기">
       <div class="preview-head"><span>STUDY DASHBOARD</span></div>
       <div class="preview-panel">
         <div class="preview-label">공부 기록 예시</div>
@@ -122,7 +123,7 @@ footer .logo{font-size:20px;color:var(--navy)}
         <div class="chart-days" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
       </div>
       <div class="preview-foot"><span>학습 성장 기록</span><strong>시간 · 출석 · XP</strong></div>
-    </div>
+    </a>
   </div>
 </section>
 <main class="shell">
@@ -130,7 +131,7 @@ footer .logo{font-size:20px;color:var(--navy)}
     <h2 id="firstTitle">처음이라면 이렇게 시작해요</h2>
     <ol>
       <li id="stepJoin"><a href="login.html"><strong>가입하기</strong><span>이메일과 닉네임이면 돼요.</span></a></li>
-      <li><a href="timer/timer.html"><strong>타이머로 공부하기</strong><span>과목을 고르고 시작을 눌러요.</span></a></li>
+      <li><a href="timer/timer.html"><strong>타이머로 공부하기</strong><span>과목을 고르고 시작, 끝나면 기록 저장하기를 눌러요.</span></a></li>
       <li><a href="study-records.html"><strong>목표 정하기</strong><span>일주일 공부 시간을 정하고 기록을 봐요.</span></a></li>
       <li id="stepGroup"><a href="groups.html"><strong>친구와 함께하기</strong><span>그룹을 만들고 닉네임으로 초대해요.</span></a></li>
     </ol>
@@ -170,6 +171,9 @@ footer .logo{font-size:20px;color:var(--navy)}
   </section>
 </main>
 <footer><div class="shell footer-inner"><span class="logo">G<span>Study</span></span><span>Study Hard. Grow Together. · © 2026 GStudy</span></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="navigation.js?v=2ecfa8ef"></script>
+<script src="tiers.js?v=d995c5ae"></script>
 <script>
 const SUPABASE_URL = "https://qhlrfjngxxqkiaywdyco.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
@@ -182,63 +186,78 @@ const supabaseClient = window.supabase.createClient(
 const accountLink = document.getElementById("accountLink");
 const logoutBtn = document.getElementById("logoutBtn");
 
-let authRequest = 0;
-let shownName = null;
+let shown = { id: null, at: 0 };   // 지금 보여 주는 회원과 마지막으로 불러온 때
 // 로그인하지 않았거나 아직 공부 기록이 없는 사람에게만 시작 안내를 보여 줍니다.
-async function renderFirstSteps(session, request) {
+async function renderFirstSteps(session) {
   const box = document.getElementById("firstSteps");
   document.getElementById("stepJoin").hidden = !!session;
   document.getElementById("stepGroup").hidden = !session;
   if (!session) { box.hidden = false; return; }
+  const id = session.user.id;
+  if (GStudyCache.get("studied", id)) { box.hidden = true; return; }
   const { data, error } = await supabaseClient.from("study_sessions").select("id")
-    .eq("user_id", session.user.id).not("ended_at", "is", null).limit(1);
-  if (request === authRequest) box.hidden = !!error || data.length > 0;
+    .eq("user_id", id).not("ended_at", "is", null).limit(1);
+  if (shown.id !== id) return;
+  box.hidden = !!error || data.length > 0;
+  if (data?.length) GStudyCache.put("studied", id, true);
 }
-function renderAuth(session) {
-  const request = ++authRequest;
-  setTimeout(() => renderFirstSteps(session, request), 0);
-  logoutBtn.hidden = !session;
-  accountLink.replaceChildren();
-  if (!session) {
-    accountLink.textContent = "로그인 / 회원가입";
-    accountLink.href = "login.html";
-    return;
-  }
-  accountLink.href = "mypage.html";
+function renderAccount(user, { profile, xp }) {
   const frame = document.createElement("span");
   const fallback = document.createElement("span");
   fallback.className = "avatar-fallback";
   fallback.textContent = "G";
   frame.append(fallback);
-  const label = document.createElement("span");
-  // 가입 당시 이름(user_metadata)은 닉네임을 바꿔도 그대로라서 먼저 보여 주지 않습니다.
-  const signupName = session.user.user_metadata?.nickname || "GStudy 학생";
-  label.textContent = shownName?.id === session.user.id ? shownName.text : "…";
-  accountLink.append(frame, label);
-  // 닉네임과 사진은 수정 내용이 저장되는 profiles에서 조회합니다.
-  supabaseClient.from("profiles").select("nickname, avatar_url")
-    .eq("id", session.user.id).maybeSingle().then(({data,error}) => {
-      if (request !== authRequest) return;
-      if (error || !data) {
-        if (label.textContent === "…") label.textContent = signupName + "님";
-        return;
-      }
-      label.textContent = (data.nickname || signupName) + "님";
-      shownName = { id: session.user.id, text: label.textContent };
-      if (data.avatar_url) {
-        const image = document.createElement("img");
-        image.className = "account-avatar";
-        image.alt = "";
-        image.src = data.avatar_url;
-        image.onerror = () => frame.replaceChildren(fallback);
-        frame.replaceChildren(image);
-      }
-    });
-  GStudyTiers.fetchXp(supabaseClient, session.user.id).then(({total}) => {
-    if (request !== authRequest) return;
-    GStudyTiers.decorate(frame, GStudyTiers.tierFor(total));
+  if (profile?.avatar_url) {
+    const image = document.createElement("img");
+    image.className = "account-avatar";
+    image.alt = "";
+    image.src = profile.avatar_url;
+    image.onerror = () => frame.replaceChildren(fallback);
+    frame.replaceChildren(image);
+  }
+  if (xp !== null && xp !== undefined) {
+    GStudyTiers.decorate(frame, GStudyTiers.tierFor(xp));
     frame.classList.add("tier-frame");
-  }).catch(error => console.error("등급 조회 오류:", error));
+  }
+  const label = document.createElement("span");
+  // 가입 당시 이름(user_metadata)은 닉네임을 바꿔도 그대로라서, 닉네임이 없을 때만 씁니다.
+  label.textContent = profile === undefined ? "…"
+    : (profile?.nickname || user.user_metadata?.nickname || "GStudy 학생") + "님";
+  accountLink.replaceChildren(frame, label);
+}
+// 닉네임과 사진은 수정 내용이 저장되는 profiles에서 조회합니다.
+async function fetchAccount(userId) {
+  const [profile, xp] = await Promise.all([
+    supabaseClient.from("profiles").select("nickname, avatar_url").eq("id", userId).maybeSingle(),
+    GStudyTiers.fetchXp(supabaseClient, userId).then(({ total }) => total, error => { console.error("등급 조회 오류:", error); return null; })
+  ]);
+  if (profile.error) throw profile.error;
+  return { profile: profile.data, xp };
+}
+function renderAuth(session) {
+  logoutBtn.hidden = !session;
+  if (!session) {
+    shown = { id: null, at: 0 };
+    accountLink.textContent = "로그인 / 회원가입";
+    accountLink.href = "login.html";
+    renderFirstSteps(null);
+    return;
+  }
+  const user = session.user, first = shown.id !== user.id;
+  // 화면을 열 때 로그인 확인이 여러 번 겹쳐 와도 한 번만 불러옵니다.
+  if (!first && Date.now() - shown.at < 5000) return;
+  shown = { id: user.id, at: Date.now() };
+  accountLink.href = "mypage.html";
+  if (first) renderAccount(user, {});
+  const draw = data => { if (shown.id === user.id) renderAccount(user, data); };
+  // onAuthStateChange 안에서 바로 조회하면 멈출 수 있어 한 박자 뒤에 조회합니다.
+  setTimeout(() => {
+    renderFirstSteps(session);
+    GStudyCache.load("account", user.id, () => fetchAccount(user.id), draw).catch(error => {
+      console.error("회원 정보 조회 오류:", error);
+      if (!GStudyCache.get("account", user.id)) draw({ profile: null });
+    });
+  }, 0);
 }
 
 async function initializeAuth() {
@@ -260,6 +279,7 @@ logoutBtn.addEventListener("click", async () => {
   if (error) {
     alert("로그아웃 오류: " + error.message);
   } else {
+    GStudyCache.forget();
     renderAuth(null);
     alert("로그아웃되었습니다.");
   }

@@ -328,6 +328,7 @@ const QuizGame = (() => {
       el("a", { href: "#subject=" + key }, el("b", { "aria-hidden": "true" }, s.mark), el("strong", {}, s.name), el("span", {}, s.text))));
   }
   async function subjectView(key) {
+    await banksReady();
     const s = subjects[key];
     if (!s) throw new Error("과목을 찾을 수 없습니다.");
     const keys = Object.keys(s.levels || {}), games = el("div", { class: "games" });
@@ -345,7 +346,12 @@ const QuizGame = (() => {
       panel(el("h2", {}, s.name), keys.length > 0 && [el("p", { class: "hint" }, byUnit(key) ? "학년을 고르세요." : "난이도를 고르세요."), el("div", { class: "levels" }, tabs)],
         el("h3", {}, byUnit(key) ? "단원" : "문제 종류"), el("p", { class: "hint" }, `한 판에 ${ROUND}문제가 무작위로 나와요.`), games)];
   }
+  /* 문제 파일은 커서 화면을 먼저 띄운 뒤에 받습니다. 과목을 열 때 아직 받는 중이면 기다립니다. */
+  const banksReady = () => document.readyState !== "loading" ? null
+    : new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
+
   async function playView(code) {
+    await banksReady();
     const [subject, level, game] = code.split(".");
     if (!subjects[subject] || (subjects[subject].levels && !subjects[subject].levels[level]) || (!byUnit(subject) && !subjects[subject].games[game])) throw new Error("게임을 찾을 수 없습니다.");
     const holder = el("div", {}), title = labelOf(subject, level, game), back = "#subject=" + subject;

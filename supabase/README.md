@@ -11,6 +11,8 @@ Supabase 대시보드 → SQL Editor에서 아래 파일 내용을 **순서대�
 5. `migrations/20261225000003_group_chat.sql` : 공부 그룹 채팅
 6. `migrations/20261225000004_quiz_reviews.sql` : 과목별 게임의 복습 목록
 7. `migrations/20261225000005_weekly_challenges.sql` : 매주 월요일에 바뀌는 주간 도전
+8. `migrations/20261225000006_timer_save.sql` : 타이머 기록 저장하기
+9. `migrations/20261225000007_timer_sync.sql` : 타이머 요청 줄이기 (일시정지 지연 해결)
 
 모든 파일은 여러 번 실행해도 되고, 오류가 나면 그 파일의 변경은 전부 취소됩니다.
 

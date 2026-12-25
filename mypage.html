@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>마이페이지 | GStudy</title>
+<link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
   <link rel="icon" type="image/png" href="/favicon.png">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     * { box-sizing: border-box; }
@@ -296,12 +297,8 @@
       .stats { grid-template-columns: 1fr; }
     }
   </style>
-<script src="navigation.js?v=4e392636"></script>
-<script src="achievement-icons.js?v=794bbd37"></script>
 <link rel="stylesheet" href="tool-header.css?v=15db3b3c">
 <link rel="stylesheet" href="tiers.css?v=9b356e43">
-<script src="tiers.js?v=d995c5ae"></script>
-<script src="image-tools.js?v=41ebe14f"></script>
 </head>
 
 <body>
@@ -515,6 +512,11 @@
   </section>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="navigation.js?v=2ecfa8ef"></script>
+<script src="achievement-icons.js?v=794bbd37"></script>
+<script src="tiers.js?v=d995c5ae"></script>
+<script src="image-tools.js?v=41ebe14f"></script>
 <script>
 const SUPABASE_URL =
   "https://qhlrfjngxxqkiaywdyco.supabase.co";
@@ -930,6 +932,7 @@ async function loadStudyStats() {
     .from("study_sessions")
     .select("subject, started_at, ended_at, duration_seconds")
     .eq("user_id", currentUser.id)
+    .not("ended_at", "is", null)
     .order("started_at", { ascending: true });
 
   if (error) throw error;
@@ -1334,6 +1337,7 @@ async function saveProfile() {
 
     if (error) throw error;
 
+    GStudyCache.forget("profile", "account", "nickname", "ranking");
     checkMyNickname();
 
     profile = updates;
@@ -1412,6 +1416,19 @@ async function initialize() {
     const isOwner =
       targetId === currentUser.id;
 
+    // 서로 기다릴 필요가 없는 정보는 한꺼번에 불러옵니다.
+    const ownData = isOwner && Promise.allSettled([
+      loadStudyStats(),
+      loadAttendance(),
+      loadXp(),
+      loadAchievements(),
+      loadSchool(currentUser.id, true)
+    ]);
+
+    // 내 프로필은 지난번 내용을 먼저 보여 줍니다.
+    const lastProfile = isOwner && GStudyCache.get("profile", currentUser.id);
+    if (lastProfile) renderProfile(lastProfile);
+
     const dataProfile = await loadProfile(targetId);
 
     if (!dataProfile) {
@@ -1450,7 +1467,8 @@ async function initialize() {
       profile = dataProfile;
     }
 
-    renderProfile(profile);
+    if (!lastProfile || JSON.stringify(lastProfile) !== JSON.stringify(profile)) renderProfile(profile);
+    if (isOwner) GStudyCache.put("profile", currentUser.id, profile);
     loadProfileTier(targetId);
 
     if (!isOwner) {
@@ -1471,20 +1489,14 @@ async function initialize() {
 
     } else {
       checkMyNickname();
-      await loadSchool(currentUser.id, true);
-
-      const results = await Promise.allSettled([
-        loadStudyStats(),
-        loadAttendance(),
-        loadXp(),
-        loadAchievements()
-      ]);
+      const results = await ownData;
 
       const labels = [
         "공부 통계",
         "출석 기록",
         "XP",
-        "업적"
+        "업적",
+        "학교"
       ];
 
       const errors = results
@@ -1553,6 +1565,7 @@ $("logoutBtn").addEventListener("click", async () => {
     return;
   }
 
+  GStudyCache.forget();
   location.replace("index.html");
 });
 

@@ -199,6 +199,11 @@ h1 {
   color: #52617e;
 }
 
+.save-btn {
+  background: #15233b;
+  color: white;
+}
+
 .reset-btn {
   background: #fff0ed;
   color: #dc786b;
@@ -215,6 +220,60 @@ h1 {
 .calendar-card h2 {
   font-size: 21px;
   margin-bottom: 22px;
+}
+
+.stats-card .stats-hint {
+  margin: -14px 0 18px;
+  color: #8b95a9;
+  font-size: 13px;
+}
+
+/* 저장하지 않은 기록 안내 창 */
+.unsaved-dialog {
+  width: min(400px, calc(100% - 36px));
+  margin: auto;
+  padding: 26px;
+  border: none;
+  border-radius: 20px;
+  color: #26324b;
+  box-shadow: 0 20px 60px rgba(16, 28, 48, 0.3);
+}
+
+.unsaved-dialog::backdrop {
+  background: rgba(16, 28, 48, 0.55);
+}
+
+.unsaved-dialog h2 {
+  font-size: 19px;
+  margin-bottom: 12px;
+  word-break: keep-all;
+}
+
+.unsaved-dialog p {
+  margin-bottom: 20px;
+  color: #66728a;
+  font-size: 14px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+.unsaved-dialog strong {
+  color: #4e69ca;
+}
+
+.unsaved-dialog button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.unsaved-dialog .leave-btn {
+  background: none;
+  color: #8a95a8;
+  font-size: 13px;
 }
 
 .total-box {

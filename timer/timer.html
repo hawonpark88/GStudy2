@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GStudy - 공부 타이머</title>
+<link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 
   <!-- GStudy 파비콘 -->
   <link rel="icon" type="image/png" href="/favicon.png">
 
-  <link rel="stylesheet" href="timer.css?v=43a849c0">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../navigation.js?v=4e392636"></script>
+  <link rel="stylesheet" href="timer.css?v=c252835b">
 </head>
 <body>
   <header class="header">
@@ -45,6 +45,7 @@
       <div class="timer-buttons">
         <button id="start" class="start-btn">시작</button>
         <button id="pause" class="pause-btn" disabled>일시정지</button>
+        <button id="save" class="save-btn" disabled>기록 저장하기</button>
         <button id="reset" class="reset-btn">초기화</button>
       </div>
 
@@ -53,6 +54,7 @@
 
     <section class="stats-card">
       <h2>공부 통계</h2>
+      <p class="stats-hint">기록 저장하기를 누른 시간만 더해져요.</p>
 
       <div class="total-box">
         <span>전체 누적 공부 시간</span>
@@ -82,10 +84,22 @@
     </section>
   </main>
 
+  <dialog id="unsavedDialog" class="unsaved-dialog" aria-labelledby="unsavedTitle">
+    <form method="dialog">
+      <h2 id="unsavedTitle">저장되지 않은 기록이 남아 있어요</h2>
+      <p id="unsavedText"></p>
+      <button id="dialogSave" class="save-btn" value="save"></button>
+      <button id="dialogStay" class="pause-btn" value="stay"></button>
+      <button id="dialogLeave" class="leave-btn" value="leave"></button>
+    </form>
+  </dialog>
+
   <footer>
     GStudy · 꾸준함이 실력이 되는 시간
   </footer>
 
-  <script src="timer.js?v=675ddbc8"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../navigation.js?v=2ecfa8ef"></script>
+  <script src="timer.js?v=d2db8f01"></script>
 </body>
 </html>

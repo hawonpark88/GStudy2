@@ -65,16 +65,21 @@ function renderGrowth() {
   $("growthBody").hidden = false;
 }
 async function loadGrowth() {
-  const { data, error } = await db.rpc("my_growth");
-  if (error) {
+  try {
+    await GStudyCache.load("growth", user.id, async () => {
+      const { data, error } = await db.rpc("my_growth");
+      if (error) throw error;
+      return data;
+    }, data => {
+      growth = data;
+      renderGoal();
+      renderGrowth();
+    });
+  } catch (error) {
     console.error(error);
     const text = error.code === "PGRST202" ? "이 기능은 아직 준비 중이에요." : "불러오지 못했습니다. 새로고침해 주세요.";
     $("goalText").textContent = $("growthText").textContent = text;
-    return;
   }
-  growth = data;
-  renderGoal();
-  renderGrowth();
 }
 async function saveGoal(minutes, days) {
   const buttons = $("goalForm").querySelectorAll("button");
@@ -82,6 +87,7 @@ async function saveGoal(minutes, days) {
   const { error } = await db.rpc("set_weekly_goal", { p_minutes: minutes, p_days: days });
   buttons.forEach(button => { button.disabled = false; });
   if (error) { console.error(error); $("goalText").textContent = "목표를 저장하지 못했습니다. " + error.message; return; }
+  GStudyCache.forget("growth", "achievements", "ranking");
   await loadGrowth();
 }
 $("goalForm").addEventListener("submit", event => {

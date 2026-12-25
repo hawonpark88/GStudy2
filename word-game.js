@@ -5,7 +5,7 @@ const go = id => { location.hash = "game=" + id; };
 const inviteUrl = code => `${location.origin}${location.pathname}?room=${code}`;
 
 /* 진행 중인 대결과 받은 초대. 게임 첫 화면과 카드 게임 화면에서 함께 씁니다. */
-async function battleBox(alive) {
+function battleBox(alive) {
   const battles = el("div", {});
   async function loadBattles() {
     const { invites, active } = await rpc("my_battles");
@@ -19,7 +19,7 @@ async function battleBox(alive) {
           button("거절", async () => { await rpc("decline_battle", { p_game: invite.id }); await loadBattles(); }, "small secondary")))))
     ].filter(Boolean));
   }
-  await loadBattles();
+  loadBattles().catch(error => console.error(error));
   every(5000, loadBattles);
   return battles;
 }
@@ -27,7 +27,7 @@ async function battleBox(alive) {
 async function hubView(_, alive) {
   const count = el("strong", {}, "…");
   QuizGame.review.list().then(rows => { count.textContent = rows.length ? `${rows.length}문제` : "아직 없어요"; }, error => { console.error(error); count.textContent = "불러오지 못했어요"; });
-  return [await battleBox(alive),
+  return [battleBox(alive),
     panel(el("h2", {}, "과목 고르기"), QuizGame.subjectTiles()),
     el("div", { class: "two" },
       panel(el("h2", {}, "복습 목록"), el("p", { class: "hint" }, "틀린 문제가 자동으로 모여요. ", count), el("div", { class: "actions" }, el("a", { class: "btn", href: "#review" }, "복습하기"))),
@@ -36,7 +36,7 @@ async function hubView(_, alive) {
 
 async function cardsView(_, alive) {
   const decks = check(await db.from("flashcard_decks").select("id, title, flashcards(status)").order("updated_at", { ascending: false }));
-  const battles = el("div", {}, el("a", { class: "back", href: "#" }, "‹ 문제풀이 첫 화면"), await battleBox(alive));
+  const battles = el("div", {}, el("a", { class: "back", href: "#" }, "‹ 문제풀이 첫 화면"), battleBox(alive));
 
   const codeInput = el("input", { id: "roomCode", maxLength: 6, placeholder: "예: AB3K7P", autocomplete: "off", autocapitalize: "characters" });
   const joinPanel = panel(el("h2", {}, "코드로 대결 들어가기"), el("label", { htmlFor: "roomCode" }, "입장 코드"), codeInput,

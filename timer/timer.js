@@ -11,8 +11,9 @@ const $ = (id) => document.getElementById(id);
 
 let user = null;
 let activeSession = null;
-let records = [];
-let resetTimes = {};
+let records = [];      // 저장한 공부 기록 (누적 시간과 달력에 들어갑니다)
+let unsaved = [];      // 일시정지했지만 아직 저장하지 않은 시간
+let leaving = false;   // 안내 창에서 나가기를 골랐을 때
 let ticker = null;
 let busy = false;
 
@@ -40,13 +41,34 @@ function formatTime(seconds) {
   ].join(":") + "." + decimal;
 }
 
+// 진행 중인 공부는 이 기기에서 시작한 때(clientStart)부터 잽니다. 기기와 서버의 시계가 달라도 맞습니다.
 function elapsedSeconds(record) {
-  const start = new Date(record.started_at).getTime();
+  const start = record.clientStart ?? new Date(record.started_at).getTime();
   const end = record.ended_at
     ? new Date(record.ended_at).getTime()
     : Date.now();
 
   return Math.max(0, (end - start) / 1000);
+}
+
+function readableTime(seconds) {
+  const total = Math.floor(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+
+  if (!hours && !minutes) return `${total}초`;
+
+  return [hours && `${hours}시간`, minutes && `${minutes}분`]
+    .filter(Boolean).join(" ");
+}
+
+function hasUnsaved() {
+  return Boolean(activeSession) || unsaved.length > 0;
+}
+
+function unsavedSeconds() {
+  return [...unsaved, ...(activeSession ? [activeSession] : [])]
+    .reduce((sum, record) => sum + elapsedSeconds(record), 0);
 }
 
 function getSelectedSubject() {
@@ -60,74 +82,42 @@ function showMessage(text) {
 function setButtons() {
   const running = Boolean(activeSession);
   const subject = getSelectedSubject();
+  const locked = busy || hasUnsaved();
 
+  $("start").textContent = unsaved.length ? "계속하기" : "시작";
   $("start").disabled = busy || running || !user || !subject;
   $("pause").disabled = busy || !running;
-  $("reset").disabled = busy || !subject;
-  $("subject").disabled = busy || running;
+  $("save").disabled = busy || !hasUnsaved();
+  $("reset").disabled = busy || !hasUnsaved();
+  $("subject").disabled = locked;
 
   document.querySelectorAll(".subject-chip").forEach((button) => {
-    button.disabled = busy || running;
+    button.disabled = locked;
   });
 }
 
 // ==========================================
-// 과목별 타이머
+// 타이머 표시 (저장하기 전의 시간만 보여 줍니다)
 // ==========================================
-
-function getSubjectSeconds(subject) {
-  const resetAt = resetTimes[subject]
-    ? new Date(resetTimes[subject]).getTime()
-    : -Infinity;
-
-  let total = 0;
-
-  for (const record of records) {
-    if (record.subject !== subject) continue;
-
-    const start = Math.max(
-      new Date(record.started_at).getTime(),
-      resetAt
-    );
-
-    const end = record.ended_at
-      ? new Date(record.ended_at).getTime()
-      : Date.now();
-
-    if (end > start) {
-      total += (end - start) / 1000;
-    }
-  }
-
-  return total;
-}
 
 function updateTimer() {
   const subject = getSelectedSubject();
 
-  if (!subject) {
-    $("timer").textContent = "00:00:00.0";
-    $("timerStatus").textContent = "과목을 선택하고 시작해 보세요.";
-    return;
-  }
-
-  $("timer").textContent = formatTime(
-    getSubjectSeconds(subject)
-  );
+  $("timer").textContent = formatTime(unsavedSeconds());
 
   $("timerStatus").textContent = activeSession
     ? `${subject} 공부 중`
-    : `${subject} 누적 공부 시간`;
+    : unsaved.length
+      ? `${subject} 일시정지 · 아직 저장하지 않았어요`
+      : subject
+        ? `${subject} 공부를 시작해 보세요.`
+        : "과목을 선택하고 시작해 보세요.";
 }
 
 function startTicker() {
   stopTicker();
 
-  ticker = setInterval(() => {
-    updateTimer();
-    renderStats();
-    refreshCalendarTimes();
-  }, 100);
+  ticker = setInterval(updateTimer, 100);
 }
 
 function stopTicker() {
@@ -141,54 +131,52 @@ function stopTicker() {
 // 데이터 불러오기
 // ==========================================
 
-async function loadRecords() {
+async function fetchRecords() {
   const { data, error } = await db
     .from("study_sessions")
-    .select("*")
+    .select("subject, started_at, ended_at")
     .eq("user_id", user.id)
+    .not("ended_at", "is", null)
     .order("started_at", { ascending: true });
 
   if (error) throw error;
 
-  records = data || [];
+  return data || [];
 }
 
-async function loadActiveSession() {
-  const { data, error } = await db
-    .from("study_sessions")
-    .select("*")
-    .eq("user_id", user.id)
-    .is("ended_at", null)
-    .maybeSingle();
+function showRecords(list) {
+  records = list;
+  renderStats();
+  renderCalendar();
+}
+
+// 서버에 요청하고 결과(진행 중인 공부, 저장하지 않은 시간)를 한 번에 받습니다.
+// seconds는 버튼을 누른 순간까지의 시간이라서, 요청이 늦게 도착해도 공부 시간이 늘어나지 않습니다.
+async function syncTimer(action, seconds = null) {
+  const { data, error } = await db.rpc("timer_sync", {
+    p_action: action,
+    p_seconds: seconds
+  });
 
   if (error) throw error;
 
-  activeSession = data || null;
-
-  if (activeSession) {
-    $("subject").value = activeSession.subject;
-
-    if (!records.some((r) => r.id === activeSession.id)) {
-      records.push(activeSession);
-    }
-
-    startTicker();
-  }
+  return data;
 }
 
-async function loadResetTimes() {
-  const { data, error } = await db
-    .from("study_timer_resets")
-    .select("subject, reset_at")
-    .eq("user_id", user.id);
+function applyTimer(state) {
+  unsaved = state.unsaved;
+  activeSession = state.active && {
+    ...state.active,
+    clientStart: Date.now() -
+      (new Date(state.now) - new Date(state.active.started_at))
+  };
 
-  if (error) throw error;
-
-  resetTimes = {};
-
-  for (const row of data || []) {
-    resetTimes[row.subject] = row.reset_at;
+  if (hasUnsaved()) {
+    $("subject").value = (activeSession || unsaved.at(-1)).subject;
   }
+
+  if (activeSession) startTicker();
+  else stopTicker();
 }
 
 // ==========================================
@@ -211,11 +199,20 @@ async function startTimer() {
     return;
   }
 
+  const start = new Date();
+
+  // 누르는 즉시 시간이 흐르고, 서버 저장은 뒤에서 진행합니다.
   busy = true;
+  activeSession = {
+    subject,
+    started_at: start.toISOString(),
+    clientStart: start.getTime()
+  };
+  startTicker();
+  updateTimer();
   setButtons();
 
   try {
-    const start = new Date();
 
     const { data, error } = await db
       .from("study_sessions")
@@ -230,14 +227,13 @@ async function startTimer() {
 
     if (error) throw error;
 
-    activeSession = data;
-    records.push(data);
-
-    startTicker();
+    activeSession = { ...data, clientStart: start.getTime() };
 
     showMessage(`${subject} 공부를 시작했습니다!`);
 
   } catch (error) {
+    activeSession = null;
+    stopTicker();
     showMessage("시작 실패: " + error.message);
 
   } finally {
@@ -248,167 +244,175 @@ async function startTimer() {
 }
 
 // ==========================================
-// 공부 일시정지
+// 일시정지 · 기록 저장하기 · 초기화
 // ==========================================
 
-async function pauseTimer() {
-  if (!activeSession || busy) return;
+// 누르는 즉시 화면을 바꾸고 서버에 요청합니다. 실패하면 누르기 전으로 되돌립니다.
+async function changeTimer(action, failed) {
+  if (busy) return false;
 
-  const session = activeSession;
-  const end = new Date();
-
-  const duration = elapsedSeconds(session);
-
-  const pausedRecord = {
-    ...session,
-    ended_at: end.toISOString(),
-    duration_seconds: Math.round(duration * 10) / 10
-  };
-
-  stopTicker();
-  activeSession = null;
-
-  const index = records.findIndex(
-    (r) => r.id === session.id
-  );
-
-  if (index >= 0) {
-    records[index] = pausedRecord;
-  } else {
-    records.push(pausedRecord);
-  }
+  const before = { activeSession, unsaved };
+  const seconds = activeSession ? elapsedSeconds(activeSession) : null;
 
   busy = true;
+  stopTicker();
+
+  if (activeSession) {
+    const { subject, started_at } = activeSession;
+
+    unsaved = [...unsaved, {
+      subject,
+      started_at,
+      ended_at: new Date(new Date(started_at).getTime() + seconds * 1000).toISOString()
+    }];
+    activeSession = null;
+  }
+
   updateTimer();
-  renderStats();
-  renderCalendar();
   setButtons();
 
   try {
-    const { error } = await db
-      .from("study_sessions")
-      .update({
-        ended_at: pausedRecord.ended_at,
-        duration_seconds: pausedRecord.duration_seconds
-      })
-      .eq("id", session.id)
-      .eq("user_id", user.id);
+    const state = await syncTimer(action, seconds);
 
-    if (error) throw error;
+    applyTimer(state);
 
-    showMessage("공부가 일시정지되었습니다.");
+    if (state.saved.length) {
+      showRecords([...records, ...state.saved]
+        .sort((a, b) => new Date(a.started_at) - new Date(b.started_at)));
+      GStudyCache.put("timer", user.id, records);
+      GStudyCache.forget("records", "growth", "achievements", "ranking");
+    }
+
+    return true;
 
   } catch (error) {
-    activeSession = session;
-
-    const i = records.findIndex((r) => r.id === session.id);
-
-    if (i >= 0) records[i] = session;
-
-    startTicker();
-
-    showMessage("저장 실패: " + error.message);
+    console.error(error);
+    ({ activeSession, unsaved } = before);
+    if (activeSession) startTicker();
+    showMessage(`${failed}: ` + error.message);
+    return false;
 
   } finally {
     busy = false;
     setButtons();
     updateTimer();
-    renderStats();
-    renderCalendar();
   }
 }
 
-// ==========================================
-// 과목 타이머 초기화
-// ==========================================
+async function pauseTimer() {
+  if (!activeSession) return;
 
-async function resetTimer() {
-  if (busy) return;
+  showMessage("잠시 멈췄어요. 공부를 마쳤다면 기록 저장하기를 눌러 주세요.");
+  await changeTimer("pause", "일시정지 실패");
+}
+
+async function saveTimer() {
+  // 앞서 누른 버튼을 처리하는 중이면 끝난 다음에 저장합니다.
+  while (busy) await new Promise((resolve) => setTimeout(resolve, 50));
+
+  if (!hasUnsaved()) return false;
 
   const subject = getSelectedSubject();
+  const time = readableTime(unsavedSeconds());
 
-  if (!subject) {
-    showMessage("초기화할 과목을 선택해 주세요.");
-    return;
-  }
+  showMessage("저장하는 중...");
+
+  const saved = await changeTimer("save", "저장 실패");
+
+  if (saved) showMessage(`${subject} ${time} 저장 완료! 누적 공부 시간에 더했어요.`);
+
+  return saved;
+}
+
+async function resetTimer() {
+  if (busy || !hasUnsaved()) return;
 
   const confirmed = confirm(
-    `${subject} 타이머를 초기화할까요?\n\n` +
-    "타이머 표시만 0초로 돌아갑니다.\n" +
-    "기존 공부 기록과 달력 기록은 유지됩니다."
+    `저장하지 않은 기록(${getSelectedSubject()} ${readableTime(unsavedSeconds())})을 지우고 0초로 돌아갈까요?\n\n` +
+    "이미 저장한 공부 기록과 달력은 그대로 유지됩니다."
   );
 
   if (!confirmed) return;
 
-  busy = true;
-  setButtons();
-
-  try {
-    if (activeSession && activeSession.subject === subject) {
-      const session = activeSession;
-      const end = new Date();
-
-      const duration = elapsedSeconds(session);
-      const endedAt = end.toISOString();
-
-      const { error } = await db
-        .from("study_sessions")
-        .update({
-          ended_at: endedAt,
-          duration_seconds: Math.round(duration * 10) / 10
-        })
-        .eq("id", session.id)
-        .eq("user_id", user.id);
-
-      if (error) throw error;
-
-      const index = records.findIndex(
-        (r) => r.id === session.id
-      );
-
-      if (index >= 0) {
-        records[index] = {
-          ...session,
-          ended_at: endedAt,
-          duration_seconds: Math.round(duration * 10) / 10
-        };
-      }
-
-      activeSession = null;
-      stopTicker();
-    }
-
-    const resetAt = new Date().toISOString();
-
-    const { error: resetError } = await db
-      .from("study_timer_resets")
-      .upsert(
-        {
-          user_id: user.id,
-          subject,
-          reset_at: resetAt
-        },
-        {
-          onConflict: "user_id,subject"
-        }
-      );
-
-    if (resetError) throw resetError;
-
-    resetTimes[subject] = resetAt;
-
-    showMessage(`${subject} 타이머가 초기화되었습니다!`);
-
-  } catch (error) {
-    showMessage("초기화 실패: " + error.message);
-
-  } finally {
-    busy = false;
-    setButtons();
-    updateTimer();
-    renderStats();
-    renderCalendar();
+  if (await changeTimer("discard", "초기화 실패")) {
+    showMessage("타이머가 초기화되었습니다!");
   }
+}
+
+// ==========================================
+// 저장하지 않은 기록 안내
+// ==========================================
+
+// 안내 창을 띄우고 "save", "leave", "stay" 중 고른 것을 돌려줍니다.
+function askUnsaved({ save, leave, stay }) {
+  const dialog = $("unsavedDialog");
+  const time = document.createElement("strong");
+
+  time.textContent = `${getSelectedSubject()} ${readableTime(unsavedSeconds())}`;
+  $("unsavedText").replaceChildren(time, activeSession
+    ? " · 저장해야 누적 공부 시간에 들어가요. 지금은 타이머가 켜져 있어서, 그냥 나가면 시간이 계속 흘러가요."
+    : " · 저장해야 누적 공부 시간에 들어가요. 그냥 나가도 기록은 타이머에 남아 있어요.");
+
+  $("dialogSave").textContent = save;
+  $("dialogLeave").textContent = leave || "";
+  $("dialogLeave").hidden = !leave;
+  $("dialogStay").textContent = stay;
+
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => {
+      resolve(dialog.returnValue || "stay");
+    }, { once: true });
+
+    dialog.returnValue = "";
+    dialog.showModal();
+  });
+}
+
+// 사이트 안의 다른 화면으로 가는 링크를 눌렀을 때
+async function confirmLeave(event) {
+  const link = event.target.closest("a[href]");
+
+  if (!link || !hasUnsaved() || event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+      link.target === "_blank" || !$("unsavedDialog").showModal) return;
+
+  event.preventDefault();
+
+  const choice = await askUnsaved({
+    save: "저장하고 나가기",
+    leave: "저장하지 않고 나가기",
+    stay: "계속 공부하기"
+  });
+
+  if (choice === "stay") return;
+  if (choice === "save" && !(await saveTimer())) return;
+
+  leaving = true;
+  location.href = link.href;
+}
+
+// 창을 닫거나 새로고침, 뒤로 가기를 할 때는 브라우저가 정한 안내 창이 뜹니다.
+function warnBeforeUnload(event) {
+  if (leaving || !hasUnsaved()) return;
+
+  event.preventDefault();
+  event.returnValue = "";
+}
+
+// 저장하지 않은 기록을 두고 나갔다가 다시 들어왔을 때
+async function remindUnsaved() {
+  if (!hasUnsaved()) return;
+
+  showMessage("저장하지 않은 기록이 남아 있어요. 기록 저장하기를 눌러 주세요.");
+
+  if (!$("unsavedDialog").showModal) return;
+
+  const choice = await askUnsaved({
+    save: "기록 저장하기",
+    stay: "이어서 하기"
+  });
+
+  if (choice === "save") await saveTimer();
 }
 
 // ==========================================
@@ -565,31 +569,6 @@ function renderCalendar() {
   renderDayDetails();
 }
 
-// 타이머가 도는 동안에는 날짜 버튼을 새로 만들지 않고 시간 글자만 바꿉니다.
-// (버튼을 계속 새로 만들면 누르는 도중에 사라져 클릭이 되지 않습니다.)
-function refreshCalendarTimes() {
-  const dailyTotals = getDailyTotals();
-
-  for (const cell of document.querySelectorAll("#calendar button")) {
-    const total = Object.values(dailyTotals[cell.dataset.date] || {})
-      .reduce((sum, value) => sum + value, 0);
-
-    if (total <= 0) continue;
-
-    let small = cell.querySelector("small");
-
-    if (!small) {
-      small = document.createElement("small");
-      cell.appendChild(small);
-      cell.classList.add("has-record");
-    }
-
-    small.textContent = formatTime(total);
-  }
-
-  renderDayDetails();
-}
-
 // ==========================================
 // 날짜별 상세 기록
 // ==========================================
@@ -637,7 +616,14 @@ function renderDayDetails() {
 function setupEvents() {
   $("start").addEventListener("click", startTimer);
   $("pause").addEventListener("click", pauseTimer);
+  $("save").addEventListener("click", saveTimer);
   $("reset").addEventListener("click", resetTimer);
+
+  document.addEventListener("click", confirmLeave);
+  window.addEventListener("beforeunload", warnBeforeUnload);
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) location.reload();
+  });
 
   $("subject").addEventListener("input", () => {
     updateTimer();
@@ -646,7 +632,7 @@ function setupEvents() {
 
   document.querySelectorAll(".subject-chip").forEach((button) => {
     button.addEventListener("click", () => {
-      if (activeSession || busy) return;
+      if (hasUnsaved() || busy) return;
 
       $("subject").value = button.dataset.subject;
 
@@ -687,17 +673,15 @@ async function initialize() {
     user = data.session.user;
 
     await Promise.all([
-      loadRecords(),
-      loadActiveSession(),
-      loadResetTimes()
+      GStudyCache.load("timer", user.id, fetchRecords, showRecords),
+      syncTimer("state").then(applyTimer)
     ]);
 
-    renderStats();
-    renderCalendar();
     updateTimer();
     setButtons();
 
     showMessage("공부 기록을 불러왔습니다!");
+    await remindUnsaved();
 
   } catch (error) {
     console.error(error);

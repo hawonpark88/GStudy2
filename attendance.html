@@ -4,9 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GStudy - 출석 관리</title>
+<link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
   <link rel="icon" type="image/png" href="favicon.png">
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     header{text-align:left!important;padding:20px 8%!important}
@@ -224,7 +225,6 @@
       }
     }
   </style>
-<script src="navigation.js?v=4e392636"></script>
 <link rel="stylesheet" href="tool-header.css?v=15db3b3c">
 </head>
 
@@ -291,6 +291,8 @@
     </section>
   </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="navigation.js?v=2ecfa8ef"></script>
   <script>
     const SUPABASE_URL =
       "https://qhlrfjngxxqkiaywdyco.supabase.co";
@@ -408,7 +410,13 @@
       }
     }
 
-    async function loadAttendance() {
+    function showDates(dates) {
+      attendanceDates = dates;
+      updateStats();
+      renderCalendar();
+    }
+
+    async function fetchDates() {
       const { data, error } = await db
         .from("attendance")
         .select("attendance_date")
@@ -417,13 +425,12 @@
 
       if (error) throw error;
 
-      loadFailed = false;
-      attendanceDates = (data || []).map(
-        row => row.attendance_date
-      );
+      return (data || []).map(row => row.attendance_date);
+    }
 
-      updateStats();
-      renderCalendar();
+    async function loadAttendance() {
+      await GStudyCache.load("attendance", user.id, fetchDates, showDates);
+      loadFailed = false;
 
       const today = dateKey(seoulNow());
       const alreadyChecked = attendanceDates.includes(today);
@@ -483,6 +490,7 @@
         return;
       }
 
+      GStudyCache.forget("achievements", "ranking");
       showMessage("출석 완료! 오늘도 수고했어요!");
       await loadAttendance();
     }
