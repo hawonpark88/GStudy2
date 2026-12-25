@@ -303,8 +303,9 @@
     );
 
     let user = null;
+    let loadFailed = false;
     let attendanceDates = [];
-    let calendarMonth = new Date();
+    let calendarMonth = seoulNow();
 
     const $ = (id) => document.getElementById(id);
 
@@ -313,6 +314,12 @@
       const m = String(date.getMonth() + 1).padStart(2, "0");
       const d = String(date.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    // 출석 날짜는 기기 설정과 관계없이 한국 시간(Asia/Seoul)을 따릅니다.
+    function seoulNow() {
+      const now = new Date(Date.now() + 9 * 60 * 60 * 1000);
+      return new Date(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
     }
 
     function parseDate(key) {
@@ -329,9 +336,9 @@
     function updateStats() {
       $("totalDays").textContent = attendanceDates.length;
 
-      const today = dateKey(new Date());
+      const today = dateKey(seoulNow());
 
-      const yesterdayDate = new Date();
+      const yesterdayDate = seoulNow();
       yesterdayDate.setDate(yesterdayDate.getDate() - 1);
 
       const yesterday = dateKey(yesterdayDate);
@@ -361,7 +368,7 @@
       const firstDay = new Date(year, month, 1).getDay();
       const lastDate = new Date(year, month + 1, 0).getDate();
 
-      const today = dateKey(new Date());
+      const today = dateKey(seoulNow());
 
       const calendar = $("calendar");
       calendar.innerHTML = "";
@@ -409,6 +416,7 @@
 
       if (error) throw error;
 
+      loadFailed = false;
       attendanceDates = (data || []).map(
         row => row.attendance_date
       );
@@ -416,7 +424,7 @@
       updateStats();
       renderCalendar();
 
-      const today = dateKey(new Date());
+      const today = dateKey(seoulNow());
       const alreadyChecked = attendanceDates.includes(today);
 
       const button = $("checkinButton");
@@ -439,10 +447,18 @@
 
       if (button.disabled) return;
 
+      // 불러오기에 실패한 상태의 버튼은 출석이 아니라 다시 불러오기입니다.
+      if (loadFailed) {
+        button.disabled = true;
+        button.textContent = "불러오는 중...";
+        await initialize();
+        return;
+      }
+
       button.disabled = true;
       button.textContent = "저장 중...";
 
-      const today = dateKey(new Date());
+      const today = dateKey(seoulNow());
 
       const { error } = await db
         .from("attendance")
@@ -472,9 +488,9 @@
 
     async function initialize() {
       $("todayText").textContent =
-        `오늘 날짜: ${new Date().getFullYear()}년 ${
-          new Date().getMonth() + 1
-        }월 ${new Date().getDate()}일`;
+        `오늘 날짜: ${seoulNow().getFullYear()}년 ${
+          seoulNow().getMonth() + 1
+        }월 ${seoulNow().getDate()}일`;
 
       const { data, error } = await db.auth.getSession();
 
@@ -490,6 +506,7 @@
         await loadAttendance();
       } catch (error) {
         console.error(error);
+        loadFailed = true;
 
         showMessage(
           "출석 정보를 불러오지 못했어요: " + error.message,
@@ -521,4 +538,3 @@
 
 </body>
 </html>
-```

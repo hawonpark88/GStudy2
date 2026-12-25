@@ -53,21 +53,15 @@ main{padding:38px 0 52px}
 .kicker{color:#3978b6;font-weight:800;font-size:11px;letter-spacing:1.8px;margin:0 0 7px}
 h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.045em;margin:0}
 .section-heading .hint{font-size:14px;color:var(--muted);margin:0}
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
-.card{display:flex;flex-direction:column;align-items:flex-start;background:white;border:1px solid var(--line);border-radius:18px;padding:22px;min-height:205px;box-shadow:0 4px 16px #15233b08;transition:transform .18s,box-shadow .18s,border-color .18s}
-.card:hover{transform:translateY(-4px);border-color:#8dc9fa;box-shadow:0 12px 25px #15233b16}
-.icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#e7f3ff;color:#286eae;margin-bottom:17px}
-.icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.card:nth-child(2) .icon{background:#e9efff;color:#4c68b0}
-.card:nth-child(3) .icon{background:#fff3db;color:#a46c13}
-.card:nth-child(4) .icon{background:#e6f3f5;color:#267984}
-.card h3{font-size:19px;letter-spacing:-.04em;margin:0 0 7px}
-.card p{font-size:14px;line-height:1.6;color:var(--muted);margin:0 0 16px;word-break:keep-all}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:18px 12px}
+.card{display:flex;flex-direction:column;align-items:center;gap:9px;font-size:13px;font-weight:700;text-align:center;white-space:nowrap}
+.card img{display:block;width:100%;max-width:76px;height:auto;border-radius:22%;box-shadow:0 3px 10px #15233b26;transition:transform .18s,box-shadow .18s}
+.card:hover img{transform:translateY(-3px);box-shadow:0 8px 18px #15233b38}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:23px 0}
 footer .logo{font-size:20px;color:var(--navy)}
-@media(max-width:1050px){nav{gap:13px}.hero-inner{gap:24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:680px){.shell{width:calc(100% - 36px)}.header-inner{padding:15px 0;min-height:0;flex-wrap:wrap;gap:12px}.logo{font-size:25px}nav{flex-wrap:wrap;gap:12px;font-size:13px}.hero-inner{grid-template-columns:1fr;padding:38px 0 42px;gap:26px}.preview{max-width:420px;transform:none}.section-heading{align-items:start;flex-direction:column;gap:6px}.card{padding:16px;min-height:185px}.grid{gap:10px}.card h3{font-size:17px}.card p{font-size:13px}main{padding:28px 0 35px}.footer-inner{flex-wrap:wrap}}
+@media(max-width:1050px){nav{gap:13px}.hero-inner{gap:24px}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:680px){.shell{width:calc(100% - 36px)}.header-inner{padding:15px 0;min-height:0;flex-wrap:wrap;gap:12px}.logo{font-size:25px}nav{flex-wrap:wrap;gap:12px;font-size:13px}.hero-inner{grid-template-columns:1fr;padding:38px 0 42px;gap:26px}.preview{max-width:420px;transform:none}.section-heading{align-items:start;flex-direction:column;gap:6px}.grid{gap:16px 6px}.card{font-size:12px}.card img{max-width:58px}main{padding:28px 0 35px}.footer-inner{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
  .account{display:inline-flex;align-items:center;gap:9px}
 .account .tier-frame{padding:2px}
@@ -117,11 +111,16 @@ footer .logo{font-size:20px;color:var(--navy)}
       <p class="hint">원하는 기능으로 바로 이동하세요.</p>
     </div>
     <div class="grid">
-      <a class="card" href="timer/timer.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg></span><h3>공부 타이머</h3><p>과목별 공부 시간을 측정하고 기록해요.</p></a>
-      <a class="card" href="study-records.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 16l5-6 4 3 5-8"/></svg></span><h3>공부 기록</h3><p>주간·월간 공부 시간을 그래프로 확인해요.</p></a>
-      <a class="card" href="attendance.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></svg></span><h3>출석 관리</h3><p>오늘의 출석을 체크하고 연속 출석을 확인해요.</p></a>
-      <a class="card" href="achievements.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4m-4 1v5m-4 3h8m-7-3h6v3H9z"/></svg></span><h3>업적 도감</h3><p>달성한 업적과 획득할 수 있는 XP를 살펴봐요.</p></a>
-      <a class="card" href="ranking.html"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21v-8h4v8m1-12h4v12m1-15h4v15"/></svg></span><h3>학습 랭킹</h3><p>누적 XP에 따른 학습 순위를 확인해요.</p></a>
+      <a class="card" href="timer/timer.html"><img src="images/tools/timer.webp" alt="" width="240" height="240"><span>타이머</span></a>
+      <a class="card" href="study-records.html"><img src="images/tools/records.webp" alt="" width="240" height="240"><span>공부기록</span></a>
+      <a class="card" href="attendance.html"><img src="images/tools/attendance.webp" alt="" width="240" height="240"><span>출석관리</span></a>
+      <a class="card" href="achievements.html"><img src="images/tools/achievements.webp" alt="" width="240" height="240"><span>업적</span></a>
+      <a class="card" href="ranking.html"><img src="images/tools/ranking.webp" alt="" width="240" height="240"><span>랭킹</span></a>
+      <a class="card" href="flashcards.html"><img src="images/tools/flashcards.webp" alt="" width="240" height="240"><span>플래시카드</span></a>
+      <a class="card" href="word-game.html"><img src="images/tools/word-game.webp" alt="" width="240" height="240"><span>단어게임</span></a>
+      <a class="card" href="cloze.html"><img src="images/tools/cloze.webp" alt="" width="240" height="240"><span>빈칸지문</span></a>
+      <a class="card" href="groups.html"><img src="images/tools/groups.webp" alt="" width="240" height="240"><span>공부그룹</span></a>
+      <a class="card" href="board.html"><img src="images/tools/board.webp" alt="" width="240" height="240"><span>게시판</span></a>
     </div>
   </section>
 </main>
@@ -139,6 +138,7 @@ const accountLink = document.getElementById("accountLink");
 const logoutBtn = document.getElementById("logoutBtn");
 
 let authRequest = 0;
+let shownName = null;
 function renderAuth(session) {
   const request = ++authRequest;
   logoutBtn.hidden = !session;
@@ -155,13 +155,20 @@ function renderAuth(session) {
   fallback.textContent = "G";
   frame.append(fallback);
   const label = document.createElement("span");
-  label.textContent = (session.user.user_metadata?.nickname || "GStudy 학생") + "님";
+  // 가입 당시 이름(user_metadata)은 닉네임을 바꿔도 그대로라서 먼저 보여 주지 않습니다.
+  const signupName = session.user.user_metadata?.nickname || "GStudy 학생";
+  label.textContent = shownName?.id === session.user.id ? shownName.text : "…";
   accountLink.append(frame, label);
   // 닉네임과 사진은 수정 내용이 저장되는 profiles에서 조회합니다.
   supabaseClient.from("profiles").select("nickname, avatar_url")
     .eq("id", session.user.id).maybeSingle().then(({data,error}) => {
-      if (request !== authRequest || error || !data) return;
-      if (data.nickname) label.textContent = data.nickname + "님";
+      if (request !== authRequest) return;
+      if (error || !data) {
+        if (label.textContent === "…") label.textContent = signupName + "님";
+        return;
+      }
+      label.textContent = (data.nickname || signupName) + "님";
+      shownName = { id: session.user.id, text: label.textContent };
       if (data.avatar_url) {
         const image = document.createElement("img");
         image.className = "account-avatar";

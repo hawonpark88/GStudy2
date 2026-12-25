@@ -1,0 +1,3 @@
+# 로그인 확인은 함수 안에서 consume_ai_quota()로 직접 합니다.
+[functions.ai-scan]
+verify_jwt = false

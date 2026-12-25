@@ -278,15 +278,22 @@ function escapeHTML(value) {
   })[char]);
 }
 
+// 닉네임은 수정 내용이 저장되는 profiles에서 읽고, 실패하면 가입 당시 이름을 씁니다.
+async function fetchNickname(user) {
+  const { data } = await supabaseClient.from("profiles").select("nickname")
+    .eq("id", user.id).maybeSingle();
+  return data?.nickname || user.user_metadata?.nickname || "GStudy 학생";
+}
+
 function renderAuth(session) {
   const accountLink = $("accountLink");
   const logoutBtn = $("logoutBtn");
 
   if (session) {
-    const nickname =
-      session.user.user_metadata?.nickname || "GStudy 학생";
-
-    accountLink.textContent = nickname + "님";
+    // onAuthStateChange 안에서 바로 조회하면 멈출 수 있어 한 박자 뒤에 조회합니다.
+    setTimeout(async () => {
+      accountLink.textContent = await fetchNickname(session.user) + "님";
+    }, 0);
     accountLink.href = "mypage.html";
     logoutBtn.hidden = false;
   } else {
@@ -559,4 +566,3 @@ initialize();
 
 </body>
 </html>
-```

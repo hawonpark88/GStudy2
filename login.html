@@ -365,15 +365,55 @@ async function ensureProfile(user, nickname) {
       nickname: nickname
     });
 
-  if (insertError) throw insertError;
+  if (!insertError) return;
+
+  // 이메일 인증을 기다리는 사이 다른 사용자가 같은 닉네임을 등록한 경우입니다.
+  // 로그인은 막지 않고 임시 닉네임을 만든 뒤 변경을 안내합니다.
+  if (insertError.code === "23505") {
+    const temporary = nickname.slice(0, 15) + "_" + user.id.slice(0, 4);
+    const { error: retryError } = await supabaseClient
+      .from("profiles")
+      .insert({ id: user.id, nickname: temporary });
+
+    if (retryError) throw retryError;
+
+    alert(
+      "'" + nickname + "' 닉네임은 이미 사용 중이라 '" + temporary +
+      "'(으)로 등록했습니다. 마이페이지에서 바꿀 수 있습니다."
+    );
+    return;
+  }
+
+  throw insertError;
+}
+
+/* 닉네임 중복 확인. 최종 확인은 데이터베이스가 저장할 때 다시 합니다. */
+async function isNicknameAvailable(nickname) {
+  const { data, error } = await supabaseClient
+    .rpc("nickname_available", { p_nickname: nickname });
+
+  if (error) {
+    // DB 설정(SQL)이 아직 적용되지 않았으면 기존 방식대로 진행합니다.
+    if (error.code === "PGRST202") return true;
+    throw error;
+  }
+
+  return data;
+}
+
+// 닉네임은 수정 내용이 저장되는 profiles에서 읽고, 실패하면 가입 당시 이름을 씁니다.
+async function fetchNickname(user) {
+  const { data } = await supabaseClient.from("profiles").select("nickname")
+    .eq("id", user.id).maybeSingle();
+  return data?.nickname || user.user_metadata?.nickname || "GStudy 학생";
 }
 
 function renderAuth(session) {
   if (session) {
-    const nickname =
-      session.user.user_metadata?.nickname || "GStudy 학생";
-
-    welcomeText.textContent = nickname + "님, 환영합니다!";
+    // onAuthStateChange 안에서 바로 조회하면 멈출 수 있어 한 박자 뒤에 조회합니다.
+    setTimeout(async () => {
+      welcomeText.textContent = await fetchNickname(session.user) + "님, 환영합니다!";
+    }, 0);
 
     authForms.style.display = "none";
     loggedIn.style.display = "block";
@@ -418,6 +458,11 @@ signupForm.addEventListener("submit", async event => {
   button.textContent = "가입 처리 중...";
 
   try {
+    if (!(await isNicknameAvailable(nickname))) {
+      showMessage("이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.");
+      return;
+    }
+
     const { data, error } = await supabaseClient.auth.signUp({
       email,
       password,

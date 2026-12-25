@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>게시판 | GStudy</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="tool-header.css">
+<link rel="stylesheet" href="features.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="navigation.js"></script>
+<script src="profanity-filter.js"></script>
+<script src="gstudy-app.js"></script>
+</head>
+<body>
+<header class="tool-header">
+  <a class="tool-logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
+  <span class="tool-title">Board</span>
+</header>
+<nav class="tool-nav" aria-label="학습 기능"><a href="flashcards.html">플래시카드</a><a href="word-game.html">단어 게임</a><a href="cloze.html">빈칸 지문</a><a href="groups.html">공부 그룹</a><a href="board.html" aria-current="page">게시판</a><a href="mypage.html">마이페이지</a></nav>
+<main>
+  <section class="intro">
+    <p class="eyebrow">COMMUNITY</p>
+    <h1>게시판</h1>
+    <p>공부 이야기와 질문을 서로 존중하는 말로 나눠요.</p>
+  </section>
+  <div id="app"><p class="state">불러오는 중...</p></div>
+</main>
+<script src="board.js"></script>
+</body>
+</html>

@@ -3,7 +3,8 @@
   const root = new URL(".", document.currentScript.src);
   const pages = new Set([
     "index.html", "timer/timer.html", "attendance.html",
-    "achievements.html", "mypage.html", "ranking.html", "study-records.html"
+    "achievements.html", "mypage.html", "ranking.html", "study-records.html",
+    "flashcards.html", "word-game.html", "cloze.html", "groups.html", "board.html"
   ]);
 
   function safeDestination(value) {

@@ -126,7 +126,7 @@ function startTicker() {
   ticker = setInterval(() => {
     updateTimer();
     renderStats();
-    renderCalendar();
+    refreshCalendarTimes();
   }, 100);
 }
 
@@ -538,6 +538,7 @@ function renderCalendar() {
 
     const cell = document.createElement("button");
     cell.className = "calendar-cell";
+    cell.dataset.date = key;
 
     if (total > 0) cell.classList.add("has-record");
     if (key === selectedDate) cell.classList.add("selected");
@@ -559,6 +560,31 @@ function renderCalendar() {
     });
 
     calendar.appendChild(cell);
+  }
+
+  renderDayDetails();
+}
+
+// 타이머가 도는 동안에는 날짜 버튼을 새로 만들지 않고 시간 글자만 바꿉니다.
+// (버튼을 계속 새로 만들면 누르는 도중에 사라져 클릭이 되지 않습니다.)
+function refreshCalendarTimes() {
+  const dailyTotals = getDailyTotals();
+
+  for (const cell of document.querySelectorAll("#calendar button")) {
+    const total = Object.values(dailyTotals[cell.dataset.date] || {})
+      .reduce((sum, value) => sum + value, 0);
+
+    if (total <= 0) continue;
+
+    let small = cell.querySelector("small");
+
+    if (!small) {
+      small = document.createElement("small");
+      cell.appendChild(small);
+      cell.classList.add("has-record");
+    }
+
+    small.textContent = formatTime(total);
   }
 
   renderDayDetails();

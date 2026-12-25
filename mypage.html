@@ -283,6 +283,7 @@
 <link rel="stylesheet" href="tool-header.css">
 <link rel="stylesheet" href="tiers.css">
 <script src="tiers.js"></script>
+<script src="image-tools.js"></script>
 </head>
 
 <body>
@@ -313,6 +314,7 @@
         <div id="status" class="status"></div>
         <p id="bio" class="muted"></p>
         <p id="schoolDisplay" class="muted"></p>
+        <p id="gradeDisplay" class="muted"></p>
         <p id="profileMessage" class="message" role="status"></p>
       </div>
     </div>
@@ -337,6 +339,21 @@
 
     <label for="nicknameInput">닉네임</label>
     <input id="nicknameInput" maxlength="30" placeholder="닉네임">
+    <p id="nicknameNotice" class="message" role="status"></p>
+
+    <div id="gradeBox">
+      <label for="gradeInput">학년</label>
+      <select id="gradeInput">
+        <option value="">선택하지 않음</option>
+        <option value="중1">중학교 1학년</option>
+        <option value="중2">중학교 2학년</option>
+        <option value="중3">중학교 3학년</option>
+        <option value="고1">고등학교 1학년</option>
+        <option value="고2">고등학교 2학년</option>
+        <option value="고3">고등학교 3학년</option>
+        <option value="기타">기타</option>
+      </select>
+    </div>
 
     <label for="statusInput">상태 메시지</label>
     <input id="statusInput" maxlength="80"
@@ -494,6 +511,7 @@ const $ = id => document.getElementById(id);
 let currentUser = null;
 let profile = null;
 let selectedPhoto = null;
+let gradeSupported = true;
 
 /* 과천시 학교 목록 */
 const GWACHEON_SCHOOLS = {
@@ -640,11 +658,21 @@ function setSchoolForm(region, schoolName) {
 /* 프로필 */
 
 async function loadProfile(userId) {
-  const { data, error } = await db
+  const columns = "id, nickname, avatar_url, bio, status_message";
+  const select = names => db
     .from("profiles")
-    .select("id, nickname, avatar_url, bio, status_message")
+    .select(names)
     .eq("id", userId)
     .maybeSingle();
+
+  let { data, error } = await select(columns + ", grade");
+
+  // 학년 칸을 추가하는 SQL을 아직 실행하지 않았어도 기존 프로필은 열립니다.
+  if (error && error.code === "42703") {
+    gradeSupported = false;
+    $("gradeBox").classList.add("hidden");
+    ({ data, error } = await select(columns));
+  }
 
   if (error) throw error;
 
@@ -678,12 +706,19 @@ function renderProfile(data) {
   $("bio").textContent =
     data.bio || "아직 자기소개가 없습니다.";
 
+  const gradeOption = [...$("gradeInput").options]
+    .find(option => option.value && option.value === data.grade);
+
+  $("gradeDisplay").textContent =
+    gradeOption ? "학년: " + gradeOption.textContent : "";
+
   showAvatar(data.avatar_url);
 
   if (currentUser && currentUser.id === data.id) {
     $("nicknameInput").value = data.nickname || "";
     $("statusInput").value = data.status_message || "";
     $("bioInput").value = data.bio || "";
+    $("gradeInput").value = data.grade || "";
   }
 }
 
@@ -1162,39 +1197,61 @@ async function uploadPhoto() {
     return profile.avatar_url || null;
   }
 
-  if (!selectedPhoto.type.startsWith("image/")) {
-    throw new Error("이미지 파일만 업로드할 수 있습니다.");
-  }
-
-  if (selectedPhoto.size > 3 * 1024 * 1024) {
-    throw new Error("사진은 3MB 이하로 선택해 주세요.");
-  }
-
-  const extension =
-    selectedPhoto.name.split(".").pop().toLowerCase();
-
-  const safeExtension =
-    ["jpg", "jpeg", "png", "webp"].includes(extension)
-      ? extension
-      : "jpg";
+  // 휴대폰 사진은 3MB를 넘는 경우가 많아 512px JPEG로 줄여서 올립니다.
+  const photo = await GStudyImages.toJpeg(selectedPhoto, 512);
 
   const path =
-    `${currentUser.id}/${Date.now()}.${safeExtension}`;
+    `${currentUser.id}/${Date.now()}.jpg`;
 
   const { error: uploadError } = await db.storage
     .from("profile-photos")
-    .upload(path, selectedPhoto, {
-      upsert: true,
-      contentType: selectedPhoto.type
+    .upload(path, photo, {
+      // 파일 이름이 매번 다르므로 덮어쓰기가 필요 없습니다.
+      // 저장(INSERT) 권한만으로 업로드됩니다.
+      upsert: false,
+      contentType: "image/jpeg"
     });
 
-  if (uploadError) throw uploadError;
+  if (uploadError) {
+    throw new Error(
+      /row-level security|unauthorized/i.test(uploadError.message)
+        ? "사진 저장 권한이 없습니다. Supabase Storage의 profile-photos 정책을 확인해 주세요."
+        : "사진 업로드에 실패했습니다: " + uploadError.message
+    );
+  }
 
   const { data } = db.storage
     .from("profile-photos")
     .getPublicUrl(path);
 
   return data.publicUrl;
+}
+
+/* 닉네임 중복 */
+
+async function isNicknameAvailable(nickname) {
+  const { data, error } = await db
+    .rpc("nickname_available", { p_nickname: nickname });
+
+  if (error) {
+    // DB 설정(SQL)이 아직 적용되지 않았으면 기존 방식대로 진행합니다.
+    if (error.code === "PGRST202") return true;
+    throw error;
+  }
+
+  return data;
+}
+
+/* 예전부터 같은 닉네임을 쓰던 사용자에게 변경을 안내합니다. 강제로 바꾸지는 않습니다. */
+async function checkMyNickname() {
+  const { data, error } = await db.rpc("my_nickname_duplicated");
+
+  showMessage(
+    "nicknameNotice",
+    !error && data
+      ? "같은 닉네임을 쓰는 사용자가 있어요. 친구가 나를 정확히 초대할 수 있도록 다른 닉네임으로 바꿔 주세요."
+      : ""
+  );
 }
 
 /* 프로필 저장 */
@@ -1213,6 +1270,13 @@ async function saveProfile() {
   showMessage("editMessage", "저장 중입니다...");
 
   try {
+    const nicknameChanged =
+      nickname.toLowerCase() !== (profile.nickname || "").trim().toLowerCase();
+
+    if (nicknameChanged && !(await isNicknameAvailable(nickname))) {
+      throw new Error("이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.");
+    }
+
     const avatarUrl = await uploadPhoto();
 
     const updates = {
@@ -1223,17 +1287,31 @@ async function saveProfile() {
       avatar_url: avatarUrl
     };
 
+    if (gradeSupported) updates.grade = $("gradeInput").value || null;
+
     const { error } = await db
       .from("profiles")
       .upsert(updates, { onConflict: "id" });
 
+    if (error && error.code === "23505") {
+      throw new Error("이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.");
+    }
+
     if (error) throw error;
+
+    checkMyNickname();
 
     profile = updates;
     renderProfile(profile);
 
     selectedPhoto = null;
     $("photoInput").value = "";
+
+    // 학교는 선택 사항입니다. 입력하지 않았으면 나머지만 저장합니다.
+    if (!getSelectedRegion()) {
+      showMessage("editMessage", "프로필을 저장했습니다!");
+      return;
+    }
 
     const schoolSaved = await saveSchool();
 
@@ -1310,15 +1388,24 @@ async function initialize() {
         currentUser.user_metadata?.nickname ||
         "GStudy 사용자";
 
-      const { error: insertError } = await db
+      const createProfile = nickname => db
         .from("profiles")
         .insert({
           id: currentUser.id,
-          nickname: initialNickname,
+          nickname,
           bio: "",
           status_message: "",
           avatar_url: null
         });
+
+      let { error: insertError } = await createProfile(initialNickname);
+
+      // 닉네임이 이미 사용 중이면 임시 닉네임으로 만듭니다.
+      if (insertError && insertError.code === "23505") {
+        ({ error: insertError } = await createProfile(
+          initialNickname.slice(0, 15) + "_" + currentUser.id.slice(0, 4)
+        ));
+      }
 
       if (insertError) throw insertError;
 
@@ -1348,6 +1435,7 @@ async function initialize() {
       await loadSchool(targetId, false);
 
     } else {
+      checkMyNickname();
       await loadSchool(currentUser.id, true);
 
       const results = await Promise.allSettled([
@@ -1414,6 +1502,7 @@ $("photoInput").addEventListener("change", event => {
 
   if (selectedPhoto) {
     showAvatar(URL.createObjectURL(selectedPhoto));
+    showMessage("editMessage", "아래 '프로필 저장'을 눌러야 사진이 저장됩니다.");
   }
 });
 
@@ -1437,4 +1526,3 @@ initialize();
 
 </body>
 </html>
-```
