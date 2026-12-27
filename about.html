@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GStudy 서비스 소개 - 공부 시간 기록과 학습 관리</title>
+<meta name="description" content="GStudy는 중·고등학생을 위한 학습 관리 사이트예요. 공부 타이머, 뽀모도로, 공부 기록, 출석, 업적, 문제풀이, 공부 그룹을 어떻게 쓰는지 소개해요.">
+<link rel="canonical" href="https://gstudy.co.kr/about.html">
+<link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
+<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="tool-header.css?v=13a9b7b1">
+<link rel="stylesheet" href="features.css?v=8ba4a770">
+<link rel="stylesheet" href="tiers.css?v=9b356e43">
+<style>
+.intro h1{line-height:1.25;word-break:keep-all}
+.intro .btn{margin-top:20px;background:#1d8fe8}
+.panel>h2{margin-bottom:6px}
+.panel>.hint{margin:0 0 16px;word-break:keep-all}
+.steps{list-style:none;counter-reset:step;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:0}
+.steps li{counter-increment:step;background:#f1f6ff;border-radius:14px;padding:18px;line-height:1.6;font-size:14px;color:#4c607c;word-break:keep-all}
+.steps li:before{content:counter(step);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1d8fe8;color:white;font-weight:800;margin-bottom:12px}
+.steps strong{display:block;font-size:16px;color:#15233b;margin-bottom:4px}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+.features a{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;padding:12px 8px;border-radius:14px;text-decoration:none}
+.features a:hover{background:#f1f6ff}
+.features img{display:block;width:52px;height:52px;border-radius:22%}
+.features strong{display:block;font-size:15px}
+.features span{display:block;margin-top:3px;font-size:13px;line-height:1.55;color:#60718a;word-break:keep-all}
+.xp{width:100%;border-collapse:collapse;font-size:14px}
+.xp th,.xp td{padding:12px 8px;border-bottom:1px solid #e4eaf3;text-align:left;line-height:1.5;word-break:keep-all}
+.xp td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+.xp tr:last-child>*{border:0}
+.tiers{display:flex;flex-wrap:wrap;gap:14px 10px;margin-top:18px}
+.tiers div{width:78px;text-align:center;font-size:13px;font-weight:700}
+.tiers small{display:block;margin-top:2px;font-weight:400;color:#60718a;font-size:12px}
+.faq details{border-bottom:1px solid #e4eaf3}
+.faq details:last-child{border:0}
+.faq summary{padding:15px 4px;font-weight:700;font-size:15px;cursor:pointer;word-break:keep-all}
+.faq p{margin:0;padding:0 4px 16px;color:#4c607c;font-size:14px;line-height:1.75;word-break:keep-all}
+@media(max-width:700px){.steps,.features{grid-template-columns:1fr}}
+</style>
+<script src="theme.js?v=ed20eaa3"></script>
+</head>
+<body>
+<header class="tool-header">
+  <a class="tool-logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
+  <span class="tool-title">About</span>
+</header>
+<main>
+  <section class="intro">
+    <p class="eyebrow">ABOUT GSTUDY</p>
+    <h1>공부한 시간을 남기고, 친구와 함께 이어 가요</h1>
+    <p>GStudy는 중·고등학생을 위한 학습 관리 사이트예요. 공부 시간을 재고, 기록을 보고, 외운 것을 확인하는 일을 한곳에서 해요.</p>
+    <a id="startLink" class="btn" href="login.html">가입하고 시작하기</a>
+  </section>
+
+  <section class="panel">
+    <h2>이렇게 써요</h2>
+    <p class="hint">이메일과 닉네임으로 가입하면 바로 쓸 수 있어요.</p>
+    <ol class="steps">
+      <li><strong>시간 재기</strong>타이머에서 과목을 고르고 시작해요. 다른 화면으로 가도 작은 타이머가 따라와요.</li>
+      <li><strong>저장하기</strong>공부가 끝나면 기록 저장하기를 눌러요. 저장한 시간만 공부 기록에 들어가요.</li>
+      <li><strong>돌아보기</strong>공부 기록에서 이번 주 목표와 과목별 시간을 그래프로 확인해요.</li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h2>무엇을 할 수 있나요?</h2>
+    <p class="hint">누르면 그 화면으로 가요. 로그인이 필요해요.</p>
+    <div class="features">
+      <a href="timer/timer.html"><img src="images/tools/timer.webp" alt="" width="240" height="240"><div><strong>타이머와 뽀모도로</strong><span>시간을 그대로 재거나, 25분 집중하고 5분 쉬는 방식으로 공부해요.</span></div></a>
+      <a href="study-records.html"><img src="images/tools/records.webp" alt="" width="240" height="240"><div><strong>공부기록</strong><span>주간·월간 그래프를 보고 일주일 목표를 정해요.</span></div></a>
+      <a href="flashcards.html"><img src="images/tools/flashcards.webp" alt="" width="240" height="240"><div><strong>플래시카드</strong><span>단어와 뜻을 카드로 만들고 뒤집으며 외워요.</span></div></a>
+      <a href="word-game.html"><img src="images/tools/quiz.webp" alt="" width="240" height="240"><div><strong>문제풀이와 단어 대결방</strong><span>과목별로 5문제씩 풀고, 최대 30명이 모여 단어로 겨뤄요.</span></div></a>
+      <a href="cloze.html"><img src="images/tools/cloze.webp" alt="" width="240" height="240"><div><strong>빈칸지문</strong><span>지문에서 외울 단어를 골라 빈칸 문제로 풀어요.</span></div></a>
+      <a href="groups.html"><img src="images/tools/groups.webp" alt="" width="240" height="240"><div><strong>공부그룹</strong><span>친구의 공부 시간을 함께 보고 채팅해요.</span></div></a>
+      <a href="attendance.html"><img src="images/tools/attendance.webp" alt="" width="240" height="240"><div><strong>출석관리</strong><span>매일 출석하고 연속 기록을 이어 가요.</span></div></a>
+      <a href="board.html"><img src="images/tools/board.webp" alt="" width="240" height="240"><div><strong>게시판</strong><span>공지를 확인하고 공부 이야기를 나눠요.</span></div></a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>XP와 등급</h2>
+    <p class="hint">꾸준히 공부하면 XP가 쌓이고, 쌓인 XP로 등급과 랭킹이 정해져요.</p>
+    <table class="xp">
+      <tr><th scope="row">매일 출석<br><span class="meta">10일 연속마다 하루 XP가 10씩 늘어요</span></th><td>100 XP부터</td></tr>
+      <tr><th scope="row">오늘의 퀘스트 3개</th><td>30 · 50 · 50 XP</td></tr>
+      <tr><th scope="row">주간 도전 3개</th><td>100 · 200 · 300 XP</td></tr>
+      <tr><th scope="row">업적</th><td>500 · 700 · 1,000 XP</td></tr>
+    </table>
+    <div id="tiers" class="tiers"></div>
+  </section>
+
+  <section class="panel faq">
+    <h2>자주 묻는 질문</h2>
+    <details><summary>화면을 닫으면 타이머가 멈추나요?</summary><p>아니요. 기본 타이머는 일시정지나 기록 저장하기를 누를 때까지 계속 흘러요. 뽀모도로는 화면을 닫아 두어도 정한 집중 시간까지만 세요.</p></details>
+    <details><summary>공부했는데 기록에 없어요.</summary><p>기록 저장하기를 눌러야 공부 기록에 들어가요. 저장하지 않은 시간은 지워지지 않고 타이머에 남아 있으니, 타이머 화면에서 저장해 주세요.</p></details>
+    <details><summary>뽀모도로의 쉬는 시간도 공부 시간에 들어가나요?</summary><p>들어가지 않아요. 집중한 시간만 저장돼요.</p></details>
+    <details><summary>친구와 어떻게 연결하나요?</summary><p>랭킹이나 게시판에서 닉네임을 누르면 그 친구의 프로필이 나와요. 서로 팔로우하면 메인 화면 오른쪽 아래에 친구의 프로필과 나와의 순위 차이가 보여요.</p></details>
+    <details><summary>화면 색을 바꿀 수 있나요?</summary><p>위쪽의 톱니바퀴 버튼을 누르면 색 테마와 그림 테마를 고를 수 있어요. 고른 테마는 이 기기에 저장돼요.</p></details>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="navigation.js?v=fc1cc468"></script>
+<script src="tiers.js?v=d995c5ae"></script>
+<script>
+const db = window.supabase.createClient(
+  "https://qhlrfjngxxqkiaywdyco.supabase.co",
+  "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h"
+);
+// 랭킹과 같은 기준으로 등급을 보여 줍니다.
+document.getElementById("tiers").append(...[...GStudyTiers.tiers].reverse().map(tier => {
+  const box = document.createElement("div"), need = document.createElement("small");
+  need.textContent = tier.min.toLocaleString("ko-KR") + " XP";
+  box.append(GStudyTiers.medal(tier), document.createElement("br"), tier.ko, need);
+  return box;
+}));
+db.auth.getSession().then(({ data }) => {
+  if (!data.session) return;
+  const start = document.getElementById("startLink");
+  start.href = "timer/timer.html";
+  start.textContent = "타이머로 공부 시작";
+});
+</script>
+<script src="timer-core.js?v=8b2306d7"></script>
+<script src="pomodoro.js?v=ada927f8"></script>
+<script src="mini-timer.js?v=42b7db4d"></script>
+</body>
+</html>

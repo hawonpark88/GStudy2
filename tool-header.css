@@ -8,6 +8,7 @@ header.tool-header {
   background:#15233b;
   color:white;
   display:flex;
+  flex-direction:row;
   align-items:center;
   justify-content:space-between;
   text-align:left !important;

@@ -10,7 +10,8 @@
   <!-- GStudy 파비콘 -->
   <link rel="icon" type="image/png" href="/favicon.png">
 
-  <link rel="stylesheet" href="timer.css?v=c252835b">
+  <link rel="stylesheet" href="timer.css?v=304db400">
+  <script src="../theme.js?v=ed20eaa3"></script>
 </head>
 <body>
   <header class="header">
@@ -23,6 +24,11 @@
       <p class="eyebrow">FOCUS TIME</p>
       <h1>공부 타이머</h1>
       <p class="subtitle">오늘도 차근차근 공부해 봐요!</p>
+
+      <div class="mode-tabs" role="group" aria-label="타이머 종류">
+        <button id="modeBasic" type="button" aria-pressed="true">기본 타이머</button>
+        <button id="modePomodoro" type="button" aria-pressed="false">뽀모도로</button>
+      </div>
 
       <div class="subject-area">
         <label for="subject">공부 과목</label>
@@ -37,9 +43,26 @@
         </div>
       </div>
 
+      <div id="pomodoroSetup" class="pomodoro-setup" hidden>
+        <div class="pomodoro-presets">
+          <button type="button" data-focus="25" data-rest="5">25분 집중 · 5분 휴식</button>
+          <button type="button" data-focus="50" data-rest="10">50분 집중 · 10분 휴식</button>
+        </div>
+        <div class="pomodoro-custom">
+          <label>집중 <input id="focusMinutes" type="number" inputmode="numeric" min="1" max="180"> 분</label>
+          <label>휴식 <input id="restMinutes" type="number" inputmode="numeric" min="1" max="60"> 분</label>
+        </div>
+        <p>4번 집중할 때마다 휴식이 3배로 길어져요. 쉬는 시간은 공부 시간에 들어가지 않아요.</p>
+        <button id="notifyBtn" class="notify-btn" type="button" hidden>다른 창을 볼 때도 알림 받기</button>
+      </div>
+
       <div class="timer-display">
         <div id="timer">00:00:00.0</div>
         <p id="timerStatus">과목을 선택하고 시작해 보세요.</p>
+        <div id="pomodoroInfo" class="pomodoro-info" hidden>
+          <div id="pomodoroDots" class="pomodoro-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p id="pomodoroCount"></p>
+        </div>
       </div>
 
       <div class="timer-buttons">
@@ -88,9 +111,8 @@
     <form method="dialog">
       <h2 id="unsavedTitle">저장되지 않은 기록이 남아 있어요</h2>
       <p id="unsavedText"></p>
-      <button id="dialogSave" class="save-btn" value="save"></button>
-      <button id="dialogStay" class="pause-btn" value="stay"></button>
-      <button id="dialogLeave" class="leave-btn" value="leave"></button>
+      <button id="dialogSave" class="save-btn" value="save">기록 저장하기</button>
+      <button id="dialogStay" class="pause-btn" value="stay">이어서 하기</button>
     </form>
   </dialog>
 
@@ -99,7 +121,9 @@
   </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../navigation.js?v=2ecfa8ef"></script>
-  <script src="timer.js?v=d2db8f01"></script>
+<script src="../navigation.js?v=fc1cc468"></script>
+  <script src="../timer-core.js?v=8b2306d7"></script>
+  <script src="../pomodoro.js?v=ada927f8"></script>
+  <script src="timer.js?v=7e0ad7e9"></script>
 </body>
 </html>

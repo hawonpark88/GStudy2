@@ -126,6 +126,22 @@
 
     button:disabled { opacity: .5; cursor: not-allowed; }
 
+    .follow-counts { display: flex; gap: 10px; margin-left: auto; }
+    .follow-counts button { min-width: 92px; background: #f0f6ff; color: #60718a; font-size: 13px; border: 2px solid transparent; }
+    .follow-counts button:hover, .follow-counts button[aria-expanded="true"] { border-color: #84c5f7; }
+    .follow-counts strong { display: block; font-size: 23px; color: #245d99; font-variant-numeric: tabular-nums; }
+    .follow-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #edf0f5; }
+    .follow-row:last-child { border: 0; }
+    .follow-row .face { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #dbe7f5; color: #315b8b; display: grid; place-items: center; font-weight: 800; }
+    .follow-row a { color: inherit; font-weight: 800; text-decoration: none; overflow-wrap: anywhere; }
+    .follow-row a:hover { text-decoration: underline; }
+    .follow-row small { display: block; color: #60718a; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 700px) {
+      .profile-top { flex-wrap: wrap; }
+      .follow-counts { width: 100%; margin: 6px 0 0; }
+      .follow-counts button { flex: 1; }
+    }
+
     .subject-row, .attendance-row {
       display: flex;
       justify-content: space-between;
@@ -147,7 +163,7 @@
       overflow-wrap: anywhere;
     }
 
-    .hidden { display: none !important; }
+    [hidden], .hidden { display: none !important; }
     #editBox summary { cursor: pointer; font-size: 20px; font-weight: 800; }
     #editBox summary .muted { font-size: 13px; font-weight: 400; margin-left: 6px; }
     #editBox[open] summary { margin-bottom: 18px; }
@@ -297,8 +313,9 @@
       .stats { grid-template-columns: 1fr; }
     }
   </style>
-<link rel="stylesheet" href="tool-header.css?v=15db3b3c">
+<link rel="stylesheet" href="tool-header.css?v=13a9b7b1">
 <link rel="stylesheet" href="tiers.css?v=9b356e43">
+<script src="theme.js?v=ed20eaa3"></script>
 </head>
 
 <body>
@@ -332,9 +349,15 @@
         <p id="gradeDisplay" class="muted"></p>
         <p id="profileMessage" class="message" role="status"></p>
       </div>
+
+      <div id="followCounts" class="follow-counts" hidden>
+        <button type="button" data-kind="followers" aria-expanded="false"><strong id="followerCount">0</strong>팔로워</button>
+        <button type="button" data-kind="following" aria-expanded="false"><strong id="followingCount">0</strong>팔로잉</button>
+      </div>
     </div>
 
     <div class="actions">
+      <button id="followBtn" type="button" hidden>팔로우</button>
       <button id="shareBtn" class="secondary" type="button">
         프로필 주소 복사
       </button>
@@ -342,6 +365,13 @@
         로그아웃
       </button>
     </div>
+  </section>
+
+  <!-- 팔로워 · 팔로잉 목록 -->
+  <section id="followCard" class="card" hidden>
+    <h2 id="followTitle">팔로워</h2>
+    <div id="followList"></div>
+    <button id="followMore" class="secondary" type="button" hidden>더 보기</button>
   </section>
 
   <!-- 프로필 편집 -->
@@ -513,7 +543,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navigation.js?v=2ecfa8ef"></script>
+<script src="navigation.js?v=fc1cc468"></script>
 <script src="achievement-icons.js?v=794bbd37"></script>
 <script src="tiers.js?v=d995c5ae"></script>
 <script src="image-tools.js?v=41ebe14f"></script>
@@ -742,6 +772,118 @@ function renderProfile(data) {
     $("statusInput").value = data.status_message || "";
     $("bioInput").value = data.bio || "";
     $("gradeInput").value = data.grade || "";
+  }
+}
+
+/* 팔로우 */
+
+let followTarget = null;   // 지금 보고 있는 프로필의 회원
+let followKind = "";       // 펼쳐 놓은 목록 (followers 또는 following)
+
+async function callRpc(name, args) {
+  const { data, error } = await db.rpc(name, args);
+  if (error) throw error;
+  return data;
+}
+
+function showFollow(summary) {
+  $("followerCount").textContent = summary.followers.toLocaleString("ko-KR");
+  $("followingCount").textContent = summary.following.toLocaleString("ko-KR");
+  $("followCounts").hidden = false;
+
+  const button = $("followBtn");
+  button.hidden = followTarget === currentUser.id;
+  setFollowButton(button, summary.is_following, summary.follows_me);
+}
+
+function setFollowButton(button, following, followsMe) {
+  button.textContent = following ? "팔로잉 · 취소하기" : followsMe ? "맞팔로우" : "팔로우";
+  button.className = following ? "secondary" : "";
+  button.dataset.on = following ? "1" : "";
+}
+
+async function loadFollow(userId) {
+  followTarget = userId;
+  try {
+    showFollow(await callRpc("follow_summary", { p_user: userId }));
+  } catch (error) {
+    console.error("팔로우 조회 오류:", error);
+  }
+}
+
+/* 버튼을 누른 사람을 팔로우하거나 취소하고, 화면의 숫자를 새로 맞춥니다. */
+async function toggleFollow(userId, button, done) {
+  button.disabled = true;
+  try {
+    done(await callRpc("set_follow", { p_user: userId, p_on: !button.dataset.on }));
+    GStudyCache.forget("friends");   // 메인페이지의 맞팔 친구 목록도 새로 불러옵니다.
+  } catch (error) {
+    showMessage("profileMessage", "팔로우 오류: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function followRow(person) {
+  const row = document.createElement("div");
+  row.className = "follow-row";
+
+  const letter = document.createElement("span");
+  letter.className = "face";
+  letter.textContent = [...person.nickname][0] || "G";
+  let face = letter;
+  if (person.avatar_url) {
+    face = document.createElement("img");
+    face.className = "face";
+    face.alt = "";
+    face.src = person.avatar_url;
+    face.onerror = () => face.replaceWith(letter);
+  }
+
+  const text = document.createElement("div");
+  const name = document.createElement("a");
+  name.href = "mypage.html?id=" + encodeURIComponent(person.id);
+  name.textContent = person.nickname + (person.is_me ? " (나)" : "");
+  text.append(name);
+  if (person.status) {
+    const status = document.createElement("small");
+    status.textContent = person.status;
+    text.append(status);
+  }
+  row.append(face, text);
+
+  if (!person.is_me) {
+    const button = document.createElement("button");
+    button.type = "button";
+    setFollowButton(button, person.is_following);
+    button.addEventListener("click", () => toggleFollow(person.id, button, async summary => {
+      setFollowButton(button, summary.is_following, summary.follows_me);
+      await loadFollow(followTarget);
+    }));
+    row.append(button);
+  }
+  return row;
+}
+
+async function loadFollowList(more = false) {
+  const kind = followKind, list = $("followList");
+  if (!more) list.replaceChildren();
+  const offset = list.querySelectorAll(".follow-row").length;
+
+  try {
+    const people = await callRpc("follow_list", { p_user: followTarget, p_kind: kind, p_offset: offset });
+    if (kind !== followKind) return;
+    list.append(...people.map(followRow));
+    $("followMore").hidden = people.length < 50;
+    if (!list.children.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = kind === "followers" ? "아직 팔로워가 없어요."
+        : "아직 팔로우한 사람이 없어요. 랭킹, 그룹, 게시판에서 닉네임을 누르면 그 사람의 프로필에서 팔로우할 수 있어요.";
+      list.append(empty);
+    }
+  } catch (error) {
+    list.textContent = "목록을 불러오지 못했습니다. " + error.message;
   }
 }
 
@@ -1416,6 +1558,8 @@ async function initialize() {
     const isOwner =
       targetId === currentUser.id;
 
+    loadFollow(targetId);
+
     // 서로 기다릴 필요가 없는 정보는 한꺼번에 불러옵니다.
     const ownData = isOwner && Promise.allSettled([
       loadStudyStats(),
@@ -1557,6 +1701,23 @@ $("saveBtn").addEventListener("click", saveProfile);
 
 $("shareBtn").addEventListener("click", copyProfileLink);
 
+$("followBtn").addEventListener("click", () => toggleFollow(followTarget, $("followBtn"), summary => {
+  showFollow(summary);
+  if (followKind) loadFollowList();
+}));
+
+document.querySelectorAll(".follow-counts button").forEach(button => button.addEventListener("click", () => {
+  followKind = followKind === button.dataset.kind ? "" : button.dataset.kind;
+  document.querySelectorAll(".follow-counts button").forEach(other =>
+    other.setAttribute("aria-expanded", String(other.dataset.kind === followKind)));
+  $("followCard").hidden = !followKind;
+  if (!followKind) return;
+  $("followTitle").textContent = followKind === "followers" ? "팔로워" : "팔로잉";
+  loadFollowList();
+}));
+
+$("followMore").addEventListener("click", () => loadFollowList(true));
+
 $("logoutBtn").addEventListener("click", async () => {
   const { error } = await db.auth.signOut();
 
@@ -1566,11 +1727,13 @@ $("logoutBtn").addEventListener("click", async () => {
   }
 
   GStudyCache.forget();
-  location.replace("index.html");
+  GStudyNavigation.go("index.html");
 });
 
 initialize();
 </script>
-
+<script src="timer-core.js?v=8b2306d7"></script>
+<script src="pomodoro.js?v=ada927f8"></script>
+<script src="mini-timer.js?v=42b7db4d"></script>
 </body>
 </html>

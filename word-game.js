@@ -8,9 +8,10 @@ const inviteUrl = code => `${location.origin}${location.pathname}?room=${code}`;
 function battleBox(alive) {
   const battles = el("div", {});
   async function loadBattles() {
-    const { invites, active } = await rpc("my_battles");
+    const [{ invites, active }, party] = await Promise.all([rpc("my_battles"), rpc("my_party")]);
     if (!alive()) return;
     battles.replaceChildren(...[
+      party && panel(el("div", { class: "head" }, el("h2", {}, "참가 중인 단어 대결방이 있어요"), button("돌아가기", async () => { location.hash = "party=" + party; }))),
       active && panel(el("div", { class: "head" }, el("h2", {}, "진행 중인 대결이 있어요"), button("돌아가기", async () => go(active)))),
       invites.length && panel(el("h2", {}, "받은 대결 초대"), invites.map(invite => el("div", { class: "item" },
         el("div", {}, el("strong", {}, `${invite.host}님의 초대`), el("p", { class: "meta" }, invite.title)),
@@ -24,6 +25,17 @@ function battleBox(alive) {
   return battles;
 }
 
+/* 입장 코드 입력칸. 다인원 대결과 1:1 대결 코드를 모두 받습니다. */
+function codeBox(id) {
+  const input = el("input", { id, maxLength: 6, placeholder: "예: AB3K7P", autocomplete: "off", autocapitalize: "characters" });
+  const enter = button("입장하기", async () => {
+    if (!input.value.trim()) { input.focus(); throw new Error("입장 코드를 입력해 주세요."); }
+    location.hash = await PartyGame.join(input.value);
+  });
+  input.addEventListener("keydown", event => { if (event.key === "Enter") enter.click(); });
+  return [el("label", { htmlFor: id }, "입장 코드"), input, el("div", { class: "actions" }, enter)];
+}
+
 async function hubView(_, alive) {
   const count = el("strong", {}, "…");
   QuizGame.review.list().then(rows => { count.textContent = rows.length ? `${rows.length}문제` : "아직 없어요"; }, error => { console.error(error); count.textContent = "불러오지 못했어요"; });
@@ -31,19 +43,18 @@ async function hubView(_, alive) {
     panel(el("h2", {}, "과목 고르기"), QuizGame.subjectTiles()),
     el("div", { class: "two" },
       panel(el("h2", {}, "복습 목록"), el("p", { class: "hint" }, "틀린 문제가 자동으로 모여요. ", count), el("div", { class: "actions" }, el("a", { class: "btn", href: "#review" }, "복습하기"))),
-      panel(el("h2", {}, "내 단어 카드 게임"), el("p", { class: "hint" }, "플래시카드로 만든 단어로 혼자 풀거나 친구와 대결해요."), el("div", { class: "actions" }, el("a", { class: "btn", href: "#cards" }, "카드 게임·친구 대결"))))];
+      panel(el("h2", {}, "내 단어 카드 게임"), el("p", { class: "hint" }, "플래시카드로 만든 단어로 혼자 풀거나 친구와 대결해요."), el("div", { class: "actions" }, el("a", { class: "btn", href: "#cards" }, "카드 게임·친구 대결")))),
+    panel(el("h2", {}, "단어 대결방"), el("p", { class: "hint" }, "최대 30명이 같은 문제를 동시에 풀고 순위를 겨뤄요."),
+      el("div", { class: "two party-entry" },
+        el("div", {}, el("h3", {}, "방 만들기"), el("p", { class: "hint" }, "단어와 문제 수를 고르고 코드로 친구들을 불러요."), el("div", { class: "actions" }, el("a", { class: "btn", href: "#party-new" }, "대결방 만들기"))),
+        el("div", {}, el("h3", {}, "참가하기"), codeBox("partyCode"))))];
 }
 
 async function cardsView(_, alive) {
   const decks = check(await db.from("flashcard_decks").select("id, title, flashcards(status)").order("updated_at", { ascending: false }));
   const battles = el("div", {}, el("a", { class: "back", href: "#" }, "‹ 문제풀이 첫 화면"), battleBox(alive));
 
-  const codeInput = el("input", { id: "roomCode", maxLength: 6, placeholder: "예: AB3K7P", autocomplete: "off", autocapitalize: "characters" });
-  const joinPanel = panel(el("h2", {}, "코드로 대결 들어가기"), el("label", { htmlFor: "roomCode" }, "입장 코드"), codeInput,
-    el("div", { class: "actions" }, button("입장하기", async () => {
-      if (!codeInput.value.trim()) throw new Error("입장 코드를 입력해 주세요.");
-      go(await rpc("join_battle", { p_code: codeInput.value }));
-    })));
+  const joinPanel = panel(el("h2", {}, "코드로 대결 들어가기"), codeBox("roomCode"));
   const help = guide(!decks.length, ["카드 고르기", "플래시카드로 만든 단어가 문제로 나와요."], ["혼자 또는 친구와", "친구에게는 6자리 코드를 보내요."], ["뜻 고르기", "빨리 맞힐수록 점수가 높아요."]);
   if (!decks.length) return [battles, help, panel(el("h2", {}, "먼저 단어 카드를 만들어요"), el("p", { class: "hint" }, "뜻이 다른 카드 4장부터 게임을 할 수 있어요. 친구가 만든 대결은 카드 없이도 들어갈 수 있어요."),
     el("div", { class: "actions" }, el("a", { class: "btn", href: "flashcards.html#new" }, "카드 만들기"))), joinPanel];
@@ -61,9 +72,10 @@ async function cardsView(_, alive) {
     el("div", { class: "two" },
       panel(el("h2", {}, "혼자 하기"), el("p", { class: "hint" }, "내 카드로 게임하듯 외워요."),
         el("div", { class: "actions" }, button("시작하기", solo(false)), button("다시 공부할 단어만", solo(true), "secondary"))),
-      panel(el("h2", {}, "친구와 대결"), el("label", { htmlFor: "invite" }, "상대방 닉네임 (선택)"), nickname,
+      panel(el("h2", {}, "친구와 1:1 대결"), el("label", { htmlFor: "invite" }, "상대방 닉네임 (선택)"), nickname,
         el("div", { class: "actions" }, button("대결방 만들기", async () =>
-          go(await rpc("create_battle", { p_deck: deck.value, p_count: Number(count.value), p_invite: nickname.value })))))),
+          go(await rpc("create_battle", { p_deck: deck.value, p_count: Number(count.value), p_invite: nickname.value })))),
+        el("p", { class: "hint" }, "셋 이상이면 ", el("a", { href: "#party-new" }, "단어 대결방"), "에서 하세요."))),
     joinPanel];
 }
 
@@ -176,6 +188,7 @@ async function gameView(id, alive) {
 
   function finish() {
     asking = false;
+    GStudyCache.forget("quests", "achievements");
     const wrong = state.review.filter(item => !item.correct);
     const headline = state.kind === "solo" ? `${state.total}문제 중 ${state.me.correct}문제 정답!`
       : { win: "승리했어요!", lose: "아쉽게 졌어요", draw: "무승부예요" }[state.result];
@@ -195,6 +208,12 @@ async function gameView(id, alive) {
 }
 
 start(async () => {
+  const party = params.get("party");
+  if (party && !location.hash) {
+    history.replaceState(null, "", location.pathname);
+    try { history.replaceState(null, "", "#party=" + await rpc("join_party", { p_code: party })); }
+    catch (error) { notice(error.message, true); }
+  }
   const room = params.get("room");
   if (room && !location.hash) {
     history.replaceState(null, "", location.pathname);
@@ -202,5 +221,5 @@ start(async () => {
     catch (error) { notice(error.message, true); }
   }
   if (params.get("deck") && !location.hash) history.replaceState(null, "", "#cards");
-  routes($("app"), { "": hubView, cards: cardsView, game: gameView, subject: QuizGame.subjectView, play: QuizGame.playView, review: QuizGame.reviewView });
+  routes($("app"), { "": hubView, cards: cardsView, game: gameView, party: PartyGame.view, "party-new": PartyGame.newView, subject: QuizGame.subjectView, play: QuizGame.playView, review: QuizGame.reviewView });
 });

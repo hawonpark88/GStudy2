@@ -32,7 +32,8 @@ h1{margin:12px 0;font-size:32px}.hero p{color:#d0ddef;line-height:1.6;margin:0}
 .tier-item .tier-medal{display:block;margin-bottom:8px}
 @media(max-width:500px){.row{grid-template-columns:30px 42px minmax(0,1fr) auto;gap:6px}.row .tier-medal{width:42px;height:42px}.xp{font-size:12px}}
 </style>
-<link rel="stylesheet" href="tool-header.css?v=15db3b3c">
+<link rel="stylesheet" href="tool-header.css?v=13a9b7b1">
+<script src="theme.js?v=ed20eaa3"></script>
 </head>
 <body>
 <header class="tool-header">
@@ -46,7 +47,7 @@ h1{margin:12px 0;font-size:32px}.hero p{color:#d0ddef;line-height:1.6;margin:0}
 <section class="panel"><h2>티어 기준</h2><p>누적 XP가 최소 기준에 도달하면 해당 티어가 됩니다.</p><div id="tierGuide" class="tier-guide"></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navigation.js?v=2ecfa8ef"></script>
+<script src="navigation.js?v=fc1cc468"></script>
 <script src="tiers.js?v=d995c5ae"></script>
 <script>
 const db = window.supabase.createClient(
@@ -121,5 +122,8 @@ function renderRanking(members) {
 document.getElementById("retry").addEventListener("click", loadRanking);
 loadRanking();
 </script>
+<script src="timer-core.js?v=8b2306d7"></script>
+<script src="pomodoro.js?v=ada927f8"></script>
+<script src="mini-timer.js?v=42b7db4d"></script>
 </body>
 </html>

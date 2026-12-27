@@ -219,6 +219,13 @@ const QuizGame = (() => {
     }
   };
 
+  /* 내신·모의고사 유형 문제의 출처입니다. 실제 기출이 아니라 유형에 맞춰 새로 쓴 문제라서 그대로 밝힙니다.
+     복습 목록의 문제도 저장된 이름(label)으로 알아냅니다. */
+  const sourceOf = label => {
+    const kind = Object.entries(subjects.eng.games.exam[0]).find(([, name]) => String(label).endsWith(name));
+    return kind ? `출처: GStudy 자체 제작 (${subjects.eng.levels[kind[0]]} ${kind[1].replace(" 문제", "")})` : null;
+  };
+
   /* ---------- 문제 풀이 화면 ---------- */
   function play(items, { title, back, again, save, solved }) {
     const root = panel(), missed = [];
@@ -229,7 +236,7 @@ const QuizGame = (() => {
     };
     function ask() {
       if (index >= items.length) return finish();
-      const item = items[index], result = el("div", { role: "status" });
+      const item = items[index], result = el("div", { role: "status" }), source = sourceOf(item.row?.label || title);
       let done = false, controls;
       const grade = (ok, chosen) => {
         if (done) return;
@@ -258,6 +265,7 @@ const QuizGame = (() => {
       root.replaceChildren(...[
         el("div", { class: "head" }, el("span", { class: "meta" }, `${title} · ${index + 1} / ${items.length}`), el("a", { class: "btn small secondary", href: back }, "그만하기")),
         el("div", { class: "track" }, el("i", { style: `width:${index / items.length * 100}%` })),
+        source && el("span", { class: "tag source" }, source),
         item.topic && el("span", { class: "tag topic" }, item.topic),
         item.passage && el("div", { class: "quiz-passage" + (item.lines ? " formula" : "") }, item.passage),
         el("p", { class: "quiz-q" }, item.q), item.hint && el("p", { class: "hint" }, item.hint), controls, result].filter(Boolean));
@@ -386,5 +394,5 @@ const QuizGame = (() => {
     draw();
     return root;
   }
-  return { subjectTiles, subjectView, playView, reviewView, review };
+  return { subjectTiles, subjectView, playView, reviewView, review, banksReady };
 })();

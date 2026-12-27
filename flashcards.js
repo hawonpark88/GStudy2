@@ -56,8 +56,9 @@ async function editView(id) {
 
   const scan = scanBox("words", data => {
     [...rows.children].forEach(row => { const c = row.read(); if (!c.word && !c.meaning) row.remove(); });
-    data.cards.forEach(card => addRow({ word: card.word, meaning: card.meaning }));
-    return `단어 ${data.cards.length}개를 가져왔어요.`;
+    const room = Math.max(0, 300 - rows.children.length), cards = data.cards.slice(0, room);
+    cards.forEach(card => addRow({ word: card.word, meaning: card.meaning }));
+    return `단어 ${cards.length}개를 가져왔어요.` + (cards.length < data.cards.length ? ` 한 묶음은 300장까지라 ${data.cards.length - cards.length}개는 뺐어요.` : "");
   });
   const save = button("저장", async () => {
     const cards = [...rows.children].map(row => row.read()).filter(card => card.word || card.meaning);
@@ -66,6 +67,7 @@ async function editView(id) {
     const half = cards.findIndex(card => !card.word || !card.meaning);
     if (half >= 0) throw new Error(`단어와 뜻을 모두 입력해 주세요. (${cards[half].word || cards[half].meaning})`);
     await rpc("save_deck", { p_id: id || null, p_title: title.value, p_cards: cards });
+    GStudyCache.forget("quests");
     notice("저장했습니다.");
     location.hash = "";
   });

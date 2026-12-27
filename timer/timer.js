@@ -10,12 +10,11 @@ const db = window.supabase.createClient(
 const $ = (id) => document.getElementById(id);
 
 let user = null;
-let activeSession = null;
 let records = [];      // 저장한 공부 기록 (누적 시간과 달력에 들어갑니다)
-let unsaved = [];      // 일시정지했지만 아직 저장하지 않은 시간
-let leaving = false;   // 안내 창에서 나가기를 골랐을 때
-let ticker = null;
-let busy = false;
+
+// 진행 중인 공부와 저장하지 않은 시간은 모든 화면이 함께 쓰는 timer-core.js에 있습니다.
+const T = window.GStudyTimer;
+const P = window.GStudyPomodoro;
 
 let selectedDate = dateKey(new Date());
 let calendarMonth = new Date();
@@ -41,14 +40,8 @@ function formatTime(seconds) {
   ].join(":") + "." + decimal;
 }
 
-// 진행 중인 공부는 이 기기에서 시작한 때(clientStart)부터 잽니다. 기기와 서버의 시계가 달라도 맞습니다.
 function elapsedSeconds(record) {
-  const start = record.clientStart ?? new Date(record.started_at).getTime();
-  const end = record.ended_at
-    ? new Date(record.ended_at).getTime()
-    : Date.now();
-
-  return Math.max(0, (end - start) / 1000);
+  return Math.max(0, (new Date(record.ended_at) - new Date(record.started_at)) / 1000);
 }
 
 function readableTime(seconds) {
@@ -62,15 +55,6 @@ function readableTime(seconds) {
     .filter(Boolean).join(" ");
 }
 
-function hasUnsaved() {
-  return Boolean(activeSession) || unsaved.length > 0;
-}
-
-function unsavedSeconds() {
-  return [...unsaved, ...(activeSession ? [activeSession] : [])]
-    .reduce((sum, record) => sum + elapsedSeconds(record), 0);
-}
-
 function getSelectedSubject() {
   return $("subject").value.trim();
 }
@@ -80,51 +64,118 @@ function showMessage(text) {
 }
 
 function setButtons() {
-  const running = Boolean(activeSession);
+  const running = Boolean(T.active);
   const subject = getSelectedSubject();
-  const locked = busy || hasUnsaved();
+  const locked = T.busy || T.hasUnsaved;
 
-  $("start").textContent = unsaved.length ? "계속하기" : "시작";
-  $("start").disabled = busy || running || !user || !subject;
-  $("pause").disabled = busy || !running;
-  $("save").disabled = busy || !hasUnsaved();
-  $("reset").disabled = busy || !hasUnsaved();
+  $("start").textContent = P.phase === "break" ? "쉬는 시간 건너뛰기"
+    : P.phase === "ready" ? "다음 집중 시작"
+    : P.on && P.phase === "idle" ? "집중 시작"
+    : T.unsaved.length ? "계속하기" : "시작";
+  $("start").disabled = T.busy || running || !user || !subject;
+  $("pause").disabled = T.busy || !running;
+  $("save").disabled = T.busy || !T.hasUnsaved;
+  $("reset").disabled = T.busy || !T.hasUnsaved;
   $("subject").disabled = locked;
 
   document.querySelectorAll(".subject-chip").forEach((button) => {
     button.disabled = locked;
   });
+
+  const inRound = P.phase === "focus" || P.phase === "break";
+
+  $("modeBasic").setAttribute("aria-pressed", String(!P.on));
+  $("modePomodoro").setAttribute("aria-pressed", String(P.on));
+  $("modeBasic").disabled = $("modePomodoro").disabled = !user || T.busy || running;
+
+  $("pomodoroSetup").hidden = $("pomodoroInfo").hidden = !P.on;
+  document.querySelectorAll(".pomodoro-presets button").forEach((button) => {
+    button.disabled = inRound;
+    button.setAttribute("aria-pressed",
+      String(Number(button.dataset.focus) === P.focus && Number(button.dataset.rest) === P.rest));
+  });
+
+  for (const [id, value] of [["focusMinutes", P.focus], ["restMinutes", P.rest]]) {
+    $(id).disabled = inRound;
+    if (document.activeElement !== $(id)) $(id).value = value;
+  }
+
+  $("notifyBtn").hidden = !("Notification" in window) || Notification.permission !== "default";
 }
 
 // ==========================================
 // 타이머 표시 (저장하기 전의 시간만 보여 줍니다)
 // ==========================================
 
+// 뽀모도로에서는 이번 집중이나 휴식의 남은 시간을 거꾸로 셉니다.
+function countdown(seconds) {
+  const left = Math.ceil(seconds);
+  const hours = Math.floor(left / 3600);
+
+  return [
+    ...(hours ? [hours] : []),
+    String(Math.floor((left % 3600) / 60)).padStart(2, "0"),
+    String(left % 60).padStart(2, "0")
+  ].join(":");
+}
+
+function updatePomodoro(subject) {
+  const round = P.done % 4;
+
+  $("timer").textContent = countdown(P.left);
+  $("timerStatus").textContent =
+    P.phase === "break" ? (P.long ? "긴 휴식 시간이에요. 푹 쉬어요." : "쉬는 시간이에요. 잠깐 쉬어요.")
+    : P.phase === "ready" ? "쉬는 시간이 끝났어요. 다음 집중을 시작해 보세요."
+    : T.active ? `${subject} 집중 중`
+    : P.phase === "focus" ? `${subject} 일시정지 · 아직 저장하지 않았어요`
+    : subject ? `${subject} ${P.focus}분 집중을 시작해 보세요.`
+    : "과목을 선택하고 시작해 보세요.";
+
+  // 네 번째 집중을 마치고 긴 휴식을 하는 동안에는 네 칸을 모두 채워 둡니다.
+  const filled = P.resting && P.long ? 4 : round;
+
+  [...$("pomodoroDots").children].forEach((dot, index) => {
+    dot.className = index < filled ? "done" : index === filled && P.phase === "focus" ? "now" : "";
+  });
+
+  $("pomodoroCount").textContent = `오늘 ${P.done}번 집중 완료` +
+    (T.hasUnsaved ? ` · 저장할 공부 시간 ${formatTime(T.seconds).split(".")[0]}` : "");
+}
+
 function updateTimer() {
   const subject = getSelectedSubject();
 
-  $("timer").textContent = formatTime(unsavedSeconds());
+  document.querySelector(".timer-display").classList.toggle("resting", P.resting);
 
-  $("timerStatus").textContent = activeSession
+  if (P.on) {
+    updatePomodoro(subject);
+    return;
+  }
+
+  $("timer").textContent = formatTime(T.seconds);
+
+  $("timerStatus").textContent = T.active
     ? `${subject} 공부 중`
-    : unsaved.length
+    : T.unsaved.length
       ? `${subject} 일시정지 · 아직 저장하지 않았어요`
       : subject
         ? `${subject} 공부를 시작해 보세요.`
         : "과목을 선택하고 시작해 보세요.";
 }
 
-function startTicker() {
-  stopTicker();
+// 타이머가 바뀔 때마다 불립니다. 다른 탭이나 미니 타이머에서 누른 것도 여기로 옵니다.
+function timerChanged({ saved } = {}) {
+  if (T.hasUnsaved) $("subject").value = T.subject;
+  else if (P.resting && !getSelectedSubject()) $("subject").value = P.subject;
 
-  ticker = setInterval(updateTimer, 100);
-}
-
-function stopTicker() {
-  if (ticker) {
-    clearInterval(ticker);
-    ticker = null;
+  if (saved && user) {
+    showRecords([...records, ...saved]
+      .sort((a, b) => new Date(a.started_at) - new Date(b.started_at)));
+    GStudyCache.put("timer", user.id, records);
   }
+
+  updateTimer();
+  setButtons();
 }
 
 // ==========================================
@@ -150,41 +201,12 @@ function showRecords(list) {
   renderCalendar();
 }
 
-// 서버에 요청하고 결과(진행 중인 공부, 저장하지 않은 시간)를 한 번에 받습니다.
-// seconds는 버튼을 누른 순간까지의 시간이라서, 요청이 늦게 도착해도 공부 시간이 늘어나지 않습니다.
-async function syncTimer(action, seconds = null) {
-  const { data, error } = await db.rpc("timer_sync", {
-    p_action: action,
-    p_seconds: seconds
-  });
-
-  if (error) throw error;
-
-  return data;
-}
-
-function applyTimer(state) {
-  unsaved = state.unsaved;
-  activeSession = state.active && {
-    ...state.active,
-    clientStart: Date.now() -
-      (new Date(state.now) - new Date(state.active.started_at))
-  };
-
-  if (hasUnsaved()) {
-    $("subject").value = (activeSession || unsaved.at(-1)).subject;
-  }
-
-  if (activeSession) startTicker();
-  else stopTicker();
-}
-
 // ==========================================
-// 공부 시작
+// 시작 · 일시정지 · 기록 저장하기 · 초기화
 // ==========================================
 
 async function startTimer() {
-  if (busy || activeSession) return;
+  if (T.busy || T.active) return;
 
   const subject = getSelectedSubject();
 
@@ -199,125 +221,43 @@ async function startTimer() {
     return;
   }
 
-  const start = new Date();
-
-  // 누르는 즉시 시간이 흐르고, 서버 저장은 뒤에서 진행합니다.
-  busy = true;
-  activeSession = {
-    subject,
-    started_at: start.toISOString(),
-    clientStart: start.getTime()
-  };
-  startTicker();
-  updateTimer();
-  setButtons();
-
   try {
-
-    const { data, error } = await db
-      .from("study_sessions")
-      .insert({
-        user_id: user.id,
-        subject,
-        started_at: start.toISOString(),
-        duration_seconds: 0
-      })
-      .select()
-      .single();
-
-    if (error) throw error;
-
-    activeSession = { ...data, clientStart: start.getTime() };
-
-    showMessage(`${subject} 공부를 시작했습니다!`);
-
+    await P.start(subject);
+    showMessage(P.on
+      ? `${subject} 집중을 시작했어요! ${P.focus}분이 지나면 저절로 멈추고 쉬는 시간이 돼요.`
+      : `${subject} 공부를 시작했습니다! 다른 화면으로 가도 타이머는 계속 켜져 있어요.`);
   } catch (error) {
-    activeSession = null;
-    stopTicker();
     showMessage("시작 실패: " + error.message);
-
-  } finally {
-    busy = false;
-    setButtons();
-    updateTimer();
   }
 }
 
-// ==========================================
-// 일시정지 · 기록 저장하기 · 초기화
-// ==========================================
-
-// 누르는 즉시 화면을 바꾸고 서버에 요청합니다. 실패하면 누르기 전으로 되돌립니다.
-async function changeTimer(action, failed) {
-  if (busy) return false;
-
-  const before = { activeSession, unsaved };
-  const seconds = activeSession ? elapsedSeconds(activeSession) : null;
-
-  busy = true;
-  stopTicker();
-
-  if (activeSession) {
-    const { subject, started_at } = activeSession;
-
-    unsaved = [...unsaved, {
-      subject,
-      started_at,
-      ended_at: new Date(new Date(started_at).getTime() + seconds * 1000).toISOString()
-    }];
-    activeSession = null;
-  }
-
-  updateTimer();
-  setButtons();
-
+// 요청이 실패하면 타이머는 누르기 전으로 돌아가고, 이유를 보여 줍니다.
+async function change(task, failed) {
   try {
-    const state = await syncTimer(action, seconds);
-
-    applyTimer(state);
-
-    if (state.saved.length) {
-      showRecords([...records, ...state.saved]
-        .sort((a, b) => new Date(a.started_at) - new Date(b.started_at)));
-      GStudyCache.put("timer", user.id, records);
-      GStudyCache.forget("records", "growth", "achievements", "ranking");
-    }
-
-    return true;
-
+    return Boolean(await task());
   } catch (error) {
     console.error(error);
-    ({ activeSession, unsaved } = before);
-    if (activeSession) startTicker();
     showMessage(`${failed}: ` + error.message);
     return false;
-
-  } finally {
-    busy = false;
-    setButtons();
-    updateTimer();
   }
 }
 
 async function pauseTimer() {
-  if (!activeSession) return;
+  if (!T.active) return;
 
   showMessage("잠시 멈췄어요. 공부를 마쳤다면 기록 저장하기를 눌러 주세요.");
-  await changeTimer("pause", "일시정지 실패");
+  await change(() => T.pause(), "일시정지 실패");
 }
 
 async function saveTimer() {
-  // 앞서 누른 버튼을 처리하는 중이면 끝난 다음에 저장합니다.
-  while (busy) await new Promise((resolve) => setTimeout(resolve, 50));
-
-  if (!hasUnsaved()) return false;
+  if (!T.hasUnsaved) return false;
 
   const subject = getSelectedSubject();
-  const time = readableTime(unsavedSeconds());
+  const time = readableTime(T.seconds);
 
   showMessage("저장하는 중...");
 
-  const saved = await changeTimer("save", "저장 실패");
+  const saved = await change(() => T.save(), "저장 실패");
 
   if (saved) showMessage(`${subject} ${time} 저장 완료! 누적 공부 시간에 더했어요.`);
 
@@ -325,94 +265,86 @@ async function saveTimer() {
 }
 
 async function resetTimer() {
-  if (busy || !hasUnsaved()) return;
+  if (T.busy || !T.hasUnsaved) return;
 
   const confirmed = confirm(
-    `저장하지 않은 기록(${getSelectedSubject()} ${readableTime(unsavedSeconds())})을 지우고 0초로 돌아갈까요?\n\n` +
+    `저장하지 않은 기록(${getSelectedSubject()} ${readableTime(T.seconds)})을 지우고 0초로 돌아갈까요?\n\n` +
     "이미 저장한 공부 기록과 달력은 그대로 유지됩니다."
   );
 
   if (!confirmed) return;
 
-  if (await changeTimer("discard", "초기화 실패")) {
+  if (await change(() => T.discard(), "초기화 실패")) {
+    P.stop();
     showMessage("타이머가 초기화되었습니다!");
   }
+}
+
+// ==========================================
+// 뽀모도로
+// ==========================================
+
+let lastPhase = "idle";
+
+function pomodoroChanged() {
+  if (lastPhase === "focus" && P.phase === "break") {
+    showMessage(`${P.focus}분 집중을 마쳤어요! 공부를 끝내려면 기록 저장하기를 눌러 주세요.`);
+  }
+
+  lastPhase = P.phase;
+  timerChanged();
+}
+
+function setupPomodoro() {
+  $("modeBasic").addEventListener("click", () => { if (P.on) P.turn(false); });
+  $("modePomodoro").addEventListener("click", () => { if (!P.on) P.turn(true); });
+
+  document.querySelectorAll(".pomodoro-presets button").forEach((button) => {
+    button.addEventListener("click", () => P.setup(button.dataset.focus, button.dataset.rest));
+  });
+
+  for (const id of ["focusMinutes", "restMinutes"]) {
+    $(id).addEventListener("change", () => {
+      P.setup($("focusMinutes").value, $("restMinutes").value);
+      $(id).value = id === "focusMinutes" ? P.focus : P.rest;
+    });
+  }
+
+  $("notifyBtn").addEventListener("click", async () => {
+    await Notification.requestPermission();
+    setButtons();
+  });
+
+  window.addEventListener("pagehide", P.listen(pomodoroChanged));
 }
 
 // ==========================================
 // 저장하지 않은 기록 안내
 // ==========================================
 
-// 안내 창을 띄우고 "save", "leave", "stay" 중 고른 것을 돌려줍니다.
-function askUnsaved({ save, leave, stay }) {
-  const dialog = $("unsavedDialog");
-  const time = document.createElement("strong");
-
-  time.textContent = `${getSelectedSubject()} ${readableTime(unsavedSeconds())}`;
-  $("unsavedText").replaceChildren(time, activeSession
-    ? " · 저장해야 누적 공부 시간에 들어가요. 지금은 타이머가 켜져 있어서, 그냥 나가면 시간이 계속 흘러가요."
-    : " · 저장해야 누적 공부 시간에 들어가요. 그냥 나가도 기록은 타이머에 남아 있어요.");
-
-  $("dialogSave").textContent = save;
-  $("dialogLeave").textContent = leave || "";
-  $("dialogLeave").hidden = !leave;
-  $("dialogStay").textContent = stay;
-
-  return new Promise((resolve) => {
-    dialog.addEventListener("close", () => {
-      resolve(dialog.returnValue || "stay");
-    }, { once: true });
-
-    dialog.returnValue = "";
-    dialog.showModal();
-  });
-}
-
-// 사이트 안의 다른 화면으로 가는 링크를 눌렀을 때
-async function confirmLeave(event) {
-  const link = event.target.closest("a[href]");
-
-  if (!link || !hasUnsaved() || event.defaultPrevented || event.button !== 0 ||
-      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-      link.target === "_blank" || !$("unsavedDialog").showModal) return;
-
-  event.preventDefault();
-
-  const choice = await askUnsaved({
-    save: "저장하고 나가기",
-    leave: "저장하지 않고 나가기",
-    stay: "계속 공부하기"
-  });
-
-  if (choice === "stay") return;
-  if (choice === "save" && !(await saveTimer())) return;
-
-  leaving = true;
-  location.href = link.href;
-}
-
-// 창을 닫거나 새로고침, 뒤로 가기를 할 때는 브라우저가 정한 안내 창이 뜹니다.
-function warnBeforeUnload(event) {
-  if (leaving || !hasUnsaved()) return;
-
-  event.preventDefault();
-  event.returnValue = "";
-}
-
-// 저장하지 않은 기록을 두고 나갔다가 다시 들어왔을 때
+// 저장하지 않은 기록을 두고 사이트를 나갔다가 다시 들어왔을 때 한 번 알려 줍니다.
+// 사이트 안에서 화면을 옮겨 다닐 때는 미니 타이머가 이어서 보여 주므로 묻지 않습니다.
 async function remindUnsaved() {
-  if (!hasUnsaved()) return;
+  if (!T.hasUnsaved || T.known) return;
 
+  T.seen();
   showMessage("저장하지 않은 기록이 남아 있어요. 기록 저장하기를 눌러 주세요.");
 
-  if (!$("unsavedDialog").showModal) return;
+  const dialog = $("unsavedDialog");
 
-  const choice = await askUnsaved({
-    save: "기록 저장하기",
-    stay: "이어서 하기"
-  });
+  if (!dialog.showModal) return;
 
-  if (choice === "save") await saveTimer();
+  const time = document.createElement("strong");
+
+  time.textContent = `${T.subject} ${readableTime(T.seconds)}`;
+  $("unsavedText").replaceChildren(time, " · 기록 저장하기를 눌러야 누적 공부 시간에 들어가요.");
+
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue === "save") saveTimer();
+  }, { once: true });
+
+  dialog.returnValue = "";
+  dialog.showModal();
 }
 
 // ==========================================
@@ -619,8 +551,14 @@ function setupEvents() {
   $("save").addEventListener("click", saveTimer);
   $("reset").addEventListener("click", resetTimer);
 
-  document.addEventListener("click", confirmLeave);
-  window.addEventListener("beforeunload", warnBeforeUnload);
+  // 메인페이지 가운데에 떠 있을 때는 바깥 메인페이지가 이 일을 합니다.
+  if (!GStudyNavigation.embedded) T.warnOnLeave();
+
+  const stop = T.listen(timerChanged);
+  window.addEventListener("pagehide", stop);
+  setupPomodoro();
+  setInterval(() => { if (T.active || P.phase === "break") updateTimer(); }, 100);
+
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) location.reload();
   });
@@ -632,7 +570,7 @@ function setupEvents() {
 
   document.querySelectorAll(".subject-chip").forEach((button) => {
     button.addEventListener("click", () => {
-      if (hasUnsaved() || busy) return;
+      if (T.hasUnsaved || T.busy) return;
 
       $("subject").value = button.dataset.subject;
 
@@ -674,11 +612,11 @@ async function initialize() {
 
     await Promise.all([
       GStudyCache.load("timer", user.id, fetchRecords, showRecords),
-      syncTimer("state").then(applyTimer)
+      T.connect(db, user.id)
     ]);
 
-    updateTimer();
-    setButtons();
+    lastPhase = P.phase;
+    timerChanged();
 
     showMessage("공부 기록을 불러왔습니다!");
     await remindUnsaved();

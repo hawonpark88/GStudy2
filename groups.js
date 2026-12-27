@@ -1,18 +1,19 @@
 const { el, rpc, notice, button, empty, guide, routes, every, start, duration, $ } = GS;
 const panel = (...children) => el("section", { class: "panel" }, ...children);
-/* 어디까지 읽었는지는 이 기기에만 기억합니다. */
-const seen = {
-  get(id) { try { return Number(localStorage.getItem("gstudy-chat-" + id)) || 0; } catch { return 0; } },
-  set(id, last) { try { localStorage.setItem("gstudy-chat-" + id, last); } catch {} }
-};
+/* 카카오톡처럼 안 읽은 메시지 수를 보여 주는 숫자. 어디까지 읽었는지는 서버에 저장되어 어느 기기에서나 같습니다. */
+function unreadBadge() {
+  const node = el("span", { class: "count", hidden: true });
+  return Object.assign(node, { show(count) { node.hidden = !count; node.textContent = count > 99 ? "99+" : count; node.setAttribute("aria-label", `안 읽은 메시지 ${count}개`); } });
+}
 
 async function listView(_, alive) {
   const root = el("div", {});
   const name = el("input", { id: "groupName", maxLength: 40, placeholder: "예: 1반 스터디" });
   const lists = el("div", {});
   let help;
+  const badgeOf = count => { const badge = unreadBadge(); badge.show(count || 0); return badge; };
   async function load() {
-    const [{ groups, invites }, chats] = await Promise.all([rpc("my_groups"), rpc("my_group_chats").catch(() => ({}))]);
+    const [{ groups, invites }, unread] = await Promise.all([rpc("my_groups"), rpc("my_group_unread")]);
     if (!alive()) return;
     const respond = (invite, accept) => async () => {
       const id = await rpc("respond_group_invite", { p_invite: invite.id, p_accept: accept });
@@ -25,7 +26,7 @@ async function listView(_, alive) {
         el("div", {}, el("strong", {}, invite.name), el("p", { class: "meta" }, `${invite.inviter}님이 초대했어요.`)),
         el("div", { class: "actions" }, button("수락", respond(invite, true), "small good"), button("거절", respond(invite, false), "small secondary"))))),
       panel(el("h2", {}, "내 그룹"), groups.length ? groups.map(group => el("div", { class: "item" },
-        el("div", {}, el("strong", {}, group.name), chats[group.id] > seen.get(group.id) && el("span", { class: "dot" }, "새 메시지"), el("p", { class: "meta" }, `멤버 ${group.members}명` + (group.is_owner ? " · 내가 그룹장" : ""))),
+        el("div", {}, el("strong", {}, group.name), badgeOf(unread.groups[group.id]?.unread), el("p", { class: "meta" }, `멤버 ${group.members}명` + (group.is_owner ? " · 내가 그룹장" : ""))),
         el("a", { class: "btn small", href: "#group=" + group.id }, "들어가기"))) : empty("아직 참여한 그룹이 없어요."))
     ].filter(Boolean));
   }
@@ -41,12 +42,12 @@ async function listView(_, alive) {
 }
 
 /* 그룹 채팅. 3초마다 새 메시지를 확인합니다. */
-function chatView(id, isOwner, onUnread) {
+function chatView(id, isOwner, readId, onUnread) {
   const list = el("div", { class: "chat", role: "log", "aria-label": "그룹 채팅", tabIndex: 0 });
   const input = el("input", { id: "message", maxLength: 500, placeholder: "메시지 입력", autocomplete: "off", "aria-label": "메시지" });
   const error = el("p", { class: "error-text", role: "alert" });
   const nodes = new Map();
-  let last = 0, open = false, busy = false;
+  let last = 0, open = false, busy = false, sent = readId;
   const dayOf = value => new Date(value).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "short" });
   const timeOf = value => new Date(value).toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit" });
 
@@ -70,9 +71,18 @@ function chatView(id, isOwner, onUnread) {
     if (!nodes.size) list.append(el("p", { class: "state" }, "첫 메시지를 보내 보세요."));
   }
   function unread() {
-    if (open) { seen.set(id, last); return onUnread(0); }
-    const from = seen.get(id);
-    onUnread([...nodes.values()].filter(({ item }) => !item.is_me && item.id > from).length);
+    // 채팅을 열어 두고 실제로 보고 있을 때만 읽은 것으로 칩니다.
+    if (open && !document.hidden) {
+      onUnread(0);
+      if (last > readId) readId = last;
+      if (readId > sent) {
+        const upTo = sent = readId;
+        rpc("mark_group_read", { p_group: id, p_last: upTo }).then(() => GStudyNavigation.unreadChanged(),
+          error => { console.error(error); if (sent === upTo) sent = 0; });
+      }
+      return;
+    }
+    onUnread([...nodes.values()].filter(({ item }) => !item.is_me && item.id > readId).length);
   }
   async function load() {
     if (busy) return;
@@ -113,9 +123,9 @@ function chatView(id, isOwner, onUnread) {
 }
 
 async function groupView(id, alive) {
-  let group = await rpc("group_detail", { p_group: id });
+  let [group, unreadState] = await Promise.all([rpc("group_detail", { p_group: id }), rpc("my_group_unread")]);
   let fetchedAt = Date.now();
-  const members = el("div", {}), manage = el("div", {}), pending = el("div", {}), summary = el("span", { class: "meta" });
+  const members = el("div", {}), manage = el("div", {}), pending = el("div", {}), summary = el("span", { class: "meta" }), title = el("h2", {});
   const live = [];
   const reload = async () => {
     const next = await rpc("group_detail", { p_group: id });
@@ -145,6 +155,7 @@ async function groupView(id, alive) {
   }
   function draw() {
     live.length = 0;
+    title.textContent = group.name;
     summary.textContent = `멤버 ${group.members.length}명 · 지금 ${group.members.filter(m => m.studying).length}명 공부 중`;
     const time = (member, key) => {
       const node = el("strong", {}, duration(member[key]));
@@ -152,7 +163,7 @@ async function groupView(id, alive) {
       return node;
     };
     members.replaceChildren(...group.members.map(member => el("div", { class: "member" }, avatar(member),
-      el("div", {}, el("span", { class: "name" }, member.nickname + (member.is_me ? " (나)" : "")), member.is_owner && el("span", { class: "tag" }, "그룹장"),
+      el("div", {}, el("a", { class: "name", href: "mypage.html?id=" + member.user_id }, member.nickname + (member.is_me ? " (나)" : "")), member.is_owner && el("span", { class: "tag" }, "그룹장"),
         el("p", { class: "meta" }, el("span", { class: "tag " + (member.studying ? "on" : "") }, member.studying ? "● 공부 중" : "쉬는 중"), member.studying ? " " + member.subject : "")),
       el("div", { class: "times" }, "오늘", time(member, "today"), "누적 ", time(member, "total")))));
     if (group.is_owner && group.members.length === 1) members.append(el("p", { class: "state" }, "아직 혼자예요. 친구를 초대해 보세요."),
@@ -168,12 +179,20 @@ async function groupView(id, alive) {
   }
 
   const nickname = el("input", { id: "invitee", maxLength: 30, placeholder: "친구의 닉네임", autocomplete: "off" });
-  const badge = el("span", { class: "dot", hidden: true });
-  const chat = chatView(id, () => group.is_owner, count => { badge.hidden = !count; badge.textContent = count > 99 ? "99+" : count; });
+  const badge = unreadBadge();
+  const chat = chatView(id, () => group.is_owner, unreadState.groups[id]?.last_id || 0, badge.show);
+  const newName = el("input", { id: "groupRename", maxLength: 40, value: group.name, autocomplete: "off" });
   const views = {
     status: panel(members, el("p", { class: "hint" }, "공부 타이머를 켜면 자동으로 표시돼요.")),
     chat: chat.node,
     settings: panel(
+      group.is_owner && [el("h3", {}, "그룹 이름"), el("label", { htmlFor: "groupRename" }, "새 이름"), newName,
+        el("div", { class: "actions" }, button("그룹 이름 변경", async () => {
+          if (!newName.value.trim()) { newName.focus(); throw new Error("그룹 이름을 입력해 주세요."); }
+          await rpc("rename_group", { p_group: id, p_name: newName.value });
+          notice("그룹 이름을 바꿨습니다.");
+          await reload();
+        }))],
       group.is_owner && [el("h3", {}, "친구 초대"), el("label", { htmlFor: "invitee" }, "닉네임"), nickname,
         el("div", { class: "actions" }, button("초대하기", async () => {
           if (!nickname.value.trim()) { nickname.focus(); throw new Error("닉네임을 입력해 주세요."); }
@@ -216,7 +235,7 @@ async function groupView(id, alive) {
 
   return el("div", {},
     el("a", { class: "back", href: "#" }, "‹ 그룹 목록"),
-    el("div", { class: "head group-head" }, el("h2", {}, group.name), summary),
+    el("div", { class: "head group-head" }, title, summary),
     el("div", { class: "tabs", role: "group", "aria-label": "그룹 메뉴" }, Object.values(tabs)), Object.values(views));
 }
 

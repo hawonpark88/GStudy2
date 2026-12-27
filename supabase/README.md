@@ -13,10 +13,15 @@ Supabase 대시보드 → SQL Editor에서 아래 파일 내용을 **순서대�
 7. `migrations/20261225000005_weekly_challenges.sql` : 매주 월요일에 바뀌는 주간 도전
 8. `migrations/20261225000006_timer_save.sql` : 타이머 기록 저장하기
 9. `migrations/20261225000007_timer_sync.sql` : 타이머 요청 줄이기 (일시정지 지연 해결)
+10. `migrations/20261227000001_party_battle.sql` : 다인원 단어 대결
+11. `migrations/20261227000002_social_board_quests.sql` : 팔로우, 안 읽은 메시지, 그룹 이름 변경, 공지사항, 좋아요, 신고, 데일리 퀘스트
+12. `migrations/20261227000003_friends.sql` : 메인페이지의 맞팔 친구와 순위 차이
 
 모든 파일은 여러 번 실행해도 되고, 오류가 나면 그 파일의 변경은 전부 취소됩니다.
 
 ## 2. AI 사진 인식 (선택)
+
+기본 사진·파일 인식은 브라우저 안에서 무료로 동작해 아래 설정이 필요 없습니다(`file-reader.js`, `ocr/`). 아래를 설정하면 'AI 인식' 버튼이 추가로 나타납니다.
 설정하지 않아도 직접 입력으로 모든 기능을 쓸 수 있습니다.
 
 1. https://platform.claude.com 에서 API 키를 만들고 월 사용 한도를 정합니다.
@@ -45,3 +50,10 @@ Supabase 대시보드 → SQL Editor에서 아래 파일 내용을 **순서대�
     select public.contains_profanity('시험할 문장');
 
 화면과 서버가 같은 목록을 쓰므로 코드를 고칠 필요가 없습니다.
+
+## 5. 관리자 지정
+공지사항 쓰기와 신고 처리는 관리자만 할 수 있습니다. SQL Editor에서 닉네임으로 지정합니다.
+
+    insert into public.app_admins (user_id) select id from public.profiles where nickname = '닉네임';
+    -- 해제
+    delete from public.app_admins where user_id = (select id from public.profiles where nickname = '닉네임');

@@ -49,7 +49,12 @@ async function editView(id) {
 
   function textStep() {
     root.replaceChildren(el("h2", {}, "1. 지문 입력"), el("label", { htmlFor: "title" }, "제목"), title,
-      scanBox("passage", data => { text.value = data.text; return "지문을 가져왔어요."; }),
+      scanBox("passage", data => {
+        /* 이미 쓴 글이 있으면 지우지 않고 아래에 이어 붙입니다. */
+        const whole = [text.value.trim(), data.text].filter(Boolean).join("\n\n");
+        text.value = whole.slice(0, 5000);
+        return "지문을 가져왔어요." + (whole.length > 5000 ? " 5,000자가 넘는 뒷부분은 뺐어요." : "");
+      }),
       el("label", { htmlFor: "text" }, "지문 (5,000자까지)"), text,
       el("div", { class: "actions" }, button("다음: 빈칸 고르기", async () => {
         if (!title.value.trim()) { title.focus(); throw new Error("제목을 입력해 주세요."); }
@@ -92,6 +97,7 @@ async function editView(id) {
       if (solve && !blanks.size) throw new Error("빈칸으로 만들 단어를 하나 이상 골라 주세요.");
       const values = { title: title.value.trim(), content, blanks: [...blanks].sort((a, b) => a - b) };
       const saved = check(await (id ? db.from("cloze_passages").update(values).eq("id", id) : db.from("cloze_passages").insert(values)).select("id").single());
+      GStudyCache.forget("quests");
       id = saved.id;
       notice("저장했습니다.");
       location.hash = solve ? "solve=" + saved.id : "";

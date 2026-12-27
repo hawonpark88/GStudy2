@@ -32,6 +32,10 @@ textarea{min-height:180px;resize:vertical;line-height:1.7}
 .item strong{font-size:16px}
 .item .actions{margin:0}
 .scan{background:#f1f6ff;border-radius:12px;padding:14px;margin:14px 0}
+.scan progress{display:block;width:100%;height:8px;margin-top:8px;accent-color:#2f6fed}
+.scan progress[hidden]{display:none}
+.scan summary{cursor:pointer;font-size:14px;margin-top:8px}
+.scan-left{white-space:pre-line;font-size:14px;line-height:1.6;margin:6px 0 0;max-height:180px;overflow:auto}
 #notice{pointer-events:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#15233b;color:white;padding:13px 20px;border-radius:12px;font-size:14px;line-height:1.5;max-width:min(520px,92vw);box-shadow:0 10px 30px #15233b40;z-index:50}
 #notice.error{background:#a5352b}
 .error-text{color:#b3372c;font-size:14px;line-height:1.6;white-space:pre-line}
@@ -70,6 +74,43 @@ textarea{min-height:180px;resize:vertical;line-height:1.7}
 .choices .wrong{border-color:#d0564a;background:#fdeeec}
 .big{text-align:center;font-size:34px;font-weight:900;margin:14px 0}
 
+/* 안 읽은 메시지 수 */
+.count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:22px;background:#15233b;color:white;font-size:12px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin-left:8px;vertical-align:middle}
+.tabs [aria-pressed=true] .count{background:white;color:#15233b}
+a.name,.author{color:inherit;text-decoration:none}
+a.name:hover,.author:hover{text-decoration:underline}
+
+/* 자유 게시판 · 공지사항 · 신고 */
+.board-tabs{display:flex;gap:8px;margin-top:18px}
+.board-tabs a{flex:1;text-align:center;padding:14px 10px;border-radius:14px;border:2px solid #dbe5f1;background:white;font-weight:800;font-size:15px;color:#4c607c;text-decoration:none}
+.board-tabs a:hover{border-color:#60b7ff}
+.board-tabs a[aria-current=page]{background:#15233b;border-color:#15233b;color:white}
+.board-tabs a.notice[aria-current=page]{background:#8a5a10;border-color:#8a5a10}
+.board-tabs .count{background:#c23b3b;color:white}
+.notice-mark{display:inline-block;background:#fff0d0;color:#8a5a10;border-radius:7px;font-size:12px;font-weight:800;padding:3px 8px;margin-right:8px;vertical-align:2px}
+.post-link.notice{background:#fffaf0}
+.reactions{display:flex;gap:8px;align-items:center;margin-top:14px}
+.like,.report{font:inherit;font-size:13px;font-weight:700;border-radius:20px;min-height:36px;padding:6px 13px;cursor:pointer;border:1px solid #d5deea;background:white;color:#4c607c}
+.like{display:inline-flex;align-items:center;gap:7px}
+.like svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.like[aria-pressed=true]{color:#c5304a;border-color:#f0b9c3;background:#fff3f5}
+.like[aria-pressed=true] svg{fill:currentColor}
+.report{border-color:transparent;background:none;color:#7a8aa0}
+.report:hover:enabled{color:#b3372c;text-decoration:underline}
+.report:disabled{cursor:default}
+.report-dialog{width:min(440px,92vw);border:0;border-radius:20px;padding:24px;color:inherit;box-shadow:0 24px 70px #08162b66}
+.report-dialog::backdrop{background:#0c1a30a6}
+.report-dialog textarea{min-height:90px}
+.reasons label{display:flex;align-items:center;gap:10px;margin:0;padding:9px 2px;font-weight:600;font-size:15px}
+.reasons input{width:20px;height:20px;padding:0;flex:none}
+.report-item{padding:18px 0;border-bottom:1px solid #e4eaf3}
+.report-item:last-child{border:0}
+.report-text{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6fa;border-radius:12px;padding:13px 15px;line-height:1.6;max-height:190px;overflow:auto}
+.report-item ul{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.7}
+
+/* 화면을 두 칸으로 나눈 대결 입구 */
+.party-entry h3{margin-top:8px}
+
 /* 과목별 게임 */
 .subjects,.games{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .games{grid-template-columns:repeat(2,1fr)}
@@ -83,7 +124,8 @@ textarea{min-height:180px;resize:vertical;line-height:1.7}
 .quiz-q{font-size:19px;font-weight:800;line-height:1.6;margin:16px 0;overflow-wrap:anywhere;word-break:keep-all}
 .quiz-passage{white-space:pre-wrap;line-height:1.85;background:#f4f8fd;border-radius:14px;padding:16px 18px;margin-top:14px;word-break:keep-all;overflow-wrap:anywhere}
 .quiz-passage.formula{font-size:20px;font-weight:800;text-align:center}
-.tag.topic{margin-top:14px}
+.tag.topic,.tag.source{margin-top:14px}
+.tag.source{margin-right:6px;background:#e9f0f9;color:#24507d}
 .choices.lines{grid-template-columns:1fr}
 .choices.lines button{text-align:left;min-height:52px;word-break:keep-all}
 .choices.lines b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e6edf7;font-size:13px;margin-right:10px}

@@ -128,7 +128,7 @@
     catch { window.prompt("아래 내용을 복사해 주세요.", text); }
   }
 
-  /* ---------- AI 사진 인식 ---------- */
+  /* ---------- 사진·파일 인식 ---------- */
   async function invokeScan(options) {
     const { data, error } = await db.functions.invoke("ai-scan", options);
     if (!error) return data;
@@ -146,34 +146,56 @@
       reader.readAsDataURL(blob);
     });
   }
+  /* 사진·파일은 브라우저 안에서 무료로 읽습니다. AI 인식 버튼은 서버에 AI가 설정된 경우에만 나타납니다. */
   function scanBox(mode, onResult) {
-    const input = el("input", { type: "file", accept: "image/png,image/jpeg,image/webp", hidden: true });
-    const pick = el("button", { type: "button", class: "btn secondary", disabled: true }, "사진으로 AI 인식");
-    const status = el("p", { class: "hint", role: "status" }, "AI 사진 인식을 확인하고 있어요...");
-    scanReady().then(ready => {
-      pick.disabled = !ready;
-      status.textContent = ready
-        ? "사진 속 글자를 AI가 읽어 와요. 저장하기 전에 결과를 확인하고 고칠 수 있어요."
-        : "AI 사진 인식은 아직 설정 전이에요. 아래에 직접 입력하면 모든 기능을 쓸 수 있어요.";
+    const words = mode === "words";
+    const files = el("input", { type: "file", class: "scan-files", accept: GStudyReader.accept, multiple: true, hidden: true });
+    const photo = el("input", { type: "file", class: "scan-photo", accept: "image/png,image/jpeg,image/webp", hidden: true });
+    const pick = el("button", { type: "button", class: "btn secondary" }, "사진·파일 불러오기");
+    const ai = el("button", { type: "button", class: "btn secondary", hidden: true }, "사진으로 AI 인식");
+    const bar = el("progress", { max: 1, hidden: true, "aria-label": "인식 진행" });
+    const status = el("p", { class: "hint", role: "status" }, words
+      ? "단어장 사진이나 파일을 넣으면 단어와 뜻을 나눠 카드로 만들어요. (사진, PDF, 워드, 텍스트)"
+      : "지문 사진이나 파일을 넣으면 글자를 읽어 와요. (사진, PDF, 워드, 텍스트)");
+    const rest = el("div", {});
+    scanReady().then(ready => { ai.hidden = !ready; });
+    pick.addEventListener("click", () => files.click());
+    ai.addEventListener("click", () => photo.click());
+    async function work(task) {
+      pick.disabled = ai.disabled = true;
+      rest.replaceChildren();
+      try { status.textContent = await task(); }
+      catch (error) { console.error(error); status.textContent = error.message; }
+      finally { pick.disabled = ai.disabled = false; bar.hidden = true; }
+    }
+    files.addEventListener("change", () => {
+      const chosen = [...files.files];
+      files.value = "";
+      if (!chosen.length) return;
+      work(async () => {
+        const { rows, text, notes } = await GStudyReader.read(chosen, (message, part) => {
+          if (status.textContent !== message) status.textContent = message;
+          bar.hidden = false;
+          if (part === undefined) bar.removeAttribute("value"); else bar.value = part;
+        });
+        const { cards, left } = words ? GStudyReader.toCards(rows) : { cards: [], left: [] };
+        if (left.length) rest.append(el("details", { open: !cards.length }, el("summary", {}, `카드로 만들지 못한 글 ${left.length}줄`), el("p", { class: "scan-left" }, left.join("\n"))));
+        if (words && !cards.length) throw new Error("단어와 뜻이 짝지어진 줄을 찾지 못했어요. 'apple - 사과'처럼 한 줄에 단어와 뜻이 함께 있어야 해요.");
+        return [onResult({ cards, text }), ...notes, "틀린 곳이 없는지 확인해 주세요."].join(" ");
+      });
     });
-    pick.addEventListener("click", () => input.click());
-    input.addEventListener("change", async () => {
-      const file = input.files[0];
-      input.value = "";
+    photo.addEventListener("change", () => {
+      const file = photo.files[0];
+      photo.value = "";
       if (!file) return;
-      pick.disabled = true;
-      status.textContent = "사진을 읽고 있어요. 잠시만 기다려 주세요...";
-      try {
+      work(async () => {
+        status.textContent = "사진을 읽고 있어요. 잠시만 기다려 주세요...";
         const image = await toBase64(await GStudyImages.toJpeg(file, 1600, 0.85));
         const data = await invokeScan({ body: { mode, image } });
-        const summary = onResult(data);
-        status.textContent = `${summary} 틀린 곳이 없는지 확인해 주세요. (오늘 남은 횟수 ${data.remaining}회)`;
-      } catch (error) {
-        console.error(error);
-        status.textContent = error.message;
-      } finally { pick.disabled = false; }
+        return `${onResult(data)} 틀린 곳이 없는지 확인해 주세요. (오늘 남은 횟수 ${data.remaining}회)`;
+      });
     });
-    return el("div", { class: "scan" }, pick, input, status);
+    return el("div", { class: "scan" }, pick, " ", ai, files, photo, status, bar, rest);
   }
 
   window.GS = { db, $, el, rpc, check, notice, run, button, loading, empty, failed, guide, routes, every, start, duration, when, copy, scanBox };

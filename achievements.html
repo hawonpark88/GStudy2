@@ -156,7 +156,8 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
   .stat-value{font-size:23px}
 }
 </style>
-<link rel="stylesheet" href="tool-header.css?v=15db3b3c">
+<link rel="stylesheet" href="tool-header.css?v=13a9b7b1">
+<script src="theme.js?v=ed20eaa3"></script>
 </head>
 
 <body>
@@ -222,6 +223,14 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
     <button class="primary" id="retryBtn">다시 불러오기</button>
   </section>
 
+  <section id="questSection" class="section" hidden>
+    <div class="section-head">
+      <h2>오늘의 퀘스트</h2>
+      <span style="color:#8793a4;font-size:13px">매일 0시에 바뀌어요</span>
+    </div>
+    <div id="questList"></div>
+  </section>
+
   <section id="weeklySection" class="section" hidden>
     <div class="section-head">
       <h2>주간 도전</h2>
@@ -263,8 +272,9 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navigation.js?v=2ecfa8ef"></script>
+<script src="navigation.js?v=fc1cc468"></script>
 <script src="achievement-icons.js?v=794bbd37"></script>
+<script src="daily-quests.js?v=dbaa0a9f"></script>
 <script>
 const SUPABASE_URL = "https://qhlrfjngxxqkiaywdyco.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY =
@@ -327,6 +337,7 @@ function showLoading() {
   $("errorNotice").hidden = true;
   $("achievementSection").hidden = true;
   $("weeklySection").hidden = true;
+  $("questSection").hidden = true;
 }
 
 function showLoginNotice() {
@@ -335,6 +346,7 @@ function showLoginNotice() {
   $("errorNotice").hidden = true;
   $("achievementSection").hidden = true;
   $("weeklySection").hidden = true;
+  $("questSection").hidden = true;
 
   $("earnedCount").textContent = "-";
   $("totalCount").textContent = "-";
@@ -349,6 +361,7 @@ function showError(message) {
   $("errorNotice").hidden = false;
   $("achievementSection").hidden = true;
   $("weeklySection").hidden = true;
+  $("questSection").hidden = true;
   $("errorText").textContent = message;
 }
 
@@ -394,9 +407,10 @@ async function fetchAchievements(userId) {
   ]);
 
   // 목표·활동 업적과 주간 도전을 확인하면서 목록도 함께 불러옵니다. 확인에 실패해도 목록은 보여 줍니다.
-  const [refreshed, weekly, definitionsResult, lists] = await Promise.all([
+  const [refreshed, weekly, quests, definitionsResult, lists] = await Promise.all([
     supabaseClient.rpc("refresh_achievements"),
     supabaseClient.rpc("my_weekly_challenges"),
+    supabaseClient.rpc("my_daily_quests"),
 
     supabaseClient
       .from("achievement_definitions")
@@ -408,6 +422,7 @@ async function fetchAchievements(userId) {
 
   if (refreshed.error) console.warn("새 업적 확인 실패:", refreshed.error.message);
   if (weekly.error) console.warn("주간 도전 조회 실패:", weekly.error.message);
+  if (quests.error) console.warn("퀘스트 조회 실패:", quests.error.message);
 
   let [unlockedResult, xpResult] = lists;
 
@@ -416,7 +431,9 @@ async function fetchAchievements(userId) {
   const newWeekly = weekly.data?.items.some(item =>
     item.done && !keys.has("weekly:" + weekly.data.week_start + ":" + item.level));
 
-  if (refreshed.data?.length || newWeekly) [unlockedResult, xpResult] = await readLists();
+  const newQuest = quests.data?.items.some(item => item.done && !keys.has("daily:" + quests.data.day + ":" + item.slot));
+
+  if (refreshed.data?.length || newWeekly || newQuest) [unlockedResult, xpResult] = await readLists();
 
   if (definitionsResult.error) throw definitionsResult.error;
   if (unlockedResult.error) throw unlockedResult.error;
@@ -427,6 +444,7 @@ async function fetchAchievements(userId) {
     unlocked: unlockedResult.data || [],
     totalXp: (xpResult.data || []).reduce((sum, item) => sum + Number(item.amount || 0), 0),
     weekly: weekly.data || null,
+    quests: quests.data || null,
     day: seoulDay()
   };
 }
@@ -468,6 +486,7 @@ function showAchievements(data) {
   const weekly = data.day === seoulDay() ? data.weekly : null;
   $("weeklySection").hidden = !weekly;
   if (weekly) renderWeekly(weekly);
+  $("questSection").hidden = !(data.quests && GStudyQuests.render($("questList"), data.quests));
 
   renderAchievements();
 }
@@ -692,6 +711,8 @@ async function initialize() {
 
 initialize();
 </script>
-
+<script src="timer-core.js?v=8b2306d7"></script>
+<script src="pomodoro.js?v=ada927f8"></script>
+<script src="mini-timer.js?v=42b7db4d"></script>
 </body>
 </html>
