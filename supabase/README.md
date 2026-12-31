@@ -16,8 +16,24 @@ Supabase 대시보드 → SQL Editor에서 아래 파일 내용을 **순서대�
 10. `migrations/20261227000001_party_battle.sql` : 다인원 단어 대결
 11. `migrations/20261227000002_social_board_quests.sql` : 팔로우, 안 읽은 메시지, 그룹 이름 변경, 공지사항, 좋아요, 신고, 데일리 퀘스트
 12. `migrations/20261227000003_friends.sql` : 메인페이지의 맞팔 친구와 순위 차이
+13. `migrations/20261227000004_profanity_context.sql` : 욕설 필터 보강 (~새끼, 장애 비하 표현)
+14. `migrations/20261230000001_shop.sql` : 코인, 상점, 출석 보호권, 퀘스트 바꾸기, 이름 교환권, 가입 동의 기록
+15. `migrations/20261231000001_leave_and_sounds.sql` : 회원 탈퇴, 상점의 타이머 소리, 업적 코인
+16. `migrations/20261231000002_prices_and_coins.sql` : 상점 가격과 코인 지급량 조정
+17. `migrations/20261231000003_daily_quest_name.sql` : 퀘스트 바꾸기 설명 글
 
 모든 파일은 여러 번 실행해도 되고, 오류가 나면 그 파일의 변경은 전부 취소됩니다.
+
+## 소셜 로그인 (선택)
+Supabase에서 켠 서비스의 버튼만 로그인 화면에 나타납니다. 키는 Supabase에만 넣고 코드에는 넣지 않습니다.
+
+1. Supabase → Authentication → URL Configuration
+   - Site URL: `https://gstudy.co.kr`
+   - Redirect URLs: `https://gstudy.co.kr/login.html`, `http://localhost:8000/login.html`
+2. Google: Google Cloud 콘솔에서 OAuth 클라이언트(웹 애플리케이션)를 만들고 승인된 리디렉션 URI에
+   `https://qhlrfjngxxqkiaywdyco.supabase.co/auth/v1/callback`을 넣습니다.
+   받은 클라이언트 ID와 보안 비밀번호를 Supabase → Authentication → Sign In / Providers → Google에 넣고 켭니다.
+3. 카카오: 같은 화면의 Kakao에 REST API 키와 Client Secret을 넣고 켭니다. 이메일 동의 항목을 쓰려면 카카오에서 비즈 앱으로 바꿔야 합니다.
 
 ## 2. AI 사진 인식 (선택)
 
@@ -57,3 +73,19 @@ Supabase 대시보드 → SQL Editor에서 아래 파일 내용을 **순서대�
     insert into public.app_admins (user_id) select id from public.profiles where nickname = '닉네임';
     -- 해제
     delete from public.app_admins where user_id = (select id from public.profiles where nickname = '닉네임');
+
+
+## 6. 상점과 약관
+가격은 `shop_items` 테이블에서만 정합니다. 코드는 고칠 필요가 없습니다.
+
+    update public.shop_items set price = 400 where id = 'theme:space';
+    -- 그만 팔기 (이미 산 회원은 계속 씁니다)
+    update public.shop_items set is_active = false where id = 'theme:christmas';
+
+약관(`terms.html`)과 개인정보 처리방침(`privacy.html`)에 나오는 운영자 이름과 이메일은 `site-info.js`에 적습니다. 사이트에 올리기 전에 꼭 채워 주세요.
+내용을 크게 바꾸면 `login.html`의 `AGREEMENT`를 새 시행일로 고칩니다. 누가 언제 동의했는지는 `user_agreements`에 남습니다.
+
+자연 테마의 배경은 Pexels의 무료 사진(작가 Lindsey Mateo, https://www.pexels.com/photo/31132146/)을 자르고 고쳐 썼습니다.
+
+타이머 소리(`sounds`)는 녹음이 아니라 프로그램으로 계산해 만든 것이라 출처를 적지 않아도 됩니다.
+관리자 계정은 실수로 지워지지 않도록 탈퇴할 수 없습니다. 탈퇴하려면 5번의 방법으로 관리자 지정을 먼저 해제합니다.

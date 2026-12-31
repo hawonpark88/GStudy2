@@ -8,6 +8,9 @@
 <link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 <link rel="canonical" href="https://gstudy.co.kr/">
+<link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundR.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundEB.woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css?v=2ce418fd">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
@@ -22,7 +25,7 @@
 <style>
 :root{--navy:#15233b;--deep:#101c30;--blue:#60b7ff;--ink:#182840;--muted:#60718a;--line:#e1e8f2;--paper:#f4f7fb;--btn:#1d8fe8;--btn-dark:#1573bd}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:"NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer}
 [hidden]{display:none!important}
@@ -30,7 +33,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #369cf2;outline-offset:4p
 .shell{width:min(1440px,calc(100% - 48px));margin:auto}
 header{background:var(--navy);color:white;border-bottom:1px solid #ffffff16}
 .header-inner{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.logo{font-size:29px;font-weight:900;letter-spacing:-1.6px;white-space:nowrap}
+.logo{font-size:29px;font-weight:900;letter-spacing:0;white-space:nowrap}
 .logo span{color:var(--blue)}
 nav{display:flex;align-items:center;gap:24px;font-size:14px;font-weight:700}
 nav>a:not(.account){color:#d3dfef}
@@ -68,59 +71,36 @@ html{scrollbar-gutter:stable}
 .side-menu .count{margin-left:auto}
 .hero{position:relative;overflow:hidden;border-radius:24px;background:radial-gradient(ellipse at 82% 35%,#315b8a 0%,transparent 48%),linear-gradient(115deg,#15233b,#203958);color:white}
 .hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to left,black,transparent 75%);pointer-events:none}
-.hero-inner{position:relative;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:26px;padding:34px 30px}
-.eyebrow{display:inline-flex;align-items:center;gap:9px;color:#a7d8ff;font-size:11px;font-weight:800;letter-spacing:2px}
-.eyebrow:before{content:"";width:8px;height:8px;background:var(--blue);border-radius:50%;box-shadow:0 0 14px #60b7ff99}
-h1{font-size:clamp(30px,3.2vw,44px);line-height:1.17;letter-spacing:-.055em;margin:16px 0 14px;font-weight:800}
-h1 span{color:var(--blue)}
-.hero-copy{font-size:14px;color:#d0ddef;line-height:1.75;margin:0;word-break:keep-all}
-.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.hero-tags span{font-size:12px;font-weight:700;color:#d7e7fa;border:1px solid #ffffff26;background:#ffffff0b;padding:6px 11px;border-radius:30px}
+.hero-inner{position:relative;padding:32px 30px}
+h1{font-size:clamp(30px,3.2vw,44px);line-height:1.17;letter-spacing:0;margin:0 0 12px;font-weight:800}
+.hero-copy{font-size:15px;color:#d0ddef;line-height:1.75;margin:0;word-break:keep-all}
 .btn{display:block;text-align:center;padding:12px 16px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:white;color:var(--btn-dark);font-size:14px;font-weight:800;letter-spacing:.2px}
 .btn:hover{background:#f1f8ff;border-color:#b9d9f6}
 .btn:active{transform:translateY(2px);border-bottom-width:2px}
 .btn.primary{background:var(--btn);border-color:var(--btn-dark);color:white}
 .btn.primary:hover{background:#2a9bf2}
 .hero .btn{display:inline-block;margin-top:20px;padding:12px 22px}
-.preview{position:relative;border:1px solid #ffffff30;border-radius:20px;background:linear-gradient(145deg,#ffffff19,#ffffff08);padding:16px;box-shadow:0 24px 60px #08162b35;transition:border-color .18s,box-shadow .18s}
-.preview:hover{border-color:#ffffff66;box-shadow:0 28px 66px #08162b66}
-.preview-head{display:flex;align-items:center;justify-content:space-between;color:#c7dcf3;font-size:11px;letter-spacing:1.6px;font-weight:800}
-.preview-panel{margin-top:12px;background:#14263e;border:1px solid #ffffff13;border-radius:15px;padding:15px}
-.preview-label{font-size:12px;color:#a8bdd6}
-.preview-value{font-size:clamp(24px,2.4vw,32px);font-weight:800;letter-spacing:-1.5px;margin:7px 0 12px;font-variant-numeric:tabular-nums}
-.chart{display:flex;align-items:end;gap:7px;height:70px;border-bottom:1px solid #ffffff20;background:repeating-linear-gradient(to top,transparent 0 23px,#ffffff0b 24px 25px)}
-.chart i{flex:1;border-radius:5px 5px 0 0;background:linear-gradient(#75c2ff,#3676bb)}
-.chart i:nth-child(1){height:32%}.chart i:nth-child(2){height:48%}.chart i:nth-child(3){height:39%}.chart i:nth-child(4){height:65%}.chart i:nth-child(5){height:54%}.chart i:nth-child(6){height:83%}.chart i:nth-child(7){height:100%;background:#8fd0ff}
-.chart-days{display:flex;justify-content:space-between;color:#a8bdd6;font-size:10px;margin-top:7px}
-.preview-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:#d7e7fa}
-.preview-foot strong{color:#91d1ff}
 
-.first{background:#f4f9ff;border:2px solid #cfe5fa;border-radius:20px;padding:22px;margin-top:22px}
+.first{background:#f4f9ff;border:2px solid #cfe5fa;border-radius:20px;padding:18px 20px 20px;margin-top:22px}
 .first h2{font-size:19px;margin-bottom:14px}
-.first ol{list-style:none;counter-reset:step;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0;padding:0}
+.first ol{list-style:none;counter-reset:step;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0}
 .first li{counter-increment:step}
-.first li a{display:grid;grid-template-columns:30px 1fr;gap:3px 12px;height:100%;padding:13px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:white;font-size:14px;line-height:1.5}
+.first li a{display:flex;align-items:center;gap:10px;height:100%;padding:10px 12px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:white;font-size:14px;line-height:1.5}
 .first li a:hover{border-color:#b9d9f6;background:#f8fcff}
-.first li a:before{content:counter(step);grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:white;font-weight:800}
-.first li strong{line-height:30px;font-size:15px}
-.first li span{color:var(--muted);word-break:keep-all}
+.first li a:before{content:counter(step);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:white;font-weight:800}
+.first li strong{font-size:14px;line-height:1.35;word-break:keep-all}
 
-.tools{margin-top:34px}
-.section-heading{margin-bottom:6px}
-.kicker{color:#3978b6;font-weight:800;font-size:11px;letter-spacing:1.8px;margin:0 0 7px}
-h2{font-size:clamp(24px,2.6vw,30px);letter-spacing:-.045em;margin:0}
-.tool-group{margin-top:22px}
-.tool-group h3{font-size:13px;letter-spacing:.4px;color:var(--muted);margin:0 0 10px}
-.tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{display:flex;align-items:center;gap:14px;padding:14px;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;background:white}
+.tools{margin-top:30px}
+.section-heading{margin-bottom:14px}
+h2{font-size:22px;letter-spacing:0;margin:0}
+.tile-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 6px 13px;text-align:center;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;background:white}
 .tile{position:relative}
 .tile>.count{position:absolute;top:-9px;right:-7px;min-width:27px;height:27px;border:2px solid white;font-size:13px}
 .tile:hover{background:#f6faff;border-color:#b9d9f6}
 .tile:active{transform:translateY(2px);border-bottom-width:2px}
+.tile strong{font-size:14px;white-space:nowrap}
 .tile img{display:block;flex:none;width:52px;height:52px;border-radius:22%;box-shadow:0 3px 10px #15233b26}
-.tile-text{display:grid;gap:3px;min-width:0}
-.tile-text strong{font-size:15px}
-.tile-text small{font-size:12px;line-height:1.45;color:var(--muted);word-break:keep-all}
 
 .panel{background:white;border:2px solid var(--line);border-radius:18px;padding:18px}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -130,18 +110,15 @@ h2{font-size:clamp(24px,2.6vw,30px);letter-spacing:-.045em;margin:0}
 .panel p{margin:0 0 14px;font-size:14px;line-height:1.65;color:var(--muted);word-break:keep-all}
 .panel .btn+.btn{margin-top:10px}
 .tier-row{display:flex;align-items:center;gap:14px}
-.tier-row strong{display:block;font-size:20px;letter-spacing:-.03em}
+.tier-row strong{display:block;font-size:20px;letter-spacing:0}
 .tier-row span.xp{display:block;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
-.bar{height:12px;border-radius:8px;background:#e8eef6;overflow:hidden;margin-top:14px}
+.bar{height:10px;border-radius:8px;background:#e8eef6;overflow:hidden;margin-top:12px}
 .bar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#4fb0f7,#1d8fe8);transition:width .5s}
-.small{margin:8px 0 0!important;font-size:12px!important}
-.num-line{display:flex;align-items:baseline;gap:6px;margin-bottom:12px}
-.num-line strong{font-size:34px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.num-line span{font-size:14px;color:var(--muted);font-weight:700}
-.rows{display:grid;gap:10px;margin:0}
-.rows div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
-.rows dt{color:var(--muted)}
-.rows dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+.tier-row:hover strong{text-decoration:underline}
+.mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 0;padding:12px 0 0;border-top:2px solid var(--line);text-align:center}
+.mini-stats dt{font-size:12px;color:var(--muted)}
+.mini-stats dd{margin:4px 0 0;font-size:15px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.panel :is(#homeCheckin,#homeChecked){margin-top:14px}
 .done{display:block;text-align:center;padding:12px;border-radius:14px;background:#e6f7ee;color:#1c7a4b;font-size:14px;font-weight:800}
 
 /* 맞팔 친구: 넓은 화면에서는 오른쪽 아래에 늘 보입니다. 위는 친구 목록, 아래는 고른 친구의 프로필입니다. */
@@ -179,6 +156,7 @@ h2{font-size:clamp(24px,2.6vw,30px);letter-spacing:-.045em;margin:0}
 
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:23px 0}
+.footer-links{display:flex;gap:16px}.footer-links a:hover{text-decoration:underline}
 footer .logo{font-size:20px;color:var(--navy)}
 
 @media(min-width:1100px){nav>a:not(.account){display:none}}
@@ -186,6 +164,7 @@ footer .logo{font-size:20px;color:var(--navy)}
 @media(max-width:1099px){
   .layout{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"main rail";gap:24px}
   .side{display:none}
+  .tile-grid{gap:9px}.tile{padding:13px 3px 11px}.tile strong{font-size:13px}
   nav{gap:13px}
 }
 @media(max-width:760px){
@@ -196,20 +175,19 @@ footer .logo{font-size:20px;color:var(--navy)}
   .layout{display:flex;flex-direction:column;gap:18px;padding:18px 0 36px}
   .main{display:contents}
   .centered .main{display:none}.centered .rail{display:none}.centered .center{flex:1}
-  .hero{order:1}.rail{order:2;position:static;width:100%;grid-template-columns:minmax(0,1fr)}.first{order:3;margin-top:0}.tools{order:4;margin-top:12px;width:100%}
-  .hero-inner{grid-template-columns:1fr;padding:28px 22px;gap:22px}
-  .preview{max-width:420px}
+  .hero{order:1;width:100%}.rail{order:2;position:static;width:100%;grid-template-columns:minmax(0,1fr)}.first{order:3;width:100%;margin-top:0}.tools{order:4;margin-top:12px;width:100%}
   .first{padding:18px}.first ol{grid-template-columns:1fr;gap:8px}
   .footer-inner{flex-wrap:wrap}
 }
-@media(max-width:400px){.tile-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
  .account{display:inline-flex;align-items:center;gap:9px}
 .account .tier-frame{padding:2px}
 .account-avatar,.avatar-fallback{width:32px;height:32px;border-radius:50%;object-fit:cover}
 .avatar-fallback{display:grid;place-items:center;background:#315b8b;color:white;font-weight:800}
 </style>
-<script src="theme.js?v=ed20eaa3"></script>
+<link rel="stylesheet" href="mobile.css?v=ef3ac972">
+<script src="theme.js?v=0bfcfe0f"></script>
+<script src="menu.js?v=3a804769"></script>
 </head>
 <body>
 <header>
@@ -239,6 +217,7 @@ footer .logo{font-size:20px;color:var(--navy)}
       <a href="groups.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c.7-4 3.3-6 7-6s6.300 2 7 6M16 4.800a3.500 3.500 0 010 6.400M18.500 14.500c2 .8 3 2.700 3.500 5.500"/></svg>공부그룹<span class="count" data-unread hidden></span></a>
       <a href="board.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>게시판</a>
       <a href="ranking.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V13h5v8M8 21V6h8v15M16 21v-10h5v10"/></svg>랭킹</a>
+      <a href="shop.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14l2 5a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0zM5 12v8h14v-8M10 20v-5h4v5"/></svg>상점</a>
       <a href="mypage.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>마이페이지</a>
       <a href="about.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.800v.100"/></svg>서비스 소개</a>
     </div>
@@ -248,63 +227,38 @@ footer .logo{font-size:20px;color:var(--navy)}
     <section class="hero">
       <div class="hero-inner">
         <div>
-          <div class="eyebrow">GStudy · STUDY MANAGEMENT</div>
-          <h1>공부가 실력이<br>되는 순간<span>.</span></h1>
-          <p class="hero-copy">공부 시간을 기록하고, 매일 출석하며, 업적으로 성장을 확인하세요. 나의 학습을 한곳에서 관리해요.</p>
-          <div class="hero-tags"><span>공부 기록</span><span>매일 출석</span><span>XP · 업적</span></div>
+          <h1>공부가 실력이<br>되는 순간</h1>
+          <p class="hero-copy">공부 시간을 재고, 매일 조금씩 쌓아 가요.</p>
           <a class="btn primary" href="timer/timer.html">타이머로 공부 시작</a>
         </div>
-        <a class="preview" href="study-records.html" data-nosnippet aria-label="공부 기록 보러 가기">
-          <div class="preview-head"><span>STUDY DASHBOARD</span></div>
-          <div class="preview-panel">
-            <div class="preview-label">공부 기록 예시</div>
-            <div class="preview-value">02:35:00</div>
-            <div class="chart" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="chart-days" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
-          </div>
-          <div class="preview-foot"><span>학습 성장 기록</span><strong>시간 · 출석 · XP</strong></div>
-        </a>
       </div>
     </section>
 
     <section id="firstSteps" class="first" aria-labelledby="firstTitle" hidden>
-      <h2 id="firstTitle">처음이라면 이렇게 시작해요</h2>
+      <h2 id="firstTitle">이렇게 시작해요</h2>
       <ol>
-        <li id="stepJoin"><a href="login.html"><strong>가입하기</strong><span>이메일과 닉네임이면 돼요.</span></a></li>
-        <li><a href="timer/timer.html"><strong>타이머로 공부하기</strong><span>과목을 고르고 시작, 끝나면 기록 저장하기를 눌러요.</span></a></li>
-        <li><a href="study-records.html"><strong>목표 정하기</strong><span>일주일 공부 시간을 정하고 기록을 봐요.</span></a></li>
-        <li id="stepGroup"><a href="groups.html"><strong>친구와 함께하기</strong><span>그룹을 만들고 닉네임으로 초대해요.</span></a></li>
+        <li id="stepJoin"><a href="login.html"><strong>가입하기</strong></a></li>
+        <li><a href="timer/timer.html"><strong>타이머로 공부하기</strong></a></li>
+        <li><a href="study-records.html"><strong>목표 정하기</strong></a></li>
+        <li id="stepGroup"><a href="groups.html"><strong>친구와 함께하기</strong></a></li>
       </ol>
     </section>
 
     <section class="tools" aria-labelledby="servicesTitle">
       <div class="section-heading">
-        <p class="kicker">QUICK ACCESS</p><h2 id="servicesTitle">학습 도구</h2>
+        <h2 id="servicesTitle">학습 도구</h2>
       </div>
-      <div class="tool-group">
-        <h3>공부하기</h3>
-        <div class="tile-grid">
-          <a class="tile" href="timer/timer.html"><img src="images/tools/timer.webp" alt="" width="240" height="240"><span class="tile-text"><strong>타이머</strong><small>과목을 고르고 공부 시간을 기록해요</small></span></a>
-          <a class="tile" href="flashcards.html"><img src="images/tools/flashcards.webp" alt="" width="240" height="240"><span class="tile-text"><strong>플래시카드</strong><small>단어와 개념을 카드로 외워요</small></span></a>
-          <a class="tile" href="word-game.html"><img src="images/tools/quiz.webp" alt="" width="240" height="240"><span class="tile-text"><strong>문제풀이</strong><small>과목별로 5문제씩 풀어 봐요</small></span></a>
-          <a class="tile" href="cloze.html"><img src="images/tools/cloze.webp" alt="" width="240" height="240"><span class="tile-text"><strong>빈칸지문</strong><small>지문의 빈칸을 채우며 복습해요</small></span></a>
-        </div>
-      </div>
-      <div class="tool-group">
-        <h3>내 기록 보기</h3>
-        <div class="tile-grid">
-          <a class="tile" href="study-records.html"><img src="images/tools/records.webp" alt="" width="240" height="240"><span class="tile-text"><strong>공부기록</strong><small>공부 시간과 목표를 그래프로 봐요</small></span></a>
-          <a class="tile" href="attendance.html"><img src="images/tools/attendance.webp" alt="" width="240" height="240"><span class="tile-text"><strong>출석관리</strong><small>매일 출석하고 XP를 받아요</small></span></a>
-          <a class="tile" href="achievements.html"><img src="images/tools/achievements.webp" alt="" width="240" height="240"><span class="tile-text"><strong>업적</strong><small>달성한 업적과 도전 과제를 봐요</small></span></a>
-          <a class="tile" href="ranking.html"><img src="images/tools/ranking.webp" alt="" width="240" height="240"><span class="tile-text"><strong>랭킹</strong><small>XP로 다른 학생들과 겨뤄요</small></span></a>
-        </div>
-      </div>
-      <div class="tool-group">
-        <h3>함께하기</h3>
-        <div class="tile-grid">
-          <a class="tile" href="groups.html"><img src="images/tools/groups.webp" alt="" width="240" height="240"><span class="tile-text"><strong>공부그룹</strong><small>친구와 그룹을 만들어 함께 공부해요</small></span><span class="count" data-unread hidden></span></a>
-          <a class="tile" href="board.html"><img src="images/tools/board.webp" alt="" width="240" height="240"><span class="tile-text"><strong>게시판</strong><small>공지를 보고 이야기를 나눠요</small></span></a>
-        </div>
+      <div class="tile-grid">
+        <a class="tile" href="timer/timer.html"><img src="images/tools/timer.webp" alt="" width="240" height="240"><strong>타이머</strong></a>
+        <a class="tile" href="flashcards.html"><img src="images/tools/flashcards.webp" alt="" width="240" height="240"><strong>플래시카드</strong></a>
+        <a class="tile" href="word-game.html"><img src="images/tools/quiz.webp" alt="" width="240" height="240"><strong>문제풀이</strong></a>
+        <a class="tile" href="cloze.html"><img src="images/tools/cloze.webp" alt="" width="240" height="240"><strong>빈칸지문</strong></a>
+        <a class="tile" href="study-records.html"><img src="images/tools/records.webp" alt="" width="240" height="240"><strong>공부기록</strong></a>
+        <a class="tile" href="attendance.html"><img src="images/tools/attendance.webp" alt="" width="240" height="240"><strong>출석관리</strong></a>
+        <a class="tile" href="achievements.html"><img src="images/tools/achievements.webp" alt="" width="240" height="240"><strong>업적</strong></a>
+        <a class="tile" href="ranking.html"><img src="images/tools/ranking.webp" alt="" width="240" height="240"><strong>랭킹</strong></a>
+        <a class="tile" href="groups.html"><img src="images/tools/groups.webp" alt="" width="240" height="240"><strong>공부그룹</strong><span class="count" data-unread hidden></span></a>
+        <a class="tile" href="board.html"><img src="images/tools/board.webp" alt="" width="240" height="240"><strong>게시판</strong></a>
       </div>
     </section>
   </main>
@@ -320,27 +274,20 @@ footer .logo{font-size:20px;color:var(--navy)}
     </section>
     <div id="railMember" hidden>
       <section class="panel" id="questPanel" aria-labelledby="questTitle" style="margin-bottom:16px" hidden>
-        <div class="panel-head"><h3 id="questTitle">오늘의 퀘스트</h3><a href="achievements.html">도전 보기</a></div>
+        <div class="panel-head"><h3 id="questTitle">데일리 퀘스트</h3><a href="achievements.html">도전 보기</a></div>
         <div id="homeQuests"></div>
       </section>
       <section class="panel" aria-labelledby="tierTitle">
-        <div class="panel-head"><h3 id="tierTitle">내 등급</h3><a href="ranking.html">랭킹 보기</a></div>
-        <div class="tier-row"><span id="tierMedal"></span><div><strong id="tierName">불러오는 중…</strong><span class="xp" id="tierXp"></span></div></div>
+        <div class="panel-head"><h3 id="tierTitle">내 현황</h3><a href="study-records.html">기록 보기</a></div>
+        <a class="tier-row" href="ranking.html" aria-label="랭킹 보기"><span id="tierMedal"></span><div><strong id="tierName">불러오는 중…</strong><span class="xp" id="tierXp"></span><span class="xp" id="tierNext"></span></div></a>
         <div class="bar" aria-hidden="true"><i id="tierBar"></i></div>
-        <p class="small" id="tierNext"></p>
-      </section>
-      <section class="panel" aria-labelledby="attTitle" style="margin-top:16px">
-        <div class="panel-head"><h3 id="attTitle">출석</h3><a href="attendance.html">달력 보기</a></div>
-        <div class="num-line"><strong id="homeStreak">-</strong><span>일 연속 출석</span></div>
-        <a id="homeCheckin" class="btn primary" href="attendance.html" hidden>오늘 출석하러 가기</a>
-        <span id="homeChecked" class="done" hidden>오늘 출석 완료!</span>
-      </section>
-      <section class="panel" aria-labelledby="timeTitle" style="margin-top:16px">
-        <div class="panel-head"><h3 id="timeTitle">공부 시간</h3><a href="study-records.html">기록 보기</a></div>
-        <dl class="rows">
-          <div><dt>오늘</dt><dd id="homeToday">-</dd></div>
+        <dl class="mini-stats">
+          <div><dt>연속 출석</dt><dd><span id="homeStreak">-</span>일</dd></div>
+          <div><dt>오늘 공부</dt><dd id="homeToday">-</dd></div>
           <div><dt>이번 주</dt><dd id="homeWeek">-</dd></div>
         </dl>
+        <a id="homeCheckin" class="btn primary" href="attendance.html" hidden>오늘 출석하기</a>
+        <span id="homeChecked" class="done" hidden>오늘 출석 완료!</span>
       </section>
     </div>
     </div>
@@ -351,11 +298,12 @@ footer .logo{font-size:20px;color:var(--navy)}
     </section>
   </aside>
 </div>
-<footer><div class="shell footer-inner"><span class="logo">G<span>Study</span></span><span>Study Hard. Grow Together. · © 2026 GStudy</span></div></footer>
+<footer><div class="shell footer-inner"><span class="logo">G<span>Study</span></span><span>© 2026 GStudy</span><span class="footer-links"><a href="terms.html">이용약관</a><a href="privacy.html"><strong>개인정보 처리방침</strong></a></span></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navigation.js?v=fc1cc468"></script>
+<script src="navigation.js?v=59606316"></script>
 <script src="tiers.js?v=d995c5ae"></script>
-<script src="daily-quests.js?v=dbaa0a9f"></script>
+<script src="shop-core.js?v=9fc59aac"></script>
+<script src="daily-quests.js?v=d9ab5732"></script>
 <script>
 const SUPABASE_URL = "https://qhlrfjngxxqkiaywdyco.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
@@ -406,15 +354,32 @@ function render(next) {
   mine.src = page;
   center.append(mine);
 }
+// 가운데 화면이 우리 화면으로 열려 있는지. 연결 오류 화면이면 거짓입니다.
+function alive() {
+  try { return Boolean(frame?.classList.contains("on") && frame.contentWindow.GStudyNavigation); } catch { return false; }
+}
+/* 브라우저는 새로고침해도 가운데 화면만은 저장해 둔 예전 파일로 보여 줄 때가 있습니다.
+   각 화면에 적힌 번호(meta gstudy-page)가 아래 최신 번호와 다르면 한 번 새로 받습니다. 번호는 파일을 고칠 때 함께 바뀝니다. */
+const PAGE_VERSIONS = {"about.html": "cca138df", "achievements.html": "7f1f7543", "attendance.html": "d286f50e", "board.html": "91316be4", "cloze.html": "3a62a335", "flashcards.html": "f5dfa4bb", "groups.html": "ae223e16", "login.html": "3a370fd9", "mypage.html": "189b745b", "privacy.html": "69592918", "ranking.html": "d13b2f9e", "shop.html": "0c3c20b6", "study-records.html": "9002ae36", "terms.html": "c3290fec", "word-game.html": "ff5026e4", "timer/timer.html": "e2efd578"};
+function outdated(target) {
+  try {
+    const inside = target.contentWindow, name = GStudyNavigation.pageOf(inside.location.href)?.split(/[?#]/)[0], latest = PAGE_VERSIONS[name];
+    if (!latest || inside.document.querySelector('meta[name="gstudy-page"]')?.content === latest || target.dataset.renewed === name) return false;
+    target.dataset.renewed = name;
+    inside.location.reload();
+    return true;
+  } catch { return false; }
+}
 function reveal(target) {
-  if (target !== frame) return;
+  if (target !== frame || outdated(target)) return;
   frame.classList.add("on");
   center.querySelectorAll("iframe").forEach(old => { if (old !== frame) old.remove(); });
 }
 window.GStudyShell = {
   get page() { return page; },
   open(next) {
-    if (next === page) { if (!page) window.scrollTo(0, 0); return; }
+    // 이미 떠 있으면 그대로 두고, 아직 안 떴으면(연결이 끊겼을 때 등) 다시 불러옵니다.
+    if (next === page) { if (!page) window.scrollTo(0, 0); else if (!alive()) render(next); return; }
     page = next;
     history.pushState(null, "", address());
     render(next);
@@ -423,6 +388,7 @@ window.GStudyShell = {
   // 가운데 화면이 준비되었거나 그 안에서 주소(#)가 바뀌었을 때
   loaded(source) {
     if (!frame || source !== frame.contentWindow) return;
+    if (outdated(frame)) return;
     reveal(frame);
     const now = GStudyNavigation.pageOf(source.location.href);
     if (!now) return;
@@ -600,7 +566,7 @@ function renderFriends({ me, total, friends }) {
   document.getElementById("friendPanel").hidden = false;
   if (!friends.length) {
     const card = document.getElementById("friendCard"), text = document.createElement("p"), find = document.createElement("a");
-    text.textContent = "서로 팔로우한 친구가 아직 없어요. 랭킹에서 닉네임을 눌러 팔로우해 보세요.";
+    text.textContent = "서로 팔로우한 친구가 아직 없어요.";
     find.className = "btn"; find.href = "ranking.html"; find.textContent = "친구 찾으러 가기";
     list.replaceChildren();
     card.className = "friend-card empty";
@@ -684,6 +650,7 @@ function renderAuth(session) {
   logoutBtn.hidden = !session;
   renderRail(session);
   if (!session) {
+    GStudyShop.hide();
     shown = { id: null, at: 0 };
     renderUnread(0);
     accountLink.textContent = "로그인 / 회원가입";
@@ -697,7 +664,12 @@ function renderAuth(session) {
   shown = { id: user.id, at: Date.now() };
   accountLink.href = "mypage.html";
   if (first) renderAccount(user, {});
-  const draw = data => { if (shown.id === user.id) renderAccount(user, data); };
+  const draw = data => {
+    if (shown.id !== user.id) return;
+    // 소셜 로그인 뒤 닉네임을 아직 정하지 않았으면 정하는 화면으로 보냅니다.
+    if (data.profile === null && data.xp !== undefined && user.app_metadata?.provider && user.app_metadata.provider !== "email") location.replace("login.html");
+    renderAccount(user, data);
+  };
   // onAuthStateChange 안에서 바로 조회하면 멈출 수 있어 한 박자 뒤에 조회합니다.
   setTimeout(() => {
     renderFirstSteps(session);
@@ -711,6 +683,7 @@ function renderAuth(session) {
       .catch(error => console.error("퀘스트 조회 오류:", error));
     GStudyCache.load("friends", user.id, fetchFriends, data => { if (shown.id === user.id) renderFriends(data); })
       .catch(error => console.error("친구 조회 오류:", error));
+    GStudyShop.refresh(supabaseClient).catch(error => { console.error("상점 조회 오류:", error); GStudyShop.show(); });
     loadUnread();
   }, 0);
 }
@@ -736,6 +709,7 @@ logoutBtn.addEventListener("click", async () => {
     alert("로그아웃 오류: " + error.message);
   } else {
     GStudyCache.forget();
+    GStudyShop.clear();
     renderAuth(null);
     alert("로그아웃되었습니다.");
   }
@@ -753,8 +727,9 @@ window.addEventListener("pageshow", initializeAuth);
 window.addEventListener("focus", initializeAuth);
 </script>
 <script src="timer-core.js?v=8b2306d7"></script>
-<script src="pomodoro.js?v=ada927f8"></script>
-<script src="mini-timer.js?v=42b7db4d"></script>
+<script src="sound.js?v=53ece512"></script>
+<script src="pomodoro.js?v=3aadfc4e"></script>
+<script src="mini-timer.js?v=4fbcb4d5"></script>
 <script>
 // 창을 닫을 때 저장하지 않은 공부 시간이 있으면 알려 주고, 미니 타이머에서 저장하면 오른쪽 현황도 바꿉니다.
 GStudyTimer.warnOnLeave();

@@ -7,7 +7,7 @@
 
   const style = document.createElement("style");
   style.textContent = `
-.mini-timer{position:fixed;right:max(24px,calc((100vw - 1440px)/2));bottom:20px;z-index:40;width:320px;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:12px;border-radius:18px;background:#15233b;color:white;box-shadow:0 14px 36px #08162b59;font-family:Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+.mini-timer{position:fixed;right:max(24px,calc((100vw - 1440px)/2));bottom:20px;z-index:40;width:320px;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:12px;border-radius:18px;background:#15233b;color:white;box-shadow:0 14px 36px #08162b59;font-family:"NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 .mini-timer[hidden]{display:none}
 .mini-timer a{display:block;min-width:0;color:inherit;text-decoration:none;padding:2px 4px;border-radius:10px}
 .mini-timer small{display:flex;align-items:center;gap:7px;font-size:12px;color:#a7c4e4;font-weight:700;margin:0 0 3px}
@@ -15,7 +15,7 @@
 .mini-timer small i{width:8px;height:8px;border-radius:50%;background:#ffc544;flex:none}
 .mini-timer.on small i{background:#3ddc84;box-shadow:0 0 0 4px #3ddc8433}
 .mini-timer.rest small i{background:#60b7ff}
-.mini-timer strong{display:block;font-size:25px;line-height:1.1;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.mini-timer strong{display:block;font-size:25px;line-height:1.1;letter-spacing:0;font-variant-numeric:tabular-nums}
 .mini-timer button{font:inherit;font-size:13px;font-weight:800;border:0;border-radius:11px;min-height:44px;padding:0 13px;margin:0;cursor:pointer;background:#2b3f5f;color:white;white-space:nowrap}
 .mini-timer button.end{background:#1d8fe8}
 .mini-timer button:disabled{opacity:.55;cursor:default}

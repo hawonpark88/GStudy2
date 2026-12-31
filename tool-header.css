@@ -16,10 +16,10 @@ header.tool-header {
 .tool-header .tool-logo {
   display:inline-block;
   color:white;
-  font-family:Arial,sans-serif;
+  font-family:"NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   font-size:27px;
   font-weight:900;
-  letter-spacing:-1.6px;
+  letter-spacing:0;
   text-decoration:none;
   margin:0;
 }
@@ -29,7 +29,7 @@ header.tool-header {
   left:50%;
   transform:translateX(-50%);
   color:white;
-  font-family:Arial,sans-serif;
+  font-family:"NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   font-size:18px;
   font-weight:800;
   white-space:nowrap;

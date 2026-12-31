@@ -142,8 +142,86 @@ function updatePomodoro(subject) {
     (T.hasUnsaved ? ` · 저장할 공부 시간 ${formatTime(T.seconds).split(".")[0]}` : "");
 }
 
+// 상점에서 산 배경 소리와 알림음. 소리는 sound.js가 내고, 여기서는 고르기만 합니다. 알림음은 뽀모도로일 때만 보여 줍니다.
+let soundsDrawn = "";
+
+function drawSoundPick() {
+  const S = GStudySound, kinds = P.on ? ["sound", "alarm"] : ["sound"];
+  const now = JSON.stringify([S.muted, kinds.map(kind => [S.owned(kind), S.chosen(kind)])]);
+
+  if (now === soundsDrawn) return;
+
+  soundsDrawn = now;
+
+  const focused = document.activeElement?.closest?.("#soundPick") && document.activeElement.dataset.id;
+  const mine = kinds.filter(kind => S.owned(kind).length);
+  const link = document.createElement("a");
+
+  link.href = "../shop.html#sound";
+  link.textContent = mine.length ? "소리 더 보기" : "타이머 소리 고르기";
+
+  const rows = mine.map(kind => {
+    const row = document.createElement("div"), title = document.createElement("span");
+
+    title.textContent = kind === "sound" ? "배경 소리" : "알림음";
+    row.append(title, ...["", ...S.owned(kind)].map(id => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.id = `${kind}:${id}`;
+      button.textContent = id ? S.names[kind][id] : kind === "sound" ? "없음" : "기본";
+      button.setAttribute("aria-pressed", String(S.chosen(kind) === id));
+      button.addEventListener("click", () => {
+        S.choose(kind, id);
+        if (kind === "alarm") S.test();
+        drawSoundPick();
+      });
+      return button;
+    }));
+
+    return row;
+  });
+
+  if (mine.length && S.muted) {
+    const note = document.createElement("p");
+    note.textContent = "소리가 꺼져 있어요. 설정(톱니바퀴)에서 켤 수 있어요.";
+    rows.push(note);
+  }
+
+  $("soundPick").replaceChildren(...rows, link);
+  if (focused) $("soundPick").querySelector(`[data-id="${focused}"]`)?.focus();
+}
+
 function updateTimer() {
+  drawSoundPick();
+  updateTimerText();
+}
+
+// 타이머 / 공부 통계 / 기록 달력 바꿔 보기
+let view = "timer";
+
+function showView(name) {
+  view = name;
+  document.querySelectorAll("[data-panel]").forEach((panel) => { panel.hidden = panel.dataset.panel !== name; });
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.view === name));
+  });
+  updateTimer();
+  window.scrollTo(0, 0);
+}
+
+// 통계나 달력을 보는 동안에는 가고 있는 시간을 타이머 탭에 보여 줍니다.
+function updateTabTime() {
+  const show = view !== "timer" && (T.active || P.phase === "break");
+  const text = !show ? "" : P.on ? countdown(P.left) : formatTime(T.seconds).split(".")[0];
+
+  $("tabTime").hidden = !show;
+  if ($("tabTime").textContent !== text) $("tabTime").textContent = text;
+}
+
+function updateTimerText() {
   const subject = getSelectedSubject();
+
+  updateTabTime();
 
   document.querySelector(".timer-display").classList.toggle("resting", P.resting);
 
@@ -296,6 +374,10 @@ function pomodoroChanged() {
 }
 
 function setupPomodoro() {
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.addEventListener("click", () => showView(button.dataset.view));
+  });
+
   $("modeBasic").addEventListener("click", () => { if (P.on) P.turn(false); });
   $("modePomodoro").addEventListener("click", () => { if (!P.on) P.turn(true); });
 
@@ -557,6 +639,7 @@ function setupEvents() {
   const stop = T.listen(timerChanged);
   window.addEventListener("pagehide", stop);
   setupPomodoro();
+  GStudyShop.listen(updateTimer);
   setInterval(() => { if (T.active || P.phase === "break") updateTimer(); }, 100);
 
   window.addEventListener("pageshow", (event) => {
@@ -617,6 +700,7 @@ async function initialize() {
 
     lastPhase = P.phase;
     timerChanged();
+    GStudyShop.refresh(db).catch((error) => console.error("상점 조회 오류:", error));
 
     showMessage("공부 기록을 불러왔습니다!");
     await remindUnsaved();

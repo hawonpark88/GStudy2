@@ -347,7 +347,7 @@ const QuizGame = (() => {
       const list = byUnit(key) ? [["all", "전체 단원", "여러 단원의 문제를 섞어서 풀어요."], ...unitsOf(key, level, "all").map((u, i) => [i, u.name])]
         : Object.entries(s.games).map(([id, [name, about]]) => [id, gameText(name, level), gameText(about, level)]);
       if (key === "math") list.push(["wrong", "틀린 풀이 찾기", "풀이에서 처음으로 틀린 줄을 찾아요."]);
-      games.replaceChildren(...list.map(([id, name, about]) => el("a", { href: `#play=${key}.${level || "all"}.${id}` }, el("strong", {}, name), about && el("span", {}, about))));
+      games.replaceChildren(...list.map(([id, name, about]) => el("a", { href: `#play=${key}.${level || "all"}.${id}` }, el("strong", {}, byUnit(key) && typeof id === "number" && el("b", { class: "unit-no" }, String(id + 1)), name), about && el("span", {}, about))));
     }
     draw();
     return [el("a", { class: "back", href: "#" }, "‹ 문제풀이 첫 화면"),

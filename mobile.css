@@ -1,0 +1,86 @@
+/* 태블릿과 휴대폰(1100px 미만)의 모습. 컴퓨터 화면과, 메인페이지 가운데에 뜬 화면에는 적용되지 않습니다(.has-menu는 menu.js가 붙입니다). */
+.menu-btn,.menu-drawer:not([open]){display:none}
+
+@media(max-width:1099px){
+  .has-menu .menu-btn{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;border:1px solid #ffffff35;border-radius:10px;background:#ffffff0d;color:white;cursor:pointer}
+  .has-menu .menu-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+  .has-menu .menu-btn:focus-visible,.menu-drawer :is(a,button):focus-visible{outline:3px solid #369cf2;outline-offset:2px}
+  .has-menu.menu-open,.has-menu.menu-open body{overflow:hidden}
+
+  .menu-drawer[open]{position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;width:min(290px,84vw);height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0 0 env(safe-area-inset-bottom);border:0;background:white;color:#15233b;box-shadow:8px 0 40px #08162b40;overflow-y:auto;overscroll-behavior:contain;animation:menu-in .2s ease-out}
+  .menu-drawer::backdrop{background:#101c3099;animation:menu-fade .2s}
+  .menu-drawer.closing{animation:menu-in .18s ease-in reverse forwards}
+  .menu-drawer.closing::backdrop{animation:menu-fade .18s reverse forwards}
+  @keyframes menu-in{from{transform:translateX(-100%)}}
+  @keyframes menu-fade{from{opacity:0}}
+  .menu-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;flex:none;padding:12px 18px;background:#15233b}
+  .menu-logo{color:white;font-size:23px;font-weight:900;text-decoration:none}
+  .menu-logo span{color:#60b7ff}
+  .menu-list{display:grid;gap:2px;padding:12px 10px}
+  .menu-list a{display:flex;align-items:center;gap:14px;min-height:46px;padding:6px 14px;border:2px solid transparent;border-radius:14px;color:#3d506b;font-size:15px;font-weight:800;text-decoration:none}
+  .menu-list a:hover{background:#eef5fd}
+  .menu-list a[aria-current=page]{border-color:#84c5f7;background:#ddf0ff;color:#0f5f9e}
+  .menu-list svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .menu-list .count{display:grid;place-items:center;min-width:22px;height:22px;margin-left:auto;padding:0 6px;border-radius:22px;background:#15233b;color:white;font-size:12px}
+  .menu-list .count[hidden]{display:none}
+  .menu-logout{flex:none;min-height:46px;margin:2px 20px 20px;border:1px solid #d5deea;border-radius:12px;background:white;color:#3d506b;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .menu-logout[hidden]{display:none}
+
+  /* 메뉴가 3줄 버튼 안으로 들어갔으니 위쪽 바의 메뉴와 둘째 줄은 숨깁니다. */
+  .has-menu .header-inner{gap:12px;flex-wrap:nowrap}
+  .has-menu .header-inner nav{flex-wrap:nowrap;gap:10px}
+  .has-menu .header-inner nav>a:not(.account){display:none}
+  .has-menu .header-inner .logo{margin-right:auto}
+  .has-menu .account,.has-menu .header-inner nav button{white-space:nowrap}
+  .has-menu .tool-nav{display:none}
+  .has-menu body>header:has(+.tool-nav)::after{content:"";position:absolute}
+  .has-menu body>header:not(:has(.header-inner)){justify-content:flex-start;gap:12px}
+  .has-menu body>header:not(:has(.header-inner))>.settings-btn{margin-left:auto}
+  .has-menu header:is(.tool-header,.header) .menu-btn,.has-menu body>header>.menu-btn{margin:-10px 0}
+}
+
+@media(max-width:760px){
+  .has-menu body{-webkit-text-size-adjust:100%}
+  .has-menu :is(p,li,dd,small){word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
+  /* 글자가 16px보다 작으면 아이폰이 누를 때마다 화면을 확대합니다. */
+  .has-menu :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea):not(.code){font-size:16px}
+
+  /* 메인페이지 */
+  .has-menu .header-inner{padding:12px 0;gap:10px}
+  .has-menu .header-inner .logo{font-size:22px}
+  .has-menu .header-inner nav{gap:8px}
+  .has-menu .header-inner .account{padding:11px 12px;font-size:13px}
+  .has-menu .header-inner .account:has(>span),.has-menu .header-inner #logoutBtn{display:none}
+  .has-menu .shell{width:calc(100% - 32px)}
+  .has-menu .layout{gap:16px;padding-top:16px}
+  .has-menu .hero-inner{padding:24px 20px}
+  .has-menu .hero-inner h1{margin-top:0;font-size:28px}
+  .has-menu .hero-inner .btn{display:block;margin-top:18px;text-align:center}
+  .has-menu .tile-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px}
+  .has-menu .tile{gap:7px;padding:4px 0;border:0;background:none}
+  .has-menu .tile strong{font-size:12.500px;letter-spacing:-.02em}
+  .has-menu .tile>.count{top:-3px;right:6px}
+  .has-menu .footer-inner{flex-direction:column;align-items:flex-start;gap:8px}
+  .has-menu .footer-links a{padding:8px 0}
+
+  /* 제목이 있는 화면: 3줄 버튼 · 제목 · 설정 */
+  .has-menu header:is(.tool-header,.header){min-height:64px;padding:18px 16px!important}
+  .has-menu header:is(.tool-header,.header):has(.tool-title,.header-title)>:is(.tool-logo,.logo){display:none}
+  .has-menu :is(.tool-title,.header-title){font-size:17px}
+  .has-menu body>header:not(.tool-header,.header):not(:has(.header-inner)){padding-left:16px;padding-right:16px}
+
+  /* 상점 */
+  .has-menu .shop-tabs{flex:1 1 100%;gap:6px}
+  .has-menu .shop-tabs a{flex:1;justify-content:center;padding:0 6px;font-size:14px;white-space:nowrap}
+  .has-menu .my-coins{width:100%;justify-content:center}
+  .has-menu .goods{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .has-menu .good-body{padding:12px 12px 0}
+  .has-menu .good-body strong{gap:7px;font-size:15px}
+  .has-menu .good-body strong i{width:30px;height:30px}
+  .has-menu .good-body strong i svg{width:22px;height:22px}
+  .has-menu .good-body p{font-size:13px;line-height:1.5}
+  .has-menu .good-foot{padding:10px 12px 12px}
+  .has-menu .good-foot .btns{width:100%;margin:0}
+  .has-menu .good-foot .btns .btn{flex:1;min-height:44px;padding:8px 4px;font-size:13px}
+}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){.menu-drawer,.menu-drawer::backdrop{animation:none!important}}

@@ -6,7 +6,7 @@
   const c = (x, y, r, fill = W) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
   const o = (x, y, r, color = W, width = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
   const r = (x, y, w, h, q, fill = W) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${fill}"/>`;
-  const t = (text, x, y, size, fill = N) => `<text x="${x}" y="${y}" font-family="Arial,sans-serif" font-size="${size}" font-weight="900" text-anchor="middle" fill="${fill}">${text}</text>`;
+  const t = (text, x, y, size, fill = N) => `<text x="${x}" y="${y}" font-family=""NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif" font-size="${size}" font-weight="900" text-anchor="middle" fill="${fill}">${text}</text>`;
   const star = (x, y, s, fill = B) => f(`M${x} ${y - s}l${s * .29} ${s * .6} ${s * .66} ${s * .09}-${s * .48} ${s * .46} ${s * .12} ${s * .66}-${s * .59}-${s * .31}-${s * .59} ${s * .31} ${s * .12}-${s * .66}-${s * .48}-${s * .46} ${s * .66}-${s * .09}z`, fill);
 
   /* 달력: 연속 출석은 고리, 누적 출석은 도장 모양으로 구분합니다. */

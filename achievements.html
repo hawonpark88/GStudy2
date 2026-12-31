@@ -2,19 +2,23 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="gstudy-page" content="7f1f7543">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GStudy | 나의 업적</title>
 <link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 
 <!-- GStudy 파비콘 -->
+<link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundR.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundEB.woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css?v=2ce418fd">
 <link rel="icon" type="image/png" href="/favicon.png">
 
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{
-  font-family:Arial,sans-serif;
+  font-family:"NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   background:#f3f6fc;
   color:#17243b;
   min-height:100vh;
@@ -116,6 +120,8 @@ nav button{
   font-size:13px;color:#8290a3;
   line-height:1.6;min-height:40px;
 }
+.weekly .status{flex:none;white-space:nowrap}
+.weekly .reward{word-break:keep-all}
 .reward{margin-top:15px;font-weight:bold;color:#d49a25;font-size:14px}
 .weekly h3{margin-top:14px}
 .weekly .weekly-progress{display:flex;justify-content:space-between;gap:10px;margin:14px 0 8px;font-size:13px;color:#7c8798}
@@ -156,15 +162,17 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
   .stat-value{font-size:23px}
 }
 </style>
-<link rel="stylesheet" href="tool-header.css?v=13a9b7b1">
-<script src="theme.js?v=ed20eaa3"></script>
+<link rel="stylesheet" href="tool-header.css?v=ef3a90d8">
+<link rel="stylesheet" href="mobile.css?v=ef3ac972">
+<script src="theme.js?v=0bfcfe0f"></script>
+<script src="menu.js?v=3a804769"></script>
 </head>
 
 <body>
 
 <header class="tool-header">
   <a class="tool-logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
-  <span class="tool-title">Achievements</span>
+  <span class="tool-title">업적</span>
 </header>
 <nav class="tool-nav">
     <a href="mypage.html">마이페이지</a>
@@ -176,9 +184,8 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
 <main class="container">
 
   <section class="hero">
-    <small>GStudy ACHIEVEMENTS</small>
     <h1>나의 업적</h1>
-    <p>꾸준한 노력은 기록이 되고,<br>작은 목표의 달성은 새로운 성장이 됩니다.</p>
+    <p>업적을 달성하면 XP와 코인을 받아요.</p>
   </section>
 
   <section class="stats">
@@ -225,7 +232,7 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
 
   <section id="questSection" class="section" hidden>
     <div class="section-head">
-      <h2>오늘의 퀘스트</h2>
+      <h2>데일리 퀘스트</h2>
       <span style="color:#8793a4;font-size:13px">매일 0시에 바뀌어요</span>
     </div>
     <div id="questList"></div>
@@ -267,14 +274,13 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
 
 <footer>
   <strong>GStudy</strong><br><br>
-  Study Hard. Grow Together.<br>
   © 2026 GStudy
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navigation.js?v=fc1cc468"></script>
-<script src="achievement-icons.js?v=794bbd37"></script>
-<script src="daily-quests.js?v=dbaa0a9f"></script>
+<script src="navigation.js?v=59606316"></script>
+<script src="achievement-icons.js?v=5b88dd6a"></script>
+<script src="daily-quests.js?v=d9ab5732"></script>
 <script>
 const SUPABASE_URL = "https://qhlrfjngxxqkiaywdyco.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY =
@@ -530,12 +536,12 @@ function renderWeekly(weekly) {
     return `
     <article class="achievement weekly ${item.done ? "earned" : ""}">
       <div class="achievement-top">
-        <span class="reward" style="margin:0">${Number(item.xp)} XP · ${difficultyName(item.level)}</span>
+        <span class="reward" style="margin:0">${Number(item.xp)} XP · ${WEEKLY_COINS[item.level] || 100}코인 · ${difficultyName(item.level)}</span>
         <span class="status">${item.done ? "성공" : "도전 중"}</span>
       </div>
       <h3>${escapeHTML(item.title)}</h3>
       <div class="weekly-progress">
-        <span>${item.done ? "XP를 받았어요" : "진행"}</span>
+        <span>${item.done ? "XP와 코인을 받았어요" : "진행"}</span>
         <span>${item.done ? measure(item.metric, item.goal) : measure(item.metric, value)} / ${measure(item.metric, item.goal)}</span>
       </div>
       <div class="progress-track">
@@ -544,6 +550,10 @@ function renderWeekly(weekly) {
     </article>`;
   }).join("");
 }
+
+// 업적과 주간 도전의 코인. 실제 지급은 서버의 gs_achievement_coin()과 gs_coin_xp()가 하므로 함께 고칩니다.
+const ACHIEVEMENT_COINS = { easy: 100, medium: 300, hard: 700 };
+const WEEKLY_COINS = { easy: 100, medium: 150, hard: 200 };
 
 function difficultyName(value) {
   const names = {
@@ -575,6 +585,7 @@ function renderAchievementCard(definition, subject = null) {
       <p>${escapeHTML(description)}</p>
       <div class="reward">
         ${Number(definition.xp_reward || 0).toLocaleString("ko-KR")} XP
+        · ${ACHIEVEMENT_COINS[definition.difficulty] || 100}코인
         · ${difficultyName(definition.difficulty)}
       </div>
       ${unlockedAt ? `<div class="earned-date">${unlockedAt.toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric" })}에 달성</div>` : ""}
@@ -712,7 +723,8 @@ async function initialize() {
 initialize();
 </script>
 <script src="timer-core.js?v=8b2306d7"></script>
-<script src="pomodoro.js?v=ada927f8"></script>
-<script src="mini-timer.js?v=42b7db4d"></script>
+<script src="sound.js?v=53ece512"></script>
+<script src="pomodoro.js?v=3aadfc4e"></script>
+<script src="mini-timer.js?v=4fbcb4d5"></script>
 </body>
 </html>

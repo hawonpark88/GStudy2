@@ -13,7 +13,7 @@
   const listeners = new Set();
   // phase: idle(시작 전) · focus(집중, 일시정지 포함) · break(휴식) · ready(휴식이 끝나 다음 집중을 기다림)
   const blank = () => ({ on: false, focus: 25, rest: 5, phase: "idle", base: 0, until: 0, done: 0, day: "", subject: "" });
-  let user = null, state = blank(), working = false, retryAt = 0, sound = null;
+  let user = null, state = blank(), working = false, retryAt = 0;
   const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 
   function load() {
@@ -33,21 +33,9 @@
   const isLong = () => done() > 0 && done() % LONG_EVERY === 0;
   const longRest = () => Math.min(state.rest * 3, 60);
 
-  // 소리는 버튼을 누른 적이 있는 화면에서만 낼 수 있어, 시작을 누를 때 준비해 둡니다.
-  function prepareSound() {
-    try { sound ||= new AudioContext(); if (sound.state === "suspended") sound.resume(); } catch {}
-  }
+  // 소리는 sound.js가 냅니다. 버튼을 누른 적이 있는 화면에서만 낼 수 있어, 시작을 누를 때 준비해 둡니다.
   function alarm(title, body) {
-    prepareSound();
-    if (sound?.state === "running") [660, 880, 660, 880].forEach((pitch, i) => {
-      const tone = sound.createOscillator(), volume = sound.createGain(), at = sound.currentTime + i * .28;
-      tone.frequency.value = pitch;
-      volume.gain.setValueAtTime(.0001, at);
-      volume.gain.exponentialRampToValueAtTime(.18, at + .03);
-      volume.gain.exponentialRampToValueAtTime(.0001, at + .25);
-      tone.connect(volume).connect(sound.destination);
-      tone.start(at); tone.stop(at + .26);
-    });
+    GStudySound.alarm();
     try { if (document.hidden && Notification.permission === "granted") new Notification(title, { body, icon: "/favicon.png" }); } catch {}
   }
 
@@ -121,7 +109,7 @@
     async start(subject) {
       if (T.busy || T.active) return;
       if (!state.on) return T.start(subject);
-      prepareSound();
+      GStudySound.prepare();
       const before = state;
       if (state.phase !== "focus") set({ phase: "focus", base: T.seconds, subject });
       try { await T.start(subject); } catch (error) { set(before); throw error; }

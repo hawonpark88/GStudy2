@@ -1,14 +1,13 @@
 /* 플래시카드 · 문제풀이 · 빈칸 지문 · 공부 그룹 · 게시판 공통 디자인 */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:#f4f6fa;color:#15233b;font-family:Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{margin:0;background:#f4f6fa;color:#15233b;font-family:"NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 main{width:min(980px,94%);margin:28px auto 60px}
 a{color:inherit}
 .intro{background:linear-gradient(120deg,#15233b,#315b8b);border-radius:20px;color:white;padding:30px}
-.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#a7d8ff;margin:0}
-h1{font-size:34px;letter-spacing:-.05em;margin:10px 0}
+h1{font-size:34px;letter-spacing:0;margin:10px 0}
 .intro p:last-child{color:#d0ddef;margin:0;line-height:1.6;word-break:keep-all}
-h2{font-size:21px;letter-spacing:-.04em;margin:0 0 12px;overflow-wrap:anywhere}
+h2{font-size:21px;letter-spacing:0;margin:0 0 12px;overflow-wrap:anywhere}
 h3{font-size:16px;margin:22px 0 8px}
 .panel{background:white;border:1px solid #e0e7f0;border-radius:20px;padding:24px;margin-top:18px;box-shadow:0 5px 20px #15233b09}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -118,6 +117,7 @@ a.name:hover,.author:hover{text-decoration:underline}
 .subjects a:hover,.games a:hover{border-color:#60b7ff;background:#f0f7ff}
 .subjects b{width:52px;height:52px;border-radius:14px;background:#06183c;color:white;display:grid;place-items:center;font-size:19px;margin-bottom:6px}
 .subjects span,.games span{font-size:13px;color:#60718a;line-height:1.5;word-break:keep-all}
+.games .unit-no{display:inline-grid;place-items:center;width:27px;height:27px;margin-right:9px;border-radius:50%;background:#ddf0ff;color:#0f5f9f;font-size:13px;vertical-align:middle}
 .levels{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .levels button{font:inherit;font-size:14px;font-weight:700;border:1px solid #d5deea;border-radius:20px;background:white;color:#4c607c;padding:8px 15px;min-height:40px;cursor:pointer}
 .levels button[aria-pressed=true]{background:#15233b;border-color:#15233b;color:white}

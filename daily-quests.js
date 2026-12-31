@@ -21,17 +21,28 @@ a.quest:hover{border-color:#b9d9f6;background:#f8fcff}
 .quest.done .quest-bar i{background:#2f9e66}
 .quest-count{font-size:12px;color:#60718a;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .quest-streak{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:2px 2px 0;font-size:13px;color:#60718a}
-.quest-streak b{color:#182840}`;
+.quest-streak b{color:#182840}
+.quest-line{display:grid;gap:5px}
+.quest-swap{justify-self:end;font:inherit;font-size:13px;font-weight:700;min-height:36px;margin:0;padding:6px 13px;border:0;border-radius:10px;background:#e9f0f9;color:#24507d;cursor:pointer}
+.quest-swap:disabled{opacity:.5}`;
   document.head.append(style);
 
+  let db = null, swapping = false;
   const make = (tag, className, ...children) => { const node = document.createElement(tag); if (className) node.className = className; node.append(...children); return node; };
   function amount(metric, value) {
     if (["total", "longest"].includes(metric)) return Math.floor(value / 60) + "분";
     return value + ({ subjects: "과목", games: "판", answers: "문제", attendance: "번" }[metric] || "개");
   }
+  function toggle(redraw, count) {
+    const button = make("button", "quest-swap", swapping ? "그만두기" : `퀘스트 바꾸기 ${count}장`);
+    button.type = "button";
+    button.addEventListener("click", () => { swapping = !swapping; redraw(); });
+    return button;
+  }
   window.GStudyQuests = {
     today: () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10),
-    async fetch(db) {
+    async fetch(client) {
+      db = client;
       const { data, error } = await db.rpc("my_daily_quests");
       if (error) throw error;
       return data;
@@ -49,10 +60,24 @@ a.quest:hover{border-color:#b9d9f6;background:#f8fcff}
         const row = make(item.done ? "div" : "a", "quest" + (item.done ? " done" : ""), check, make("strong", "", item.title),
           make("span", "quest-xp", item.done ? `+${item.xp} XP 받음` : item.xp + " XP"), make("span", "quest-bar", bar),
           make("span", "quest-count", item.done ? "완료" : `${amount(item.metric, value)} / ${amount(item.metric, Number(item.goal))}`));
-        if (!item.done) row.href = new URL(PAGES[item.metric], root).href;
-        return row;
+        if (item.done) return row;
+        row.href = new URL(PAGES[item.metric], root).href;
+        if (!swapping || !data.swaps) return row;
+        // 상점에서 산 '퀘스트 바꾸기'로 이 퀘스트를 다른 것으로 바꿉니다.
+        const button = make("button", "quest-swap", "이걸 바꾸기");
+        button.type = "button";
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          const { data: next, error } = await db.rpc("swap_quest", { p_slot: item.slot });
+          if (error) { button.disabled = false; alert(error.message); return; }
+          swapping = false;
+          window.GStudyCache?.forget("quests", "achievements");
+          this.render(box, next);
+        });
+        return make("div", "quest-line", row, button);
       }), make("div", "quest-streak", make("span", "", "연속 달성 ", make("b", "", data.streak + "일"), ` · 최고 ${data.best}일`),
-        make("span", "", done === data.items.length ? "오늘 퀘스트 모두 완료!" : `${Math.max(1, Math.ceil(data.resets_in / 3600))}시간 뒤 새 퀘스트`)));
+        make("span", "", done === data.items.length ? "오늘 퀘스트 모두 완료!" : `${Math.max(1, Math.ceil(data.resets_in / 3600))}시간 뒤 새 퀘스트`)),
+        ...(data.swaps > 0 && done < data.items.length ? [toggle(() => this.render(box, data), data.swaps)] : []));
       return true;
     }
   };

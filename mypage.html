@@ -2,10 +2,14 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
+  <meta name="gstudy-page" content="189b745b">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>마이페이지 | GStudy</title>
 <link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundR.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundEB.woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/fonts.css?v=2ce418fd">
   <link rel="icon" type="image/png" href="/favicon.png">
 
   <style>
@@ -13,7 +17,7 @@
 
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
+      font-family: "NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
       background: #f4f6fa;
       color: #15233b;
     }
@@ -125,6 +129,22 @@
     }
 
     button:disabled { opacity: .5; cursor: not-allowed; }
+
+    .leave { margin: 8px 0 0; text-align: center; }
+    .leave[hidden], .leave-dialog form[hidden] { display: none; }
+    .leave button { min-height: 44px; background: none; color: #5b6b82; font-size: 14px; text-decoration: underline; }
+    .leave button:hover { color: #b3261e; }
+    .leave-dialog { width: min(440px, calc(100% - 32px)); margin: auto; padding: 24px; border: 0; border-radius: 20px; background: white; color: #182840; box-shadow: 0 24px 70px #08162b66; }
+    .leave-dialog::backdrop { background: #101c30a6; }
+    .leave-dialog h2 { margin: 0 0 12px; font-size: 20px; line-height: 1.4; word-break: keep-all; }
+    .leave-dialog p, .leave-dialog li { font-size: 15px; line-height: 1.6; word-break: keep-all; }
+    .leave-dialog p { margin: 0 0 12px; }
+    .leave-dialog ul { margin: 0 0 14px; padding: 14px 16px 14px 34px; border-radius: 14px; background: #fdeeec; color: #7a1c16; }
+    .leave-dialog .leave-error { margin: 10px 0 0; color: #b3261e; font-weight: 700; }
+    .leave-dialog .leave-error:empty { display: none; }
+    .leave-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .leave-actions button { min-height: 44px; }
+    button.danger { background: #c62f26; color: white; }
 
     .follow-counts { display: flex; gap: 10px; margin-left: auto; }
     .follow-counts button { min-width: 92px; background: #f0f6ff; color: #60718a; font-size: 13px; border: 2px solid transparent; }
@@ -313,16 +333,18 @@
       .stats { grid-template-columns: 1fr; }
     }
   </style>
-<link rel="stylesheet" href="tool-header.css?v=13a9b7b1">
+<link rel="stylesheet" href="tool-header.css?v=ef3a90d8">
 <link rel="stylesheet" href="tiers.css?v=9b356e43">
-<script src="theme.js?v=ed20eaa3"></script>
+<link rel="stylesheet" href="mobile.css?v=ef3ac972">
+<script src="theme.js?v=0bfcfe0f"></script>
+<script src="menu.js?v=3a804769"></script>
 </head>
 
 <body>
 
 <header class="tool-header">
   <a class="tool-logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
-  <span class="tool-title">My Page</span>
+  <span class="tool-title">마이페이지</span>
 </header>
 <nav class="tool-nav">
     <a href="timer/timer.html">공부 타이머</a>
@@ -386,20 +408,7 @@
     <label for="nicknameInput">닉네임</label>
     <input id="nicknameInput" maxlength="30" placeholder="닉네임">
     <p id="nicknameNotice" class="message" role="status"></p>
-
-    <div id="gradeBox">
-      <label for="gradeInput">학년</label>
-      <select id="gradeInput">
-        <option value="">선택하지 않음</option>
-        <option value="중1">중학교 1학년</option>
-        <option value="중2">중학교 2학년</option>
-        <option value="중3">중학교 3학년</option>
-        <option value="고1">고등학교 1학년</option>
-        <option value="고2">고등학교 2학년</option>
-        <option value="고3">고등학교 3학년</option>
-        <option value="기타">기타</option>
-      </select>
-    </div>
+    <p id="nameTicket" class="muted" hidden></p>
 
     <label for="statusInput">상태 메시지</label>
     <input id="statusInput" maxlength="80"
@@ -447,6 +456,20 @@
       <label for="schoolName">학교 이름 직접 입력</label>
       <input id="schoolName" maxlength="100"
         placeholder="학교 이름을 입력해 주세요.">
+    </div>
+
+    <div id="gradeBox">
+      <label for="gradeInput">학년</label>
+      <select id="gradeInput">
+        <option value="">선택하지 않음</option>
+        <option value="중1">중학교 1학년</option>
+        <option value="중2">중학교 2학년</option>
+        <option value="중3">중학교 3학년</option>
+        <option value="고1">고등학교 1학년</option>
+        <option value="고2">고등학교 2학년</option>
+        <option value="고3">고등학교 3학년</option>
+        <option value="기타">기타</option>
+      </select>
     </div>
 
     <div class="school-help">
@@ -540,11 +563,45 @@
     <h2>최근 출석 기록</h2>
     <div id="attendanceList" class="muted">불러오는 중...</div>
   </section>
+
+  <!-- 회원 탈퇴 (내 페이지에서만 보입니다) -->
+  <section id="leaveCard" class="leave" hidden>
+    <button id="leaveBtn" type="button">회원 탈퇴</button>
+  </section>
 </main>
 
+<dialog id="leaveDialog" class="leave-dialog" aria-labelledby="leaveTitle">
+  <form id="leaveWarning">
+    <h2 id="leaveTitle">탈퇴하면 지금까지의 기록을 모두 잃어요</h2>
+    <p>아래 내용이 바로 지워지고, 되살릴 수 없어요.</p>
+    <ul>
+      <li>공부 시간, 출석, XP, 등급, 업적</li>
+      <li>코인과 상점에서 산 물건</li>
+      <li>플래시카드, 지문, 오답 기록</li>
+      <li>프로필, 팔로우, 내가 쓴 글과 그 글에 달린 댓글, 채팅</li>
+    </ul>
+    <p>그룹장인 공부그룹은 가장 먼저 들어온 멤버에게 넘어가고, 혼자 있는 그룹은 지워져요.</p>
+    <div class="leave-actions">
+      <button type="button" class="secondary" data-close>취소</button>
+      <button type="submit" class="danger">계속하기</button>
+    </div>
+  </form>
+  <form id="leaveConfirm" hidden>
+    <h2 id="leaveConfirmTitle">정말 탈퇴할까요?</h2>
+    <p>탈퇴하려면 아래 칸에 <strong>탈퇴</strong>라고 적어 주세요.</p>
+    <label for="leaveWord">확인</label>
+    <input id="leaveWord" type="text" autocomplete="off" placeholder="탈퇴">
+    <p id="leaveMessage" class="leave-error" role="alert"></p>
+    <div class="leave-actions">
+      <button type="button" class="secondary" data-close>취소</button>
+      <button id="leaveSubmit" type="submit" class="danger" disabled>탈퇴하기</button>
+    </div>
+  </form>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navigation.js?v=fc1cc468"></script>
-<script src="achievement-icons.js?v=794bbd37"></script>
+<script src="navigation.js?v=59606316"></script>
+<script src="achievement-icons.js?v=5b88dd6a"></script>
 <script src="tiers.js?v=d995c5ae"></script>
 <script src="image-tools.js?v=41ebe14f"></script>
 <script>
@@ -764,6 +821,7 @@ function renderProfile(data) {
 
   $("gradeDisplay").textContent =
     gradeOption ? "학년: " + gradeOption.textContent : "";
+  showSchoolGrade();
 
   showAvatar(data.avatar_url);
 
@@ -887,6 +945,50 @@ async function loadFollowList(more = false) {
   }
 }
 
+/* 학교를 보여 줄 때는 "과천중학교 2학년"처럼 학년을 학교 이름 뒤에 붙입니다. */
+
+let shownSchool = "";
+
+function showSchoolGrade(text = shownSchool) {
+  shownSchool = text;
+  const hasSchool = text && !text.endsWith("비공개");
+  const grade = profile?.grade || "";
+  // 학교급은 학교 이름에 이미 있을 때가 많아 학년만 붙이고, 이름에 없으면 함께 적습니다.
+  const level = grade.startsWith("중") ? "중학교" : grade.startsWith("고") ? "고등학교" : "";
+  const other = level && text.includes(level === "중학교" ? "고등학교" : "중학교");   // 학교와 학년이 맞지 않으면 따로 보여 줍니다.
+  const year = level && !other ? `${text.includes(level) ? "" : level + " "}${grade[1]}학년` : "";
+
+  $("schoolDisplay").textContent = hasSchool && year ? text + " " + year : text;
+  $("gradeDisplay").hidden = Boolean(hasSchool && year);
+}
+
+/* 고른 학교급과 맞지 않는 학년은 고를 수 없게 합니다. */
+
+function limitGrades() {
+  const level = getSelectedRegion() === "과천내" ? $("schoolLevel").value : "";
+  const other = { "중학교": "고", "고등학교": "중" }[level];
+
+  for (const option of $("gradeInput").options)
+    option.disabled = Boolean(other && option.value.startsWith(other));
+  if ($("gradeInput").selectedOptions[0]?.disabled) $("gradeInput").value = "";
+}
+
+/* 닉네임은 첫 변경만 무료이고, 그다음부터는 상점의 이름 교환권을 씁니다. */
+
+async function loadNameTicket() {
+  const { data, error } = await db.rpc("shop_state");
+  if (error) return console.error("이름 교환권 조회 오류:", error);
+
+  const tickets = data.items.find(item => item.id === "ticket:name")?.quantity || 0;
+  const note = $("nameTicket"), link = document.createElement("a");
+
+  link.href = "shop.html#ticket";
+  link.textContent = "상점 가기";
+  note.replaceChildren(data.name_free ? "이번 닉네임 변경은 무료예요. 다음부터는 이름 교환권이 필요해요."
+    : tickets ? `이름 교환권 ${tickets}개가 있어요. 닉네임을 바꾸면 1개를 써요.` : "닉네임을 바꾸려면 이름 교환권이 필요해요. ", ...(data.name_free || tickets ? [] : [link]));
+  note.hidden = false;
+}
+
 /* 학교 정보 불러오기 */
 
 async function loadSchool(profileUserId, isOwner) {
@@ -926,10 +1028,9 @@ async function loadSchool(profileUserId, isOwner) {
       const region = data.school_region ||
         inferLegacyRegion(data.school_name);
 
-      $("schoolDisplay").textContent =
-        "학교: " + region + " · " + data.school_name;
+      showSchoolGrade("학교: " + region + " · " + data.school_name);
     } else {
-      $("schoolDisplay").textContent = "학교: 비공개";
+      showSchoolGrade("학교: 비공개");
     }
 
   } else {
@@ -949,8 +1050,7 @@ async function loadSchool(profileUserId, isOwner) {
       const region = data.school_region ||
         inferLegacyRegion(data.school_name);
 
-      $("schoolDisplay").textContent =
-        "학교: " + region + " · " + data.school_name;
+      showSchoolGrade("학교: " + region + " · " + data.school_name);
     } else {
       $("schoolDisplay").textContent = "";
     }
@@ -1049,9 +1149,9 @@ async function saveSchool() {
       }
     }
 
-    $("schoolDisplay").textContent = showSchool
+    showSchoolGrade(showSchool
       ? "학교: " + region + " · " + schoolName
-      : "학교: 비공개";
+      : "학교: 비공개");
 
     return true;
 
@@ -1477,8 +1577,13 @@ async function saveProfile() {
       throw new Error("이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.");
     }
 
+    if (error && error.hint === "NAME_TICKET") {
+      throw new Error("닉네임을 바꾸려면 이름 교환권이 필요해요. 상점에서 살 수 있어요.");
+    }
+
     if (error) throw error;
 
+    loadNameTicket();
     GStudyCache.forget("profile", "account", "nickname", "ranking");
     checkMyNickname();
 
@@ -1632,7 +1737,9 @@ async function initialize() {
       await loadSchool(targetId, false);
 
     } else {
+      $("leaveCard").hidden = false;
       checkMyNickname();
+      loadNameTicket();
       const results = await ownData;
 
       const labels = [
@@ -1678,14 +1785,17 @@ async function initialize() {
 
 $("regionInside").addEventListener("change", () => {
   updateSchoolInput();
+  limitGrades();
 });
 
 $("regionOutside").addEventListener("change", () => {
   updateSchoolInput();
+  limitGrades();
 });
 
 $("schoolLevel").addEventListener("change", () => {
   updateSchoolOptions();
+  limitGrades();
 });
 
 $("photoInput").addEventListener("change", event => {
@@ -1730,10 +1840,100 @@ $("logoutBtn").addEventListener("click", async () => {
   GStudyNavigation.go("index.html");
 });
 
+/* 회원 탈퇴: 경고 창 → '탈퇴'라고 적어 한 번 더 확인 → 삭제 */
+
+$("leaveBtn").addEventListener("click", () => {
+  $("leaveWarning").hidden = false;
+  $("leaveConfirm").hidden = true;
+  $("leaveDialog").setAttribute("aria-labelledby", "leaveTitle");
+  $("leaveWord").value = "";
+  $("leaveMessage").textContent = "";
+  $("leaveSubmit").disabled = true;
+  $("leaveDialog").showModal();
+});
+
+let leaving = false;
+
+document.querySelectorAll("#leaveDialog [data-close]").forEach(button =>
+  button.addEventListener("click", () => { if (!leaving) $("leaveDialog").close(); }));
+
+// 지우는 동안에는 Esc로 닫히지 않게 합니다.
+$("leaveDialog").addEventListener("cancel", event => { if (leaving) event.preventDefault(); });
+
+$("leaveWarning").addEventListener("submit", event => {
+  event.preventDefault();
+  $("leaveWarning").hidden = true;
+  $("leaveConfirm").hidden = false;
+  $("leaveDialog").setAttribute("aria-labelledby", "leaveConfirmTitle");
+  $("leaveWord").focus();
+});
+
+$("leaveWord").addEventListener("input", () => {
+  $("leaveSubmit").disabled = $("leaveWord").value.trim() !== "탈퇴";
+});
+
+async function removePhotos() {
+  const photos = db.storage.from("profile-photos");
+
+  // 한 번에 100장까지 알려 주므로 남지 않을 때까지 지웁니다.
+  for (let round = 0; round < 20; round++) {
+    const { data, error } = await photos.list(currentUser.id, { limit: 100 });
+    if (error) throw error;
+    if (!data.length) return;
+    const { data: removed, error: removeError } = await photos.remove(data.map(file => `${currentUser.id}/${file.name}`));
+    if (removeError) throw removeError;
+    if (!removed.length) throw new Error("프로필 사진을 지우지 못했습니다.");
+  }
+}
+
+// 이 기기에 남은 내 기록도 지웁니다. 소리 크기와 무료 색 테마는 기기의 설정이라 남깁니다.
+function forgetDevice() {
+  GStudyTimer.disconnect();
+  if (window.GStudyTheme?.isScene) GStudyTheme.choose("navy");
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith("gstudy-") && key !== "gstudy-sound" && key !== "gstudy-theme") localStorage.removeItem(key);
+  }
+}
+
+$("leaveConfirm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (leaving || $("leaveWord").value.trim() !== "탈퇴") return;
+
+  leaving = true;
+  $("leaveSubmit").disabled = true;
+  $("leaveSubmit").textContent = "탈퇴하는 중...";
+  $("leaveMessage").textContent = "";
+
+  try {
+    // 관리자는 서버가 탈퇴를 막으므로, 사진을 지우기 전에 먼저 확인합니다.
+    const { data: admin, error: adminError } = await db.rpc("is_admin");
+    if (adminError) throw adminError;
+    if (admin) throw new Error("관리자 계정은 탈퇴할 수 없어요. 먼저 관리자 지정을 해제해 주세요.");
+    await removePhotos();
+    const { error } = await db.rpc("delete_account", { p_confirm: "탈퇴" });
+    if (error) throw error;
+  } catch (error) {
+    console.error("탈퇴 오류:", error);
+    $("leaveMessage").textContent = /failed to fetch|load failed|networkerror/i.test(error.message)
+      ? "인터넷 연결을 확인하고 다시 시도해 주세요."
+      : "탈퇴하지 못했어요. " + error.message;
+    $("leaveSubmit").disabled = false;
+    $("leaveSubmit").textContent = "탈퇴하기";
+    leaving = false;
+    return;
+  }
+
+  forgetDevice();
+  await db.auth.signOut({ scope: "local" }).catch(console.error);
+  alert("탈퇴했어요. 그동안 GStudy를 이용해 주셔서 고마워요.");
+  GStudyNavigation.go("index.html");
+});
+
 initialize();
 </script>
 <script src="timer-core.js?v=8b2306d7"></script>
-<script src="pomodoro.js?v=ada927f8"></script>
-<script src="mini-timer.js?v=42b7db4d"></script>
+<script src="sound.js?v=53ece512"></script>
+<script src="pomodoro.js?v=3aadfc4e"></script>
+<script src="mini-timer.js?v=4fbcb4d5"></script>
 </body>
 </html>

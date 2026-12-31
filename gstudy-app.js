@@ -198,5 +198,5 @@
     return el("div", { class: "scan" }, pick, " ", ai, files, photo, status, bar, rest);
   }
 
-  window.GS = { db, $, el, rpc, check, notice, run, button, loading, empty, failed, guide, routes, every, start, duration, when, copy, scanBox };
+  window.GS = { db, $, el, rpc, check, explain, notice, run, button, loading, empty, failed, guide, routes, every, start, duration, when, copy, scanBox };
 })();

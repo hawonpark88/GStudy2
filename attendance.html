@@ -2,21 +2,25 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
+  <meta name="gstudy-page" content="d286f50e">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GStudy - 출석 관리</title>
 <link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundR.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundEB.woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/fonts.css?v=2ce418fd">
   <link rel="icon" type="image/png" href="favicon.png">
 
 
   <style>
     header{text-align:left!important;padding:20px 8%!important}
-    .home-logo{display:inline-block;color:white;text-decoration:none;font-size:27px;font-weight:900;letter-spacing:-1px;margin-bottom:8px}.home-logo span{color:#60b7ff}
+    .home-logo{display:inline-block;color:white;text-decoration:none;font-size:27px;font-weight:900;letter-spacing:0;margin-bottom:8px}.home-logo span{color:#60b7ff}
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: Arial, "Noto Sans KR", sans-serif;
+      font-family: "NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
       background: #f4f6fa;
       color: #202b3c;
     }
@@ -191,6 +195,23 @@
       background: #ffffff;
     }
 
+    .day.attended.shielded {
+      background: #e6f6ed;
+      border-color: #2f9e66;
+      color: #1b7044;
+    }
+
+    .shielded .mark, .legend span.shield {
+      background: #2f9e66;
+    }
+
+    .shield-note {
+      margin-top: 12px;
+      color: #1b7044;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
     .legend {
       margin-top: 14px;
       color: #718096;
@@ -225,15 +246,17 @@
       }
     }
   </style>
-<link rel="stylesheet" href="tool-header.css?v=13a9b7b1">
-<script src="theme.js?v=ed20eaa3"></script>
+<link rel="stylesheet" href="tool-header.css?v=ef3a90d8">
+<link rel="stylesheet" href="mobile.css?v=ef3ac972">
+<script src="theme.js?v=0bfcfe0f"></script>
+<script src="menu.js?v=3a804769"></script>
 </head>
 
 <body>
 
   <header class="tool-header">
   <a class="tool-logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
-  <span class="tool-title">Attendance</span>
+  <span class="tool-title">출석</span>
 </header>
 
 
@@ -261,6 +284,7 @@
       <p id="message">
         출석 정보를 불러오고 있어요.
       </p>
+      <p id="shieldNote" class="shield-note" hidden></p>
     </section>
 
     <section class="calendar-card">
@@ -288,12 +312,13 @@
 
       <div class="legend">
         <span></span> 출석 완료
+        <span class="shield" style="margin-left:14px"></span> 보호권으로 지킨 날
       </div>
     </section>
   </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navigation.js?v=fc1cc468"></script>
+<script src="navigation.js?v=59606316"></script>
   <script>
     const SUPABASE_URL =
       "https://qhlrfjngxxqkiaywdyco.supabase.co";
@@ -309,6 +334,7 @@
     let user = null;
     let loadFailed = false;
     let attendanceDates = [];
+    let shieldedDates = [];
     let calendarMonth = seoulNow();
 
     const $ = (id) => document.getElementById(id);
@@ -391,6 +417,7 @@
 
         if (attendanceDates.includes(key)) {
           cell.classList.add("attended");
+          if (shieldedDates.includes(key)) cell.classList.add("shielded");
         }
 
         if (key === today) {
@@ -429,9 +456,37 @@
       return (data || []).map(row => row.attendance_date);
     }
 
+    // 상점의 출석 보호권: 빠진 날이 이틀 이하이고 보호권이 그만큼 있으면, 오늘 출석할 때 서버가 저절로 씁니다.
+    async function loadShields() {
+      const note = $("shieldNote");
+      const [dates, shop] = await Promise.all([
+        db.from("attendance_shields").select("attendance_date").eq("user_id", user.id),
+        db.rpc("shop_state")
+      ]);
+
+      if (dates.error) throw dates.error;
+      if (shop.error) throw shop.error;
+
+      shieldedDates = dates.data.map(row => row.attendance_date);
+      renderCalendar();
+
+      const tickets = shop.data.items.find(item => item.id === "ticket:shield")?.quantity || 0;
+      const today = dateKey(seoulNow());
+      const last = attendanceDates.at(-1);
+      const missed = last ? Math.round((parseDate(today) - parseDate(last)) / 86400000) - 1 : 0;
+
+      note.hidden = !tickets;
+      if (!tickets) return;
+
+      note.textContent = missed > 0 && missed <= 2 && tickets >= missed
+        ? `지금 출석하면 보호권 ${missed}개로 빠진 ${missed}일을 채워서 연속 출석이 이어져요.`
+        : `출석 보호권 ${tickets}개를 가지고 있어요.`;
+    }
+
     async function loadAttendance() {
       await GStudyCache.load("attendance", user.id, fetchDates, showDates);
       loadFailed = false;
+      loadShields().catch(error => console.error("보호권 조회 오류:", error));
 
       const today = dateKey(seoulNow());
       const alreadyChecked = attendanceDates.includes(today);
@@ -491,7 +546,7 @@
         return;
       }
 
-      GStudyCache.forget("achievements", "ranking");
+      GStudyCache.forget("achievements", "ranking", "quests");
       showMessage("출석 완료! 오늘도 수고했어요!");
       await loadAttendance();
     }
@@ -546,7 +601,8 @@
     initialize();
   </script>
 <script src="timer-core.js?v=8b2306d7"></script>
-<script src="pomodoro.js?v=ada927f8"></script>
-<script src="mini-timer.js?v=42b7db4d"></script>
+<script src="sound.js?v=53ece512"></script>
+<script src="pomodoro.js?v=3aadfc4e"></script>
+<script src="mini-timer.js?v=4fbcb4d5"></script>
 </body>
 </html>

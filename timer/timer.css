@@ -13,7 +13,7 @@ body {
 }
 
 body {
-  font-family: Arial, "Noto Sans KR", sans-serif;
+  font-family: "NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   background: #f5f7fc;
   color: #26324b;
   min-height: 100vh;
@@ -70,10 +70,10 @@ button:disabled {
 
 .container {
   width: min(900px, 92%);
-  margin: 40px auto;
+  margin: 28px auto;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
 }
 
 .timer-card,
@@ -87,14 +87,6 @@ button:disabled {
 
 .timer-card {
   text-align: center;
-}
-
-.eyebrow {
-  color: #6582e6;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 3px;
-  margin-bottom: 12px;
 }
 
 h1 {
@@ -476,6 +468,46 @@ footer {
   box-shadow: 0 2px 8px rgba(40, 60, 100, 0.14);
 }
 
+/* 타이머 / 공부 통계 / 기록 달력 */
+.view-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(460px, 100%);
+  margin: 0 auto;
+  background: #e3e8f4;
+}
+
+.view-tabs button {
+  padding: 8px 6px;
+  line-height: 1.25;
+}
+
+.view-tabs span {
+  margin-left: 6px;
+  color: #4e69ca;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 넓은 화면에서는 고른 날의 기록을 달력 옆에 보여 줘서 아래로 내리지 않아도 됩니다 */
+@media (min-width: 760px) {
+  .calendar-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .calendar-body .calendar-cell { min-height: 58px; }
+  .calendar-body .calendar-cell.weekday { min-height: 28px; }
+  .calendar-body .day-details { max-height: 460px; margin-top: 0; overflow-y: auto; }
+}
+
+@media (max-width: 420px) {
+  .view-tabs span { display: block; margin: 2px 0 0; }
+}
+
 .mode-tabs + .subject-area {
   margin-top: 24px;
 }
@@ -598,4 +630,62 @@ footer {
   .pomodoro-presets {
     grid-template-columns: 1fr;
   }
+}
+
+/* 타이머 소리 고르기 */
+.sound-pick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: -10px 0 22px;
+}
+
+.sound-pick button,
+.sound-pick a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 7px 14px;
+  border: 1px solid #dce4f5;
+  border-radius: 20px;
+  background: white;
+  color: #52617e;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sound-pick button[aria-pressed="true"] {
+  border-color: #6683e7;
+  background: #f3f6ff;
+  color: #4e69ca;
+}
+
+.sound-pick a {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+}
+#soundPick div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+#soundPick span { margin-right: 4px; color: #52617e; font-size: 13px; font-weight: 700; }
+#soundPick p { width: 100%; margin: 2px 0 0; color: #52617e; font-size: 13px; text-align: center; }
+
+/* 내용이 짧은 탭에서도 바닥글이 화면 맨 아래에 오게 합니다 */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+body > footer {
+  margin-top: auto;
 }

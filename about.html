@@ -2,15 +2,19 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="gstudy-page" content="cca138df">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GStudy 서비스 소개 - 공부 시간 기록과 학습 관리</title>
 <meta name="description" content="GStudy는 중·고등학생을 위한 학습 관리 사이트예요. 공부 타이머, 뽀모도로, 공부 기록, 출석, 업적, 문제풀이, 공부 그룹을 어떻게 쓰는지 소개해요.">
 <link rel="canonical" href="https://gstudy.co.kr/about.html">
 <link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+<link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundR.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundEB.woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css?v=2ce418fd">
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="stylesheet" href="tool-header.css?v=13a9b7b1">
-<link rel="stylesheet" href="features.css?v=8ba4a770">
+<link rel="stylesheet" href="tool-header.css?v=ef3a90d8">
+<link rel="stylesheet" href="features.css?v=ad52d929">
 <link rel="stylesheet" href="tiers.css?v=9b356e43">
 <style>
 .intro h1{line-height:1.25;word-break:keep-all}
@@ -40,16 +44,17 @@
 .faq p{margin:0;padding:0 4px 16px;color:#4c607c;font-size:14px;line-height:1.75;word-break:keep-all}
 @media(max-width:700px){.steps,.features{grid-template-columns:1fr}}
 </style>
-<script src="theme.js?v=ed20eaa3"></script>
+<link rel="stylesheet" href="mobile.css?v=ef3ac972">
+<script src="theme.js?v=0bfcfe0f"></script>
+<script src="menu.js?v=3a804769"></script>
 </head>
 <body>
 <header class="tool-header">
   <a class="tool-logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
-  <span class="tool-title">About</span>
+  <span class="tool-title">서비스 소개</span>
 </header>
 <main>
   <section class="intro">
-    <p class="eyebrow">ABOUT GSTUDY</p>
     <h1>공부한 시간을 남기고, 친구와 함께 이어 가요</h1>
     <p>GStudy는 중·고등학생을 위한 학습 관리 사이트예요. 공부 시간을 재고, 기록을 보고, 외운 것을 확인하는 일을 한곳에서 해요.</p>
     <a id="startLink" class="btn" href="login.html">가입하고 시작하기</a>
@@ -85,9 +90,9 @@
     <p class="hint">꾸준히 공부하면 XP가 쌓이고, 쌓인 XP로 등급과 랭킹이 정해져요.</p>
     <table class="xp">
       <tr><th scope="row">매일 출석<br><span class="meta">10일 연속마다 하루 XP가 10씩 늘어요</span></th><td>100 XP부터</td></tr>
-      <tr><th scope="row">오늘의 퀘스트 3개</th><td>30 · 50 · 50 XP</td></tr>
+      <tr><th scope="row">데일리 퀘스트 3개</th><td>30 · 50 · 50 XP</td></tr>
       <tr><th scope="row">주간 도전 3개</th><td>100 · 200 · 300 XP</td></tr>
-      <tr><th scope="row">업적</th><td>500 · 700 · 1,000 XP</td></tr>
+      <tr><th scope="row">업적</th><td>500 · 700 · 1,000 XP (100 · 300 · 700코인)</td></tr>
     </table>
     <div id="tiers" class="tiers"></div>
   </section>
@@ -98,11 +103,15 @@
     <details><summary>공부했는데 기록에 없어요.</summary><p>기록 저장하기를 눌러야 공부 기록에 들어가요. 저장하지 않은 시간은 지워지지 않고 타이머에 남아 있으니, 타이머 화면에서 저장해 주세요.</p></details>
     <details><summary>뽀모도로의 쉬는 시간도 공부 시간에 들어가나요?</summary><p>들어가지 않아요. 집중한 시간만 저장돼요.</p></details>
     <details><summary>친구와 어떻게 연결하나요?</summary><p>랭킹이나 게시판에서 닉네임을 누르면 그 친구의 프로필이 나와요. 서로 팔로우하면 메인 화면 오른쪽 아래에 친구의 프로필과 나와의 순위 차이가 보여요.</p></details>
-    <details><summary>화면 색을 바꿀 수 있나요?</summary><p>위쪽의 톱니바퀴 버튼을 누르면 색 테마와 그림 테마를 고를 수 있어요. 고른 테마는 이 기기에 저장돼요.</p></details>
+    <details><summary>화면 색을 바꿀 수 있나요?</summary><p><a href="shop.html">상점</a>의 테마 탭에서 고를 수 있어요. 색 테마 6개는 무료이고, 그림 테마는 코인으로 살 수 있어요. 고른 테마는 이 기기에 저장돼요.</p></details>
+    <details><summary>소리를 끄거나 줄일 수 있나요?</summary><p>위쪽의 톱니바퀴 버튼을 누르면 음소거하거나 크기를 바꿀 수 있어요. 타이머의 배경 소리와 알림음에 모두 적용돼요.</p></details>
+    <details><summary>탈퇴는 어떻게 해요?</summary><p><a href="mypage.html">마이페이지</a> 가장 아래의 회원 탈퇴를 누르면 돼요. 탈퇴하면 공부 기록, XP, 코인이 모두 지워지고 되살릴 수 없어요.</p></details>
+    <details><summary>코인은 어떻게 모으고 어디에 써요?</summary><p>출석하면 30코인, 공부 25분마다 20코인(하루 80코인까지), 퀘스트 하나에 20코인을 받아요. 주간 도전은 어려울수록 100~200코인, 업적은 100~700코인을 받아요. 모은 코인으로 <a href="shop.html">상점</a>에서 그림 테마, 타이머 소리, 이용권을 살 수 있어요. 코인을 써도 XP는 줄지 않고, 진짜 돈으로는 살 수 없어요.</p></details>
   </section>
+  <p class="hint" style="text-align:center"><a href="terms.html">이용약관</a> · <a href="privacy.html"><strong>개인정보 처리방침</strong></a></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navigation.js?v=fc1cc468"></script>
+<script src="navigation.js?v=59606316"></script>
 <script src="tiers.js?v=d995c5ae"></script>
 <script>
 const db = window.supabase.createClient(
@@ -124,7 +133,8 @@ db.auth.getSession().then(({ data }) => {
 });
 </script>
 <script src="timer-core.js?v=8b2306d7"></script>
-<script src="pomodoro.js?v=ada927f8"></script>
-<script src="mini-timer.js?v=42b7db4d"></script>
+<script src="sound.js?v=53ece512"></script>
+<script src="pomodoro.js?v=3aadfc4e"></script>
+<script src="mini-timer.js?v=4fbcb4d5"></script>
 </body>
 </html>

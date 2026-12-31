@@ -2,19 +2,23 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="gstudy-page" content="d13b2f9e">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>학습 랭킹 | GStudy</title>
 <link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+<link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundR.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundEB.woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css?v=2ce418fd">
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="tiers.css?v=9b356e43">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f6fa;color:#15233b;font-family:Arial,"Apple SD Gothic Neo",sans-serif}
+body{margin:0;background:#f4f6fa;color:#15233b;font-family:"NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 header{background:#15233b;padding:20px 8%;display:flex;align-items:center;justify-content:space-between;color:white}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:3px solid #60b7ff;outline-offset:4px}
-.logo{font-size:27px;font-weight:900;letter-spacing:-1px}.logo span{color:#60b7ff}
+.logo{font-size:27px;font-weight:900;letter-spacing:0}.logo span{color:#60b7ff}
 main{width:min(760px,92%);margin:40px auto}
 .hero{background:linear-gradient(120deg,#15233b,#315b8b);color:white;padding:30px;border-radius:20px}
 .hero small{color:#a7d8ff;letter-spacing:2px;font-weight:bold}
@@ -32,22 +36,24 @@ h1{margin:12px 0;font-size:32px}.hero p{color:#d0ddef;line-height:1.6;margin:0}
 .tier-item .tier-medal{display:block;margin-bottom:8px}
 @media(max-width:500px){.row{grid-template-columns:30px 42px minmax(0,1fr) auto;gap:6px}.row .tier-medal{width:42px;height:42px}.xp{font-size:12px}}
 </style>
-<link rel="stylesheet" href="tool-header.css?v=13a9b7b1">
-<script src="theme.js?v=ed20eaa3"></script>
+<link rel="stylesheet" href="tool-header.css?v=ef3a90d8">
+<link rel="stylesheet" href="mobile.css?v=ef3ac972">
+<script src="theme.js?v=0bfcfe0f"></script>
+<script src="menu.js?v=3a804769"></script>
 </head>
 <body>
 <header class="tool-header">
   <a class="tool-logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
-  <span class="tool-title">Ranking</span>
+  <span class="tool-title">랭킹</span>
 </header>
 <nav class="tool-nav"><a href="mypage.html">마이페이지</a></nav>
 <main>
-<section class="hero"><small>GStudy RANKING</small><h1>학습 랭킹</h1><p>누적 XP를 기준으로 학습 순위를 확인해요.</p></section>
+<section class="hero"><h1>학습 랭킹</h1><p>누적 XP를 기준으로 학습 순위를 확인해요.</p></section>
 <section class="panel"><h2>XP 순위</h2><p id="status" role="status">불러오는 중...</p><div id="ranking"></div><button id="retry" hidden>다시 불러오기</button></section>
 <section class="panel"><h2>티어 기준</h2><p>누적 XP가 최소 기준에 도달하면 해당 티어가 됩니다.</p><div id="tierGuide" class="tier-guide"></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navigation.js?v=fc1cc468"></script>
+<script src="navigation.js?v=59606316"></script>
 <script src="tiers.js?v=d995c5ae"></script>
 <script>
 const db = window.supabase.createClient(
@@ -123,7 +129,8 @@ document.getElementById("retry").addEventListener("click", loadRanking);
 loadRanking();
 </script>
 <script src="timer-core.js?v=8b2306d7"></script>
-<script src="pomodoro.js?v=ada927f8"></script>
-<script src="mini-timer.js?v=42b7db4d"></script>
+<script src="sound.js?v=53ece512"></script>
+<script src="pomodoro.js?v=3aadfc4e"></script>
+<script src="mini-timer.js?v=4fbcb4d5"></script>
 </body>
 </html>

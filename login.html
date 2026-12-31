@@ -3,16 +3,20 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="gstudy-page" content="3a370fd9">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GStudy | 로그인 및 회원가입</title>
 <link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+<link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundR.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/NanumSquareRoundEB.woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css?v=2ce418fd">
 <link rel="icon" type="image/png" href="favicon.png">
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{
-  font-family:Arial,"Noto Sans KR",sans-serif;
+  font-family:"NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   background:#f4f6fa;
   color:#15233b;
   min-height:100vh;
@@ -149,12 +153,58 @@ header a{
   background:#e9edf3;
   color:#15233b;
 }
+.social{margin-top:22px}
+.social-or{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:14px;
+  color:#60718a;
+  font-size:13px;
+}
+.social-or::before,.social-or::after{content:"";flex:1;height:1px;background:#dce3ed}
+.social button{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  min-height:48px;
+  margin-top:10px;
+  border:1px solid #747775;
+  border-radius:8px;
+  background:#ffffff;
+  color:#1f1f1f;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.social button[hidden]{display:none}
+.social button[data-provider=kakao]{border-color:#fee500;background:#fee500;color:#191919}
+.social button:disabled{opacity:.6;cursor:wait}
+.social button:focus-visible{outline:3px solid #369cf2;outline-offset:3px}
+.social img{width:20px;height:20px}
+.agree{margin:4px 0 16px;padding:0;border:1px solid #dce3ed;border-radius:10px;overflow:hidden}
+.agree legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.agree label{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 14px;font-size:14px;line-height:1.5;cursor:pointer;word-break:keep-all}
+.auth-box .agree input{width:20px;height:20px;flex:none;margin:0;accent-color:#1573bd}
+.agree .all{background:#f1f6fc;border-bottom:1px solid #dce3ed;font-weight:bold}
+.agree .row{display:flex;align-items:center;justify-content:space-between}
+.agree .row label{flex:1}
+.agree .row a{flex:none;padding:12px 14px;color:#24507d;font-size:13px;font-weight:bold}
+.agree .brief{margin:0 14px 12px 44px;color:#52647b;font-size:12px;line-height:1.7;word-break:keep-all}
+.agree b{color:#1573bd}
+.legal-links{margin-top:22px;display:flex;justify-content:center;gap:16px;font-size:13px}
+.legal-links a{color:#52647b}
+.nickname-form h2{font-size:19px;margin-bottom:8px}
 @media(max-width:500px){
   .container{margin:35px auto}
   .auth-box{padding:23px}
 }
 </style>
-<script src="theme.js?v=ed20eaa3"></script>
+<link rel="stylesheet" href="mobile.css?v=ef3ac972">
+<script src="theme.js?v=0bfcfe0f"></script>
+<script src="menu.js?v=3a804769"></script>
 </head>
 
 <body>
@@ -263,9 +313,57 @@ header a{
           </button>
         </div>
 
+        <fieldset class="agree">
+          <legend>가입 동의</legend>
+          <label class="all"><input type="checkbox" data-agree-all> 모두 동의합니다</label>
+          <label><input type="checkbox" data-agree required> <span><b>[필수]</b> 만 14세 이상입니다</span></label>
+          <div class="row"><label><input type="checkbox" data-agree required> <span><b>[필수]</b> 이용약관 동의</span></label><a href="terms.html" target="_blank" rel="noopener">보기</a></div>
+          <div class="row"><label><input type="checkbox" data-agree required> <span><b>[필수]</b> 개인정보 수집·이용 동의</span></label><a href="privacy.html" target="_blank" rel="noopener">보기</a></div>
+          <p class="brief">항목: 이메일, 비밀번호, 닉네임, 공부·이용 기록 · 목적: 회원 확인, 공부 기록 저장, 부정 이용 방지 · 보관: 탈퇴할 때까지. 동의하지 않을 수 있지만, 그러면 가입할 수 없어요.</p>
+        </fieldset>
+
         <button class="auth-submit" type="submit">회원가입</button>
       </form>
+
+      <div id="social" class="social" hidden>
+        <p class="social-or">또는</p>
+        <button type="button" data-provider="google" hidden>
+          <img src="https://developers.google.com/identity/images/g-logo.png" alt="" onerror="this.remove()">
+          Google로 계속하기
+        </button>
+        <button type="button" data-provider="kakao" hidden>카카오로 계속하기</button>
+      </div>
     </div>
+
+    <form id="nicknameForm" class="nickname-form" style="display:none">
+      <h2>닉네임을 정해 주세요</h2>
+      <p class="auth-description">
+        랭킹과 게시판에 이 이름이 보여요.<br>
+        실명 대신 별명을 쓰는 걸 추천해요.
+      </p>
+      <input
+        type="text"
+        id="firstNickname"
+        placeholder="사용할 닉네임 (2~20자)"
+        aria-label="사용할 닉네임"
+        maxlength="20"
+        autocomplete="off"
+        required
+      >
+        <fieldset class="agree">
+          <legend>가입 동의</legend>
+          <label class="all"><input type="checkbox" data-agree-all> 모두 동의합니다</label>
+          <label><input type="checkbox" data-agree required> <span><b>[필수]</b> 만 14세 이상입니다</span></label>
+          <div class="row"><label><input type="checkbox" data-agree required> <span><b>[필수]</b> 이용약관 동의</span></label><a href="terms.html" target="_blank" rel="noopener">보기</a></div>
+          <div class="row"><label><input type="checkbox" data-agree required> <span><b>[필수]</b> 개인정보 수집·이용 동의</span></label><a href="privacy.html" target="_blank" rel="noopener">보기</a></div>
+          <p class="brief">항목: 이메일, 닉네임, 공부·이용 기록 · 목적: 회원 확인, 공부 기록 저장, 부정 이용 방지 · 보관: 탈퇴할 때까지. 동의하지 않을 수 있지만, 그러면 가입할 수 없어요.</p>
+        </fieldset>
+
+      <button class="auth-submit" type="submit">시작하기</button>
+      <button class="action-button logout" id="nicknameLogout" type="button">로그아웃</button>
+    </form>
+
+    <p class="legal-links"><a href="terms.html">이용약관</a><a href="privacy.html"><strong>개인정보 처리방침</strong></a></p>
 
     <p id="authMessage" class="message" aria-live="polite"></p>
 
@@ -273,13 +371,25 @@ header a{
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="navigation.js?v=fc1cc468"></script>
+<script src="navigation.js?v=59606316"></script>
 <script>
 const SUPABASE_URL =
   "https://qhlrfjngxxqkiaywdyco.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_hEE2tteHoPQc6WPxTigT2A_Y1tmeS0h";
+
+// 소셜 로그인에서 돌아왔는지 확인합니다. createClient가 주소를 정리하기 전에 먼저 읽습니다.
+const OAUTH_KEY = "gstudy-oauth";
+const oauthReturn = (() => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(OAUTH_KEY));
+    sessionStorage.removeItem(OAUTH_KEY);
+    if (!saved) return null;
+    const params = new URLSearchParams(location.search + "&" + location.hash.slice(1));
+    return { next: saved.next, error: params.get("error_code") || params.get("error"), description: params.get("error_description") || "" };
+  } catch { return null; }
+})();
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -351,6 +461,21 @@ signupTab.addEventListener("click", () => {
   showMessage("");
 });
 
+/* 가입 동의. 약관이나 처리방침의 내용이 바뀌면 AGREEMENT를 시행일로 고칩니다. */
+const AGREEMENT = "2026-12-30";
+
+document.querySelectorAll(".agree").forEach(box => {
+  const all = box.querySelector("[data-agree-all]"), each = [...box.querySelectorAll("[data-agree]")];
+  all.addEventListener("change", () => each.forEach(input => { input.checked = all.checked; }));
+  each.forEach(input => input.addEventListener("change", () => { all.checked = each.every(one => one.checked); }));
+});
+
+// 동의한 때를 서버에 남깁니다. 기록에 실패해도 가입은 막지 않습니다.
+async function recordAgreement() {
+  const { error } = await supabaseClient.rpc("record_agreement", { p_version: AGREEMENT });
+  if (error) console.error("동의 기록 오류:", error);
+}
+
 async function ensureProfile(user, nickname) {
   const { data: existing, error: selectError } =
     await supabaseClient
@@ -369,7 +494,10 @@ async function ensureProfile(user, nickname) {
       nickname: nickname
     });
 
-  if (!insertError) return;
+  if (!insertError) {
+    if (user.user_metadata?.agreed_at) await recordAgreement();
+    return;
+  }
 
   // 이메일 인증을 기다리는 사이 다른 사용자가 같은 닉네임을 등록한 경우입니다.
   // 로그인은 막지 않고 임시 닉네임을 만든 뒤 변경을 안내합니다.
@@ -380,6 +508,7 @@ async function ensureProfile(user, nickname) {
       .insert({ id: user.id, nickname: temporary });
 
     if (retryError) throw retryError;
+    if (user.user_metadata?.agreed_at) await recordAgreement();
 
     alert(
       "'" + nickname + "' 닉네임은 이미 사용 중이라 '" + temporary +
@@ -412,7 +541,38 @@ async function fetchNickname(user) {
   return data?.nickname || user.user_metadata?.nickname || "GStudy 학생";
 }
 
+const nicknameForm = document.getElementById("nicknameForm");
+let submitting = false;   // 이메일 가입·로그인을 처리하는 동안에는 아래 확인을 건너뜁니다.
+let newcomer = null;      // 소셜 로그인은 했지만 아직 닉네임이 없는 회원
+
+/* 소셜 로그인으로 처음 온 회원은 닉네임을 정하고, 이미 가입한 회원은 보던 화면으로 갑니다. */
+async function finishSocial(user) {
+  const { data, error } = await supabaseClient.from("profiles").select("id").eq("id", user.id).maybeSingle();
+  if (error) throw error;
+
+  if (!data) {
+    // 이메일로 가입할 때 정한 닉네임이 있으면 그대로 씁니다.
+    if (user.user_metadata?.nickname) await ensureProfile(user, user.user_metadata.nickname);
+    else if (user.app_metadata?.provider !== "email" || oauthReturn) {
+      newcomer = user;
+      loggedIn.style.display = "none";
+      nicknameForm.style.display = "block";
+      document.getElementById("firstNickname").focus();
+      return;
+    } else return;
+  }
+
+  if (oauthReturn) {
+    if (oauthReturn.next) history.replaceState(null, "", "?next=" + encodeURIComponent(oauthReturn.next));
+    GStudyNavigation.afterLogin();
+  }
+}
+
 function renderAuth(session) {
+  nicknameForm.style.display = "none";
+  if (session && !submitting) {
+    setTimeout(() => finishSocial(session.user).catch(error => showMessage("회원 정보를 확인하지 못했습니다: " + error.message)), 0);
+  }
   if (session) {
     // onAuthStateChange 안에서 바로 조회하면 멈출 수 있어 한 박자 뒤에 조회합니다.
     setTimeout(async () => {
@@ -436,7 +596,86 @@ async function updateAuthUI() {
   }
 
   renderAuth(data.session);
+  if (!data.session && oauthReturn) {
+    if (oauthReturn.error) console.error("소셜 로그인 오류:", oauthReturn.error, oauthReturn.description);
+    showMessage(oauthReturn.error === "access_denied" ? "로그인을 취소했습니다."
+      : /email/i.test(oauthReturn.description) ? "이메일 제공에 동의해야 가입할 수 있습니다. 다시 시도해 주세요."
+      : "로그인을 마치지 못했습니다. 다시 시도해 주세요.");
+    history.replaceState(null, "", location.pathname + (oauthReturn.next ? "?next=" + encodeURIComponent(oauthReturn.next) : ""));
+  }
 }
+
+/* 소셜 로그인 버튼은 Supabase에서 켜 둔 서비스만 보여 줍니다. */
+const social = document.getElementById("social");
+fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } })
+  .then(response => response.ok ? response.json() : Promise.reject(new Error(response.status)))
+  .then(({ external }) => {
+    social.querySelectorAll("button").forEach(button => {
+      button.hidden = external?.[button.dataset.provider] !== true;
+      if (!button.hidden) social.hidden = false;
+    });
+  })
+  .catch(error => console.error("소셜 로그인 설정 조회 오류:", error));
+
+social.addEventListener("click", async event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const provider = button.dataset.provider;
+
+  // 구글은 카카오톡, 인스타그램 같은 앱 안에서 연 화면의 로그인을 막습니다.
+  if (provider === "google" && /KAKAOTALK|Instagram|NAVER\(inapp|FBAN|FBAV|Line\//i.test(navigator.userAgent)) {
+    showMessage("이 앱 안에서는 구글 로그인을 쓸 수 없습니다. 크롬이나 사파리에서 GStudy를 열어 주세요.");
+    return;
+  }
+
+  button.disabled = true;
+  try {
+    sessionStorage.setItem(OAUTH_KEY, JSON.stringify({ next: new URLSearchParams(location.search).get("next") }));
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: new URL("login.html", location.href).href }
+    });
+    if (error) throw error;
+  } catch (error) {
+    sessionStorage.removeItem(OAUTH_KEY);
+    showMessage("로그인 오류: " + error.message);
+    button.disabled = false;
+  }
+});
+// 뒤로 가기로 돌아오면 버튼을 다시 누를 수 있게 합니다.
+window.addEventListener("pageshow", () => social.querySelectorAll("button").forEach(button => { button.disabled = false; }));
+
+nicknameForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = nicknameForm.querySelector(".auth-submit");
+  const nickname = document.getElementById("firstNickname").value.trim();
+
+  if (nickname.length < 2) {
+    showMessage("닉네임은 2~20자로 입력해 주세요.");
+    return;
+  }
+
+  button.disabled = true;
+  try {
+    const { error } = await isNicknameAvailable(nickname)
+      ? await supabaseClient.from("profiles").insert({ id: newcomer.id, nickname })
+      : { error: { code: "23505" } };
+    if (error?.code === "23505") {
+      showMessage("이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.");
+      return;
+    }
+    if (error) throw error;
+    await recordAgreement();
+    GStudyCache.forget();
+    if (oauthReturn?.next) history.replaceState(null, "", "?next=" + encodeURIComponent(oauthReturn.next));
+    GStudyNavigation.afterLogin();
+  } catch (error) {
+    showMessage("닉네임을 저장하지 못했습니다: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+document.getElementById("nicknameLogout").addEventListener("click", () => document.getElementById("logoutBtn").click());
 
 // 회원가입
 signupForm.addEventListener("submit", async event => {
@@ -460,6 +699,7 @@ signupForm.addEventListener("submit", async event => {
 
   button.disabled = true;
   button.textContent = "가입 처리 중...";
+  submitting = true;
 
   try {
     if (!(await isNicknameAvailable(nickname))) {
@@ -471,7 +711,7 @@ signupForm.addEventListener("submit", async event => {
       email,
       password,
       options: {
-        data: { nickname },
+        data: { nickname, agreed_at: new Date().toISOString(), agreed_version: AGREEMENT },
         emailRedirectTo: window.location.origin
       }
     });
@@ -497,6 +737,7 @@ signupForm.addEventListener("submit", async event => {
   } finally {
     button.disabled = false;
     button.textContent = "회원가입";
+    submitting = false;
   }
 });
 
@@ -514,6 +755,7 @@ loginForm.addEventListener("submit", async event => {
 
   button.disabled = true;
   button.textContent = "로그인 중...";
+  submitting = true;
 
   try {
     const { data, error } =
@@ -539,6 +781,7 @@ loginForm.addEventListener("submit", async event => {
   } finally {
     button.disabled = false;
     button.textContent = "로그인";
+    submitting = false;
   }
 });
 
