@@ -60,7 +60,7 @@
 .party-badge{display:inline-block;background:#ffc544;color:#3b2a00;border-radius:20px;font-size:12px;font-weight:900;padding:4px 10px;margin-bottom:8px}
 /* 대결하는 동안에는 위쪽 배너를 숨겨 휴대폰에서도 문제와 보기가 한 화면에 들어오게 합니다. */
 body:has(.party) .intro{display:none}
-@media(max-width:600px){body:has(.party) .tool-nav{display:none}body:has(.party) main{margin-top:0}}
+@media(max-width:600px){body:has(.party) main{margin-top:0}}
 @keyframes party-pop{from{transform:scale(.7);opacity:0}}
 @keyframes party-rise{from{transform:translateY(40px);opacity:0}}
 @media(max-width:600px){.party{padding:18px 14px;min-height:520px}.party-answers{gap:8px}.party-answers button{grid-template-columns:24px minmax(0,1fr) auto;gap:8px;min-height:76px;padding:11px;font-size:15px}.party-answers svg{width:21px;height:21px}.party-code strong{letter-spacing:6px;padding:12px 12px 12px 18px}.podium{gap:6px}.party-row{grid-template-columns:32px 28px minmax(0,1fr) auto;gap:7px}.party-face{width:28px;height:28px}}

@@ -53,12 +53,22 @@ function addRecord(record, startDay, endDay) {
     subjects.set(subject, (subjects.get(subject) || 0) + (to - from) / 1000);
   }
 }
+function subjectRow(subject, seconds) {
+  const row = document.createElement("div");
+  row.className = "subject-row";
+  const name = document.createElement("span");
+  name.textContent = subject;
+  const time = document.createElement("strong");
+  time.textContent = duration(seconds);
+  row.append(name, time);
+  return row;
+}
 function renderDetail() {
   const detail = $("detail");
   detail.hidden = false;
   detail.replaceChildren();
   const title = document.createElement("strong");
-  title.textContent = dateLabel(selected) + " 공부 기록";
+  title.textContent = dateLabel(selected) + " 기록";
   detail.append(title);
   const subjects = daily.get(selected);
   if (!subjects?.size) {
@@ -67,9 +77,7 @@ function renderDetail() {
     detail.append(line);
   } else {
     for (const [subject, seconds] of subjects) {
-      const line = document.createElement("div");
-      line.textContent = subject + " · " + duration(seconds);
-      detail.append(line);
+      detail.append(subjectRow(subject, seconds));
     }
   }
   $("bars").querySelectorAll("button").forEach(button =>
@@ -92,7 +100,7 @@ function render(start, end) {
   $("total").textContent = duration(total);
   $("days").textContent = activeDays + "일";
   $("average").textContent = duration(total / Math.max(1, Math.min(end, today + 1) - start));
-  $("status").textContent = total ? "완료된 세션 기준" : "이 기간에 완료된 공부 기록이 없습니다.";
+  $("status").textContent = total ? "막대를 누르면 그날의 기록이 보여요." : "이 기간에는 공부 기록이 없어요.";
   $("plot").hidden = false;
   const max = Math.max(1800, Math.ceil(Math.max(...values) / 1800) * 1800);
   $("axis").replaceChildren();
@@ -131,14 +139,7 @@ function render(start, end) {
   container.replaceChildren();
   if (!subjects.size) { container.textContent = "과목별 기록이 없습니다."; return; }
   for (const [subject, seconds] of [...subjects].sort((a,b) => b[1]-a[1])) {
-    const row = document.createElement("div");
-    row.className = "subject-row";
-    const name = document.createElement("span");
-    name.textContent = subject;
-    const time = document.createElement("strong");
-    time.textContent = duration(seconds);
-    row.append(name, time);
-    container.append(row);
+    container.append(subjectRow(subject, seconds));
   }
 }
 async function load() {
@@ -193,6 +194,18 @@ $("week").addEventListener("click", () => { mode = "week"; offset = 0; selected 
 $("month").addEventListener("click", () => { mode = "month"; offset = 0; selected = today; load(); });
 $("prev").addEventListener("click", () => { offset--; selected = period()[0]; load(); });
 $("next").addEventListener("click", () => { if (offset < 0) offset++; selected = period()[0]; load(); });
+// 공부 시간 / 주간 목표 / 성장 기록 바꿔 보기
+function showView(name) {
+  document.querySelectorAll("[data-panel]").forEach(panel => { panel.hidden = panel.dataset.panel !== name; });
+  document.querySelectorAll("[data-view]").forEach(button =>
+    button.setAttribute("aria-pressed", String(button.dataset.view === name)));
+  window.scrollTo(0, 0);
+}
+const viewOf = () => ["goal", "growth"].find(name => location.hash === "#" + name) || "time";
+document.querySelectorAll("[data-view]").forEach(button =>
+  button.addEventListener("click", () => showView(button.dataset.view)));
+window.addEventListener("hashchange", () => showView(viewOf()));
+showView(viewOf());
 async function initialize() {
   try {
     const { data, error } = await db.auth.getSession();

@@ -1,42 +1,42 @@
-/* 태블릿과 휴대폰(1100px 미만)의 모습. 컴퓨터 화면과, 메인페이지 가운데에 뜬 화면에는 적용되지 않습니다(.has-menu는 menu.js가 붙입니다). */
+/* 3줄 버튼과 메뉴, 그리고 태블릿과 휴대폰(1100px 미만)의 모습. 메인페이지 가운데에 뜬 화면에는 적용되지 않습니다(.has-menu는 menu.js가 붙입니다). */
 .menu-btn,.menu-drawer:not([open]){display:none}
+.has-menu .menu-btn{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;border:1px solid #ffffff35;border-radius:10px;background:#ffffff0d;color:white;cursor:pointer}
+.has-menu .menu-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.has-menu .menu-btn:focus-visible,.menu-drawer :is(a,button):focus-visible{outline:3px solid #369cf2;outline-offset:2px}
+.has-menu.menu-open,.has-menu.menu-open body{overflow:hidden}
+
+.menu-drawer[open]{position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;width:min(290px,84vw);height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0 0 env(safe-area-inset-bottom);border:0;background:white;color:#15233b;box-shadow:8px 0 40px #08162b40;overflow-y:auto;overscroll-behavior:contain;animation:menu-in .2s ease-out}
+.menu-drawer::backdrop{background:#101c3099;animation:menu-fade .2s}
+.menu-drawer.closing{animation:menu-in .18s ease-in reverse forwards}
+.menu-drawer.closing::backdrop{animation:menu-fade .18s reverse forwards}
+@keyframes menu-in{from{transform:translateX(-100%)}}
+@keyframes menu-fade{from{opacity:0}}
+.menu-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;flex:none;padding:12px 18px;background:#15233b}
+.menu-logo{color:white;font-size:23px;font-weight:900;text-decoration:none}
+.menu-logo span{color:#60b7ff}
+.menu-list{display:grid;gap:2px;padding:12px 10px}
+.menu-list a{display:flex;align-items:center;gap:14px;min-height:46px;padding:6px 14px;border:2px solid transparent;border-radius:14px;color:#3d506b;font-size:15px;font-weight:800;text-decoration:none}
+.menu-list a:hover{background:#eef5fd}
+.menu-list a[aria-current=page]{border-color:#84c5f7;background:#ddf0ff;color:#0f5f9e}
+.menu-list svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.menu-list .count{display:grid;place-items:center;min-width:22px;height:22px;margin-left:auto;padding:0 6px;border-radius:22px;background:#15233b;color:white;font-size:12px}
+.menu-list .count[hidden]{display:none}
+.menu-logout{flex:none;min-height:46px;margin:2px 20px 20px;border:1px solid #d5deea;border-radius:12px;background:white;color:#3d506b;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.menu-logout[hidden]{display:none}
+.has-menu body>header:not(:has(.header-inner)){justify-content:flex-start;gap:12px}
+.has-menu body>header:not(:has(.header-inner))>.settings-btn{margin-left:auto}
+.has-menu header:is(.tool-header,.header) .menu-btn,.has-menu body>header>.menu-btn{margin:-10px 0}
+
+/* 메인페이지는 화면이 넓으면 왼쪽 메뉴가 늘 보이므로 3줄 버튼을 두지 않습니다. */
+@media(min-width:1100px){.has-menu .header-inner .menu-btn{display:none}}
 
 @media(max-width:1099px){
-  .has-menu .menu-btn{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;border:1px solid #ffffff35;border-radius:10px;background:#ffffff0d;color:white;cursor:pointer}
-  .has-menu .menu-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-  .has-menu .menu-btn:focus-visible,.menu-drawer :is(a,button):focus-visible{outline:3px solid #369cf2;outline-offset:2px}
-  .has-menu.menu-open,.has-menu.menu-open body{overflow:hidden}
-
-  .menu-drawer[open]{position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;width:min(290px,84vw);height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0 0 env(safe-area-inset-bottom);border:0;background:white;color:#15233b;box-shadow:8px 0 40px #08162b40;overflow-y:auto;overscroll-behavior:contain;animation:menu-in .2s ease-out}
-  .menu-drawer::backdrop{background:#101c3099;animation:menu-fade .2s}
-  .menu-drawer.closing{animation:menu-in .18s ease-in reverse forwards}
-  .menu-drawer.closing::backdrop{animation:menu-fade .18s reverse forwards}
-  @keyframes menu-in{from{transform:translateX(-100%)}}
-  @keyframes menu-fade{from{opacity:0}}
-  .menu-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;flex:none;padding:12px 18px;background:#15233b}
-  .menu-logo{color:white;font-size:23px;font-weight:900;text-decoration:none}
-  .menu-logo span{color:#60b7ff}
-  .menu-list{display:grid;gap:2px;padding:12px 10px}
-  .menu-list a{display:flex;align-items:center;gap:14px;min-height:46px;padding:6px 14px;border:2px solid transparent;border-radius:14px;color:#3d506b;font-size:15px;font-weight:800;text-decoration:none}
-  .menu-list a:hover{background:#eef5fd}
-  .menu-list a[aria-current=page]{border-color:#84c5f7;background:#ddf0ff;color:#0f5f9e}
-  .menu-list svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .menu-list .count{display:grid;place-items:center;min-width:22px;height:22px;margin-left:auto;padding:0 6px;border-radius:22px;background:#15233b;color:white;font-size:12px}
-  .menu-list .count[hidden]{display:none}
-  .menu-logout{flex:none;min-height:46px;margin:2px 20px 20px;border:1px solid #d5deea;border-radius:12px;background:white;color:#3d506b;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-  .menu-logout[hidden]{display:none}
-
-  /* 메뉴가 3줄 버튼 안으로 들어갔으니 위쪽 바의 메뉴와 둘째 줄은 숨깁니다. */
+  /* 메뉴가 3줄 버튼 안으로 들어갔으니 위쪽 바의 메뉴는 숨깁니다. */
   .has-menu .header-inner{gap:12px;flex-wrap:nowrap}
   .has-menu .header-inner nav{flex-wrap:nowrap;gap:10px}
   .has-menu .header-inner nav>a:not(.account){display:none}
   .has-menu .header-inner .logo{margin-right:auto}
   .has-menu .account,.has-menu .header-inner nav button{white-space:nowrap}
-  .has-menu .tool-nav{display:none}
-  .has-menu body>header:has(+.tool-nav)::after{content:"";position:absolute}
-  .has-menu body>header:not(:has(.header-inner)){justify-content:flex-start;gap:12px}
-  .has-menu body>header:not(:has(.header-inner))>.settings-btn{margin-left:auto}
-  .has-menu header:is(.tool-header,.header) .menu-btn,.has-menu body>header>.menu-btn{margin:-10px 0}
 }
 
 @media(max-width:760px){

@@ -1,10 +1,12 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f4f6fa;color:#15233b;font-family:"NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-main{width:min(980px,94%);margin:32px auto 48px}
-.intro{background:linear-gradient(120deg,#15233b,#315b8b);border-radius:20px;color:white;padding:30px}
-h1{font-size:36px;letter-spacing:0;margin:10px 0}
-.intro p:last-child{color:#d0ddef;margin:0;line-height:1.6}
-.panel{background:white;border:1px solid #e0e7f0;border-radius:20px;padding:24px;margin-top:18px;box-shadow:0 5px 20px #15233b09}
+main{width:min(900px,94%);margin:24px auto 32px}
+.sr-only{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+/* 타이머 화면과 같은 모양의 탭 */
+.view-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:min(460px,100%);margin:0 auto;padding:5px;border-radius:14px;background:#e3e8f4}
+.view-tabs button{min-height:44px;padding:8px 6px;border-radius:10px;background:transparent;color:#52617e;font-weight:700}
+.view-tabs button[aria-pressed=true]{background:white;color:#286eae;box-shadow:0 2px 8px #283c6424}
+.panel{background:white;border:1px solid #e0e7f0;border-radius:20px;padding:22px 24px;margin-top:16px;box-shadow:0 5px 20px #15233b09}
 .controls,.period,.tabs{display:flex;align-items:center;gap:10px}
 .controls{justify-content:space-between;flex-wrap:wrap}
 button{font:inherit;cursor:pointer;border:0}
@@ -15,14 +17,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #369cf2;outline-offset:3p
 .period button{width:34px;height:34px;background:#e9f2fd;color:#286eae;border-radius:9px;font-size:24px}
 .period button:disabled{opacity:.4;cursor:default}
 .period strong{font-size:14px;text-align:center}
-.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 28px}
-.summary div{background:#f0f6ff;border-radius:13px;padding:15px}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 14px}
+.summary div{background:#f0f6ff;border-radius:13px;padding:11px 15px}
 .summary span,.summary strong{display:block}
 .summary span,.hint,#status{font-size:13px;color:#60718a;line-height:1.6}
-.summary strong{font-size:clamp(16px,3vw,25px);color:#245d99;margin-top:7px}
+.summary strong{font-size:clamp(16px,3vw,22px);color:#245d99;margin-top:3px}
+#status{margin:0}
 h2{font-size:22px;letter-spacing:0;margin:0 0 7px}
 .hint{margin:0 0 14px}
-.plot{display:flex;gap:8px;margin:20px 0 12px}
+.plot{display:flex;gap:8px;margin:12px 0 0}
 .axis{display:flex;flex-direction:column;justify-content:space-between;height:180px;color:#60718a;font-size:11px;text-align:right;min-width:42px}
 .bars{display:flex;flex:1;min-width:0;gap:4px;background:repeating-linear-gradient(to top,transparent 0 44px,#e4eaf3 44px 45px);background-size:100% 180px;background-repeat:no-repeat}
 .bar-button{flex:1;min-width:0;background:transparent;padding:0;color:#60718a;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -32,10 +35,11 @@ h2{font-size:22px;letter-spacing:0;margin:0 0 7px}
 .bar-label{font-size:11px;white-space:nowrap}
 .bars.monthly{gap:2px}
 .monthly .bar-label{font-size:9px}
-.detail{background:#f1f6ff;padding:15px;border-radius:12px;margin-top:16px;font-size:14px;line-height:1.7}
-.subject-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #e4eaf3}
+.below{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.detail{max-height:190px;overflow-y:auto;background:#f1f6ff;padding:13px 16px;border-radius:12px;font-size:14px;line-height:1.7}
+.subject-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #dfe8f4}
 .subject-row:last-child{border:0}
-h3{font-size:16px;margin:24px 0 10px}
+h3{font-size:16px;margin:20px 0 8px}
 .text-button{background:transparent;color:#286eae;font-size:14px;font-weight:700;padding:8px 4px}
 .goal-row{margin-top:14px}
 .goal-head{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:7px}
@@ -48,15 +52,16 @@ h3{font-size:16px;margin:24px 0 10px}
 .goal-form .hint{width:100%;margin:0}
 .goal-actions{display:flex;align-items:center;gap:12px}
 .save{background:#15233b;color:white;font-weight:700;border-radius:10px;padding:12px 18px}
-.records{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.records div{background:#f0f6ff;border-radius:13px;padding:15px}
+.goal-count{margin:16px 0 0}
+.records{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.records div{background:#f0f6ff;border-radius:13px;padding:12px 14px}
 .records span,.records strong{display:block;overflow-wrap:anywhere}
 .records span{font-size:12px;color:#60718a;line-height:1.5}
-.records strong{font-size:18px;color:#245d99;margin:6px 0}
-.week-row{display:grid;grid-template-columns:58px minmax(0,1fr) 92px 58px;align-items:center;gap:10px;font-size:13px;padding:6px 0}
+.records strong{font-size:17px;color:#245d99;margin:3px 0}
+.week-row{display:grid;grid-template-columns:58px minmax(0,1fr) 92px;align-items:center;gap:10px;font-size:13px;padding:6px 0}
 .week-row strong{text-align:right}
-.week-row em{font-style:normal;font-size:12px;font-weight:700;color:#21834b}
+.week-row em{grid-column:2/-1;margin-top:-4px;text-align:right;font-style:normal;font-size:12px;font-weight:700;color:#21834b}
 [hidden]{display:none!important}
-@media(max-width:800px){.records{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.week-row{grid-template-columns:48px minmax(0,1fr) 84px 50px;gap:7px;font-size:12px}}
-@media(max-width:600px){.panel,.intro{padding:17px}.summary div{padding:10px}.summary{gap:5px}.bars.monthly{gap:1px}.monthly .bar-label{font-size:8px}.axis{min-width:32px}.plot{gap:3px}}
+@media(max-width:640px){.records{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.week-row{grid-template-columns:48px minmax(0,1fr) 84px;gap:7px;font-size:12px}}
+@media(max-width:600px){.panel{padding:16px}.below{grid-template-columns:1fr}.view-tabs button{font-size:14px}.summary div{padding:10px}.summary{gap:5px}.bars.monthly{gap:1px}.monthly .bar-label{font-size:8px}.axis{min-width:32px}.plot{gap:3px}}

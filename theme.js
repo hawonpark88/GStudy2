@@ -89,15 +89,15 @@
   const SCENE_CSS = {
     christmas: `:root{--scene-head:#96202f;--scene-mark:#ffd76a;--scene-ink:#7a1727;--scene-ink2:#a82c3c;--scene-sky:#2a4778;--scene-foot:#f3f8fe;--scene-foot-ink:#4b5c74}
 html::after{background-image:${art("christmas-move")};background-size:600px;animation:scene-fall 26s linear infinite}
-body>header::after,.tool-nav::after{height:36px;background-image:${art("christmas-strip")}}
+body>header::after{height:36px;background-image:${art("christmas-strip")}}
 @keyframes scene-fall{from{transform:translateY(-600px)}to{transform:none}}`,
     seollal: `:root{--scene-head:#17534b;--scene-mark:#ffcf6b;--scene-ink:#123f3a;--scene-ink2:#1f675c;--scene-sky:#fdeed2;--scene-foot:#f1e2c6;--scene-foot-ink:#6a4a30}
 html::after{content:none}
-body>header::after,.tool-nav::after{height:8px;background-image:${art("seollal-strip")}}`,
+body>header::after{height:8px;background-image:${art("seollal-strip")}}`,
     pixel: `@font-face{font-family:"Neo둥근모";src:url("${new URL("fonts/neodgm.woff2", root).href}") format("woff2");font-display:swap}
 :root{--scene-head:#2b2350;--scene-mark:#ffd35c;--scene-ink:#2b2350;--scene-ink2:#463a86;--scene-sky:#8fb6f4;--scene-foot:#7d4b2f;--scene-foot-ink:#fff3dc}
 html::after{bottom:auto;height:320px;background-image:${art("pixel-move")};background-size:1200px 320px;animation:scene-drift 90s steps(150) infinite}
-body>header::after,.tool-nav::after{height:24px;background-image:${art("pixel-strip")}}
+body>header::after{height:24px;background-image:${art("pixel-strip")}}
 @keyframes scene-drift{from{transform:translateX(-1200px)}to{transform:none}}
 body *,body *::before,body *::after{border-radius:0!important}
 body :is(h1,h2,h3,button,.btn,.logo,.tool-logo,.tool-title,.header-title,.side-menu a,nav a,.tile strong,.kicker,.eyebrow,#timer,.mini-timer strong,.friend-info a){font-family:"Neo둥근모","NanumSquareRound",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:0}
@@ -107,15 +107,14 @@ body>.mini-timer{box-shadow:5px 5px 0 #2b235066}`,
     space: `:root{--scene-head:#0b1636;--scene-mark:#ffc9c4;--scene-ink:#0c1838;--scene-ink2:#1f4a86;--scene-sky:#0f2550;--scene-foot:#2f2b69;--scene-foot-ink:#dcd9ff}
 html::after{background-image:${art("space-move")};background-size:800px;animation:scene-twinkle 5s ease-in-out infinite alternate}
 body>header::before{content:"";position:absolute;inset:0;z-index:-1;background:${art("space-strip")} repeat-x 0 60%;opacity:.8}
-body>header::after,.tool-nav::after{content:none}
+body>header::after{content:none}
 @keyframes scene-twinkle{from{opacity:.15}to{opacity:.95}}`,
     // 헤더 색이 하늘로 스며들어 그림이 끊기지 않습니다.
     nature: `:root{--scene-head:#0a5f9c;--scene-mark:#aef0ec;--scene-ink:#0b4b78;--scene-ink2:#1b8fae;--scene-sky:#3f9fd6;--scene-foot:#1d2b2a;--scene-foot-ink:#ffffff}
 html::before{background-position:center}
 body :is(main,.container)>:is(.hero,.intro),body .main>.hero{background:linear-gradient(90deg,#0b4b78 14%,#0b4b78e8 46%,#0b4b7800 86%),${art("nature-banner")} right 40%/cover no-repeat,#0b4b78}
 html::after{content:none}
-body>header::after,.tool-nav::after{height:90px;z-index:-1;background-image:linear-gradient(#0a5f9c,#0a5f9cb0 30%,#0a5f9c48 62%,#0a5f9c00)}
-.tool-nav{background:#0a5f9c;color:#fff}
+body>header::after{height:90px;z-index:-1;background-image:linear-gradient(#0a5f9c,#0a5f9cb0 30%,#0a5f9c48 62%,#0a5f9c00)}
 body>footer{padding-top:34px;background:linear-gradient(#0d2426b8,#0d2426b8),${art("nature-foot")} center/cover;text-shadow:0 1px 3px #000a}
 @media(max-width:760px){body :is(main,.container)>:is(.hero,.intro),body .main>.hero{background:linear-gradient(0deg,#0b4b7800 60px,#0b4b78 112px),${art("nature-banner")} center calc(100% + 78px)/100% auto no-repeat,#0b4b78}}
 @media(max-aspect-ratio:4/5){html::before{background-image:${art("nature-tall")}}}`
@@ -127,9 +126,7 @@ html::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--scene
 html::after{content:"";position:fixed;inset:0 -1600px -600px 0;z-index:-1;pointer-events:none;will-change:transform}
 html body{background:transparent}
 body>header{position:relative;isolation:isolate;background:var(--scene-head)!important;border-bottom:0!important}
-body>header::after,.tool-nav::after{content:"";position:absolute;left:0;right:0;top:100%;z-index:5;background-repeat:repeat-x;pointer-events:none}
-body>header:has(+.tool-nav)::after{content:none}
-.tool-nav{position:relative}
+body>header::after{content:"";position:absolute;left:0;right:0;top:100%;z-index:5;background-repeat:repeat-x;pointer-events:none}
 body>header :is(.logo,.tool-logo) span{color:var(--scene-mark)}
 /* 배너는 글자가 있는 왼쪽으로 갈수록 그림이 옅어집니다. */
 body :is(main,.container)>:is(.hero,.intro),body .main>.hero{background:linear-gradient(90deg,var(--scene-ink) 38%,transparent 66%),${art(id + "-banner")} right bottom/auto 100% no-repeat,linear-gradient(100deg,var(--scene-ink) 35%,var(--scene-ink2))}
@@ -154,7 +151,7 @@ body>main>h1+.muted{margin-bottom:20px;padding:6px 24px 18px;border-radius:0 0 2
   function setScene() {
     // 메인페이지 가운데에 뜬 화면은 배경을 비워 바깥의 그림이 비쳐 보이게 합니다.
     sceneStyle.textContent = !current.scene ? "" : sceneBase(current.id) + SCENE_CSS[current.id]
-      + (embedded ? "html,html body{background:transparent}html::before,html::after,.tool-nav::after{content:none!important}" : "");
+      + (embedded ? "html,html body{background:transparent}html::before,html::after{content:none!important}" : "");
     if (current.scene && !sceneStyle.isConnected) document.head.append(sceneStyle);
   }
   function choose(theme, store) {

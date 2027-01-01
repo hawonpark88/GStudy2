@@ -1,11 +1,12 @@
-/* 좁은 화면의 메뉴. 왼쪽 메뉴가 들어갈 자리가 없을 때(1100px 미만) 위쪽 바에 3줄 버튼을 두고, 누르면 메뉴가 왼쪽에서 나옵니다.
-   넓은 화면의 모습은 바꾸지 않습니다. 메인페이지 가운데에 뜬 화면에서는 아무것도 하지 않습니다. 모양은 mobile.css에 있습니다. */
+/* 3줄 버튼과 메뉴. 누르면 메뉴가 왼쪽에서 나옵니다. 왼쪽 메뉴가 늘 보이는 넓은 메인페이지에서는 버튼을 숨깁니다.
+   메인페이지 가운데에 뜬 화면에서는 아무것도 하지 않습니다. 모양은 mobile.css에 있습니다. */
 (() => {
   try { if (window !== top && parent === top && parent.GStudyShell) return; } catch {}
   const root = new URL(".", document.currentScript.src), narrow = window.matchMedia("(max-width:1099px)");
   document.documentElement.classList.add("has-menu");
 
   const LINES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg>';
+  // 메인페이지의 왼쪽 메뉴(index.html의 .side-menu)와 같은 순서와 그림입니다. 고칠 때 함께 고칩니다.
   const ITEMS = [
     ["index.html", "홈", '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'],
     ["timer/timer.html", "공부 타이머", '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'],
@@ -14,7 +15,7 @@
     ["achievements.html", "업적", '<path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4M12 14v4M8 21h8"/>'],
     ["word-game.html", "문제풀이", '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.500c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0012 3z"/>'],
     ["flashcards.html", "플래시카드", '<rect x="3" y="7" width="13" height="14" rx="2.500"/><path d="M8 7V5.500A2.500 2.500 0 0110.500 3h8A2.500 2.500 0 0121 5.500v9a2.500 2.500 0 01-2.500 2.500H16"/>'],
-    ["cloze.html", "빈칸 지문", '<path d="M3 6h18M3 12h4M17 12h4M3 18h18"/><rect x="9.500" y="9.500" width="5" height="5" rx="1"/>'],
+    ["cloze.html", "빈칸 지문", '<path stroke-width="1.800" d="M1.500 4h4M18.500 4h4M1.500 12h8.500M1.500 20h4M18.500 20h4"/><path stroke-width="1.400" stroke-linecap="butt" stroke-dasharray="2 1" d="M8 2h8v4h-8zM12.500 10h9v4h-9zM8 18h8v4h-8z"/>'],
     ["groups.html", "공부그룹", '<circle cx="9" cy="8" r="3.500"/><path d="M2 20c.7-4 3.300-6 7-6s6.300 2 7 6M16 4.800a3.500 3.500 0 010 6.400M18.500 14.500c2 .8 3 2.700 3.500 5.500"/>'],
     ["board.html", "게시판", '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>'],
     ["ranking.html", "랭킹", '<path d="M3 21V13h5v8M8 21V6h8v15M16 21v-10h5v10"/>'],
@@ -81,7 +82,7 @@
     });
     logout.addEventListener("click", () => { close(); source.click(); });
     // 화면을 넓히면 원래의 왼쪽 메뉴가 나오므로 닫습니다. 뒤로 가기로 돌아왔을 때도 닫힌 채로 둡니다.
-    narrow.addEventListener("change", () => { if (!narrow.matches && drawer.open) drawer.close(); });
+    narrow.addEventListener("change", () => { if (!narrow.matches && drawer.open && header.querySelector(".header-inner")) drawer.close(); });
     window.addEventListener("pagehide", () => { if (drawer.open) drawer.close(); });
   });
 })();

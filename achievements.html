@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="gstudy-page" content="7f1f7543">
+<meta name="gstudy-page" content="5f32858e">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GStudy | 나의 업적</title>
 <link rel="preconnect" href="https://qhlrfjngxxqkiaywdyco.supabase.co" crossorigin>
@@ -162,10 +162,10 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
   .stat-value{font-size:23px}
 }
 </style>
-<link rel="stylesheet" href="tool-header.css?v=ef3a90d8">
-<link rel="stylesheet" href="mobile.css?v=ef3ac972">
-<script src="theme.js?v=0bfcfe0f"></script>
-<script src="menu.js?v=3a804769"></script>
+<link rel="stylesheet" href="tool-header.css?v=18a500a1">
+<link rel="stylesheet" href="mobile.css?v=43c873c0">
+<script src="theme.js?v=17d9d447"></script>
+<script src="menu.js?v=5847207e"></script>
 </head>
 
 <body>
@@ -174,12 +174,6 @@ footer{text-align:center;padding:40px 15px;color:#929dad;font-size:13px}
   <a class="tool-logo" href="index.html" aria-label="GStudy 홈">G<span>Study</span></a>
   <span class="tool-title">업적</span>
 </header>
-<nav class="tool-nav">
-    <a href="mypage.html">마이페이지</a>
-    <a href="attendance.html">출석</a>
-    <a href="login.html" id="accountLink">로그인</a>
-    <button id="logoutBtn" hidden>로그아웃</button>
-  </nav>
 
 <main class="container">
 
@@ -309,32 +303,6 @@ function escapeHTML(value) {
     '"': "&quot;",
     "'": "&#039;"
   })[char]);
-}
-
-// 닉네임은 수정 내용이 저장되는 profiles에서 읽고, 실패하면 가입 당시 이름을 씁니다.
-async function fetchNickname(user) {
-  const { data } = await supabaseClient.from("profiles").select("nickname")
-    .eq("id", user.id).maybeSingle();
-  return data?.nickname || user.user_metadata?.nickname || "GStudy 학생";
-}
-
-function renderAuth(session) {
-  const accountLink = $("accountLink");
-  const logoutBtn = $("logoutBtn");
-
-  if (session) {
-    // onAuthStateChange 안에서 바로 조회하면 멈출 수 있어 한 박자 뒤에 조회합니다.
-    setTimeout(async () => {
-      await GStudyCache.load("nickname", session.user.id, () => fetchNickname(session.user),
-        name => { accountLink.textContent = name + "님"; });
-    }, 0);
-    accountLink.href = "mypage.html";
-    logoutBtn.hidden = false;
-  } else {
-    accountLink.textContent = "로그인";
-    accountLink.href = "login.html";
-    logoutBtn.hidden = true;
-  }
 }
 
 function showLoading() {
@@ -677,25 +645,11 @@ document.querySelectorAll(".filter").forEach(button => {
 
 $("retryBtn").addEventListener("click", loadAchievements);
 
-$("logoutBtn").addEventListener("click", async () => {
-  $("logoutBtn").disabled = true;
-
-  const { error } = await supabaseClient.auth.signOut();
-  if (!error) GStudyCache.forget();
-
-  $("logoutBtn").disabled = false;
-
-  if (error) {
-    alert("로그아웃 오류: " + error.message);
-  }
-});
-
 supabaseClient.auth.onAuthStateChange((_event, session) => {
   const same = session?.user.id === currentUser?.id;
   currentUser = session?.user || null;
   // 화면을 열 때는 아래 initialize()가 불러오므로 같은 회원이면 다시 불러오지 않습니다.
   if (session && (same || !ready)) return;
-  renderAuth(session);
   loadAchievements();
 });
 
@@ -716,7 +670,6 @@ async function initialize() {
 
   currentUser = data.session.user;
   ready = true;
-  renderAuth(data.session);
   await loadAchievements();
 }
 

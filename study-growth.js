@@ -19,6 +19,8 @@ function goalBar(label, value, goal, text) {
 function renderGoal() {
   const { goal, weeks } = growth, now = weeks.at(-1), bars = $("goalBars");
   bars.replaceChildren();
+  $("goalCount").hidden = !growth.goal_weeks;
+  $("goalCount").textContent = "지금까지 주간 목표를 " + growth.goal_weeks + "번 달성했어요.";
   $("goalEdit").hidden = !goal;
   $("goalClear").hidden = !goal;
   $("goalForm").hidden = !!goal;
@@ -46,8 +48,7 @@ function renderGrowth() {
     ["전체 공부 시간", duration(growth.total_seconds), "공부한 날 " + growth.study_days + "일"],
     ["하루 최고 기록", duration(day.seconds), dayText(day.date)],
     ["한 번에 가장 오래", duration(longest.seconds), dayText(longest.date) + " · " + longest.subject],
-    ["최고의 한 주", duration(week.seconds), dayText(week.start) + " 시작한 주"],
-    ["주간 목표 달성", growth.goal_weeks + "번", growth.goal ? "이번 주도 도전 중" : "목표를 정해 보세요"]
+    ["최고의 한 주", duration(week.seconds), dayText(week.start) + " 시작한 주"]
   ].map(([label, value, note]) => {
     const box = make("div");
     box.append(make("span", "", label), make("strong", "", value), make("span", "", note));
@@ -59,7 +60,7 @@ function renderGrowth() {
     fill.style.width = item.seconds / max * 100 + "%";
     track.append(fill);
     row.append(make("span", "", index === 7 ? "이번 주" : dayText(item.start) + "~"), track,
-      make("strong", "", duration(item.seconds)), make("em", "", item.reached ? "목표 달성" : ""));
+      make("strong", "", duration(item.seconds)), ...(item.reached ? [make("em", "", "목표 달성")] : []));
     return row;
   }));
   $("growthBody").hidden = false;
